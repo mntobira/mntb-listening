@@ -68,7 +68,7 @@ export function motionAllowed(): boolean {
   return !document.hidden;
 }
 
-export function TobiraMotion({ name, play = true, children, className = '', label, onDone }: {
+export function TobiraMotion({ name, play = true, children, className = '', label, onDone, overlay }: {
   name: TobiraMotionName;
   /** false なら再生しない（条件を満たしたときだけ true にする） */
   play?: boolean;
@@ -77,8 +77,22 @@ export function TobiraMotion({ name, play = true, children, className = '', labe
   className?: string;
   label?: string;
   onDone?: () => void;
+  /**
+   * 動画（または WebP）が再生されているあいだだけ、同じ箱の上に重ねて描くもの（ホームのきせかえなど）。
+   * clock() は「いまの再生位置 0〜1（1周のうちどこか）」を返す。動画の動きに合わせてアクセサリを動かすのに使う。
+   * 静止画に戻ったときは出ない（静止画用のものは children に入れる）。
+   */
+  overlay?: (clock: () => number) => ReactNode;
 }) {
   const def = TOBIRA_MOTIONS[name];
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const startRef = useRef(0);
+  const clock = useRef(() => {
+    const v = videoRef.current;
+    if (v && v.duration > 0) return v.currentTime / v.duration;
+    // WebP（Safari）は再生位置が取れないので、読み込み完了からの経過時間で1周の長さを割る
+    return startRef.current ? ((performance.now() - startRef.current) % def.ms) / def.ms : 0;
+  }).current;
   const [active, setActive] = useState(false);
   const [webp] = useState(prefersWebp);
   const doneRef = useRef(onDone); doneRef.current = onDone;
@@ -116,9 +130,10 @@ export function TobiraMotion({ name, play = true, children, className = '', labe
   return (
     <span className={`tobira-motion ${className}`} data-tobira-motion={name} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       {webp
-        ? <img src={motionSrc(name, 'webp')} alt="" draggable={false} decoding="async" onError={finish} />
-        : <video src={motionSrc(name, 'webm')} poster={motionSrc(name, 'png')} autoPlay muted playsInline loop={def.loop}
+        ? <img src={motionSrc(name, 'webp')} alt="" draggable={false} decoding="async" onLoad={() => { startRef.current = performance.now(); }} onError={finish} />
+        : <video ref={videoRef} src={motionSrc(name, 'webm')} poster={motionSrc(name, 'png')} autoPlay muted playsInline loop={def.loop}
             disablePictureInPicture onEnded={finish} onError={finish} />}
+      {overlay?.(clock)}
     </span>
   );
 }
