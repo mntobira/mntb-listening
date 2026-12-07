@@ -31,3 +31,10 @@
 - **WebM（VP9＋透過）**：Chrome / Android / Edge / Firefox。480×480・24fps で 3 秒 約 150KB。
 - **アニメ WebP**：Safari / iOS は透過 WebM を出せないため。320×320・15fps で 3 秒 約 280KB。
 - MP4（H.264）は透過を持てないので使わない。
+
+## walk（ホームの歩行）に、きせかえを重ねる仕組み（2026-12-07）
+
+- 歩行動画は静止画（`public/mascots/basic.webp`）と人物の大きさ・位置が違い、歩くたびに頭が上下左右へ最大 約40px 動く。静止画用の取り付け位置のまま重ねるとメガネ・帽子が顔から外れてしまうため、動画が出ている間は `WalkAccessories`（`src/battle/ui/TobiraAccessories.tsx`）を使う。
+- `WalkAccessories` は動画と同じ 480×480 の座標で描き、再生位置に合わせて `src/battle/core/walkTrack.ts` の `WALK_TRACK`（44コマ分の頭の動き）どおりに動かす。静止画に戻ったときだけ従来の `TobiraAccessories` を使う。
+- **walk 動画（webm / webp）を差し替えたら `walkTrack.ts` の `WALK_TRACK` と `WALK_ANCHOR` を測り直すこと。** 測り方：全コマを OpenCV の ECC（アフィン位置合わせ）で1コマ目の頭まわりに合わせ、取り付け位置は `basic.webp` を1コマ目へ同じ方法で重ねて換算する。差し替えたのに測り直さないと、メガネ・帽子がまたはみ出す。
+
