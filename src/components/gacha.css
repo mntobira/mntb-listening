@@ -627,3 +627,31 @@
 .gacha-univ-owned { flex-shrink: 0; padding: 2px 8px; border-radius: 999px; background: var(--mt-surface-2); color: var(--mt-ink-2); font: 800 12px/1.4 var(--mt-font-body); white-space: nowrap; }
 .gacha-univ-owned[data-complete] { background: var(--mt-done-soft); color: var(--mt-done); }
 .gacha-univ-check { flex-shrink: 0; color: #184e42; }
+
+/* 2026-12-07 広告バナーに「動画で1回」が隠れる問題の修正。
+ * 画面の高さではなく「ガチャ部屋に実際に残っている高さ」で密度を切り替える（広告帯・ノッチ・Androidの余白差を全部ふくむ）。
+ * 必要な高さの目安（バナーが標準のとき）: バナー434 + 所持コイン44 + 抽選ボタン106 + すきま12 = 596px。
+ * 足りないときは、重複情報（とびら君のひとこと → スワイプ案内 → 小さな候補 → 案内リンク）から順に畳む。
+ * 抽選ボタンは常に見える・常に広告帯の上に10px以上あく、を最優先にする。 */
+.compact-gacha .gacha-room { container-type: size; container-name: gacha-room; }
+/* 実測（バナー標準の内容高）: ひとこと付き596 → ひとこと無し527 → 案内無し507 → リンク無し441 → 候補無し366 */
+@container gacha-room (max-height: 600px) {
+  .gacha-banner-buddy { display: none; }
+}
+@container gacha-room (max-height: 540px) {
+  .gacha-swipe-hint { display: none; }
+  .gacha-banner { padding-bottom: 8px; }
+}
+@container gacha-room (max-height: 510px) {
+  .gacha-banner-links { display: none; }
+}
+@container gacha-room (max-height: 450px) {
+  .gacha-banner-hero { min-height: 68px; padding-block: 4px; }
+  .gacha-banner-body > strong { -webkit-line-clamp: 1; }
+  .gacha-banner-picks button { min-height: 46px; padding-bottom: 8px; }
+  .gacha-banner-picks .gacha-print-thumb { width: 24px; height: 30px; }
+}
+@container gacha-room (max-height: 400px) {
+  .gacha-banner-picks { display: none; }
+  .gacha-banner-body > small, .gacha-banner-tap { display: none; }
+}
