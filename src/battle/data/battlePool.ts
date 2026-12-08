@@ -30,6 +30,7 @@ import type { BattleAnswerFormat, BattleQuestion } from '../core/types';
 export const POOL_COUNTS: Readonly<Record<string, number>> = {
   english_listening: 254,
   english_grammar: 1163,
+  english_vocab: 9541,
 };
 
 /**
@@ -56,6 +57,7 @@ export const POOL_FORMAT_COUNTS: Readonly<
 > = {
   english_listening: { choice4: 254 },
   english_grammar: { choice4: 1163 },
+  english_vocab: { choice4: 9541 },
 };
 
 /**
@@ -117,6 +119,8 @@ async function loadRaw(subject: string): Promise<readonly unknown[][]> {
       return (await import('./pool.english_listening.generated')).POOL;
     case 'english_grammar':
       return (await import('./pool.english_grammar.generated')).POOL;
+    case 'english_vocab':
+      return (await import('./pool.english_vocab.generated')).POOL;
     default:
       return [];
   }
@@ -210,6 +214,7 @@ export function loadedPool(subject: string): readonly BattleQuestion[] {
 export const ANSWER_COUNTS: Readonly<Record<string, number>> = {
   english_listening: 0,
   english_grammar: 1163,
+  english_vocab: 9541,
 };
 
 async function loadAnswerRaw(subject: string): Promise<readonly (readonly [string, string])[]> {
@@ -218,6 +223,8 @@ async function loadAnswerRaw(subject: string): Promise<readonly (readonly [strin
       return (await import('./answer.english_listening.generated')).ANSWERS;
     case 'english_grammar':
       return (await import('./answer.english_grammar.generated')).ANSWERS;
+    case 'english_vocab':
+      return (await import('./answer.english_vocab.generated')).ANSWERS;
     default:
       return [];
   }

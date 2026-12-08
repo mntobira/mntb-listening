@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { SUBJECTS, getChaptersOfSubject } from '../src/data/allChapters';
 import { SUBJECT_INDEX, SUBJECT_STATS } from '../src/data/chapterIndex.generated';
 import { FEATURES, isSubjectEnabled } from '../src/config/features';
-import { POOL_COUNTS, loadPool } from '../src/battle/data/battlePool';
+import { ANSWER_COUNTS, loadBattleAnswers, POOL_COUNTS, POOL_FORMAT_COUNTS, loadPool } from '../src/battle/data/battlePool';
 import { defaultEnabledSubjects, normalizeRule } from '../src/battle/core/battleRules';
 import { arenaRule } from '../src/battle/core/arenaRules';
 import { EXTERNAL_SUBJECTS } from '../src/data/externalSubjects';
@@ -28,6 +28,10 @@ it('exposes listening first, with English grammar and vocabulary as sub-features
 it('keeps English grammar (1163: chapters 1-20, idioms moved to 英熟語) and vocabulary (9541) battle banks loadable', async () => {
   expect(await loadPool('english_grammar')).toHaveLength(1163);
   expect(await loadPool('english_vocab')).toHaveLength(9541);
+  expect(POOL_COUNTS.english_vocab).toBe(9541);
+  expect(POOL_FORMAT_COUNTS.english_vocab?.choice4).toBe(9541);
+  expect(ANSWER_COUNTS.english_vocab).toBe(9541);
+  expect((await loadBattleAnswers('english_vocab')).size).toBe(9541);
   expect(getChaptersOfSubject('english_grammar').length).toBeGreaterThan(0);
   expect(normalizeRule('english_vocab',{}).enabled).toBe(true);
 });
