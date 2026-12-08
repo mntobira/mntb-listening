@@ -14,10 +14,13 @@
   - 実測（広告上端 − 「動画で1回」下端）：393×852(+safe 34) 28px / 390×844 39px / 375×667 53px / 320×568 74px / 360×740 18px / 412×915 101px（修正前は最大 −123px）。
 - ミッション／ラッシュ（`src/components/growth-hub.css`）：`.mana-hub-missions, .mana-hub-rush` に `height: calc(100% - var(--app-nav-h, 0px))` を追加し、スクロール領域の末尾が広告バナーの裏に回らないようにした（末尾＝広告上端−10px）。
 - タイトル画面のトビラ君（`public/cinematics/title_tobira.webm` / `title_tobira-sbs.mp4` / `title_tobira-poster.webp` / `title_tobira-landed.webp`）：
-  - 原因は素材そのものが y=530 で切れて足が無かったこと（CSSではない）。既存のマスコット `public/mascots/basic.webp` の脚を全124フレームに合成して再エンコード（画像・動画の新規生成は未使用）。再生成は `scripts/launch/add_title_tobira_feet.py`（一回限り用）。
-  - 他画面も確認：ホーム／学習／ランキング／設定／成長各ページ／対戦／ファウンデーションは追加の切れなし。
+  - 原因は素材そのものが y=530 で切れて足が無かったこと（CSSではない）。
+  - 足まで写っている元動画（グリーンバック、`scripts/launch/source/tobirakun_green_screen.mp4`・768×1344・124コマ）から、全124コマの下半分（y≥505）を青−緑の差で抜き直して足先まで入れた。上半身は今までの精緻化済みの切り抜きをそのまま使う（絵の継ぎ足しではなく、動画に写っている実際の足）。
+  - 再生成は `python3 scripts/launch/rebuild_title_tobira_from_greenscreen.py`（元の素材を git の 09c82e32 から取り出すので、何度実行しても同じ結果）。
+  - 足の下端：ポスター560px・着地596px・動画（Android／iPhone用とも）最大593px（修正前は530px）。サイズは各1MB未満（webm 950,576B）。
+  - 他画面も確認：ホームの歩き動画（`public/tobira-motion/walk.webm`）は足まで写っているので変更なし。ホーム／学習／ランキング／設定／成長各ページ／対戦／ファウンデーションも追加の切れなし。
 - テスト：`tests/adBannerGapTitleFeet20261207.test.ts`（ガチャのコンテナクエリ、ミッション/ラッシュの高さ、タイトル素材の足）。
-- 対象：`src/components/gacha.css`、`src/components/growth-hub.css`、`public/cinematics/title_tobira*`、`scripts/launch/add_title_tobira_feet.py`、`tests/adBannerGapTitleFeet20261207.test.ts`。
+- 対象：`src/components/gacha.css`、`src/components/growth-hub.css`、`public/cinematics/title_tobira*`、`scripts/launch/rebuild_title_tobira_from_greenscreen.py`、`scripts/launch/source/tobirakun_green_screen.mp4`、`tests/adBannerGapTitleFeet20261207.test.ts`。
 - 戻し方：この変更を revert（元の動画素材もgit履歴に残る）。
 
 ## 2026-11-15 単元・回一覧の「満点 0/3」廃止と明確な進捗表示への刷新 ＋ 学習成果4指標の実データ導入
