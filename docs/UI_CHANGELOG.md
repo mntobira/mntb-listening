@@ -1,3 +1,25 @@
+## 2026-12-07 第1問B 第8回 問1：イラスト①が④とほぼ同じ絵で正解が2つに見える不具合を修正
+
+- 利用者の報告：①と④が同じ内容に見える／解説の選択肢に同じ内容が2つある／どちらが姉か絵から分からない。
+- 原因：①（ピアノの子＋ギターの子）が④（ギターの子＋ピアノの子）の左右入れ替えだった。音声は楽器しか言わないので、①でも④でも成り立っていた。
+- 対応：①を「ギターの子＋フルートの子（ピアノなし）」に描き直し（①のコマだけ差し替え、②③④・音声・正解④は変更なし）。解説の「イラストの内容」も新しい絵に合わせて書き直し、決め手を「ギターとピアノの両方がそろうのは④だけ」と明記。妹／友達は絵から見分けられないことも解説に記載。
+- 他のAIで再生成できるよう、プロンプトと参照画像を `docs/listening_image_prompts/` に保存。
+- 対象：`public/listening_q1b/el1B_set8_q1.jpg`、`src/data/englishListeningQ1BProblems.ts`、`EXPORT_MANIFEST.json`、`tests/listeningUserInquiries20261207.test.ts`、`docs/listening_image_prompts/`。
+- 戻し方：この変更を revert。
+## 2026-12-07 スマホ広告バナー上の余白の復活（ガチャ「動画で1回」の隠れ）・ミッション/ラッシュの重なり修正・タイトル動画のトビラ君の足切れ修正
+
+- ガチャ画面（`src/components/gacha.css`）：
+  - 原因は `--app-nav-h`（ナビ＋広告＋余白）が `.mana-hub-gacha` と `.compact-gacha` で二重に引かれ、バナー内容が高すぎて「動画で1回」が広告バナーの下に潜っていたこと。
+  - `.gacha-room` をコンテナクエリ化（`container-type: size`）し、高さが足りない時だけ「ひとこと吹き出し → スワイプ案内 → リンク → 候補の縮小 → 候補」の順に低優先の内容を畳み、引くボタンが常に広告バナーの上に残るようにした。広告枠は削除していない。
+  - 実測（広告上端 − 「動画で1回」下端）：393×852(+safe 34) 28px / 390×844 39px / 375×667 53px / 320×568 74px / 360×740 18px / 412×915 101px（修正前は最大 −123px）。
+- ミッション／ラッシュ（`src/components/growth-hub.css`）：`.mana-hub-missions, .mana-hub-rush` に `height: calc(100% - var(--app-nav-h, 0px))` を追加し、スクロール領域の末尾が広告バナーの裏に回らないようにした（末尾＝広告上端−10px）。
+- タイトル画面のトビラ君（`public/cinematics/title_tobira.webm` / `title_tobira-sbs.mp4` / `title_tobira-poster.webp` / `title_tobira-landed.webp`）：
+  - 原因は素材そのものが y=530 で切れて足が無かったこと（CSSではない）。既存のマスコット `public/mascots/basic.webp` の脚を全124フレームに合成して再エンコード（画像・動画の新規生成は未使用）。再生成は `scripts/launch/add_title_tobira_feet.py`（一回限り用）。
+  - 他画面も確認：ホーム／学習／ランキング／設定／成長各ページ／対戦／ファウンデーションは追加の切れなし。
+- テスト：`tests/adBannerGapTitleFeet20261207.test.ts`（ガチャのコンテナクエリ、ミッション/ラッシュの高さ、タイトル素材の足）。
+- 対象：`src/components/gacha.css`、`src/components/growth-hub.css`、`public/cinematics/title_tobira*`、`scripts/launch/add_title_tobira_feet.py`、`tests/adBannerGapTitleFeet20261207.test.ts`。
+- 戻し方：この変更を revert（元の動画素材もgit履歴に残る）。
+
 ## 2026-11-15 単元・回一覧の「満点 0/3」廃止と明確な進捗表示への刷新 ＋ 学習成果4指標の実データ導入
 
 - 「満点 0/3」表記の廃止と「何問中何問進捗があったか」の明確化（`UnitCard.tsx` / `ChapterSelection.tsx` / `ReadingQuiz.tsx`）：

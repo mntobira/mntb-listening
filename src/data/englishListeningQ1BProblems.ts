@@ -1469,7 +1469,7 @@ const EL1_B_SET8: ListeningProblem = {
       imageUrl: '/listening_q1b/el1B_set8_q1.jpg',
       imageCaption: '問1 の選択肢イラスト（①〜④）',
       detailedExplanation: {
-        theme: '楽器（guitar/piano）と人物関係（sister/friend）の対応',
+        theme: '楽器の組み合わせ（guitar + piano）の聞き取りと、人物関係（sister/friend）の整理',
         type: 'イラスト選択型',
         difficulty: 4,
         steps: [
@@ -1548,9 +1548,10 @@ const EL1_B_SET8: ListeningProblem = {
 
 問1　正解は ④
 スクリプト："The girl playing the guitar is my sister. The one at the piano is her friend."
-イラストの内容：① ピアノを弾く女の子（話者の妹）と、ギターの女の子／② 2人ともピアノ／③ バイオリンとピアノを弾く2人／④ ギターを弾く女の子（話者の妹）と、ピアノの女の子
-正解のイラスト：ギターを弾く女の子（話者の妹）と、ピアノの女の子
-楽器（guitar/piano）と人物関係（sister/friend）の対応。楽器名の聞き取りと入れ替えが鍵。
+イラストの内容：① ギターの女の子とフルートの女の子（ピアノなし）／② 2人でピアノを連弾している／③ バイオリンの女の子とピアノの女の子（ギターなし）／④ ギターの女の子とピアノの女の子
+正解のイラスト：ギターを弾く女の子と、ピアノの前にいる女の子（④）
+決め手は楽器の組み合わせ。ギターとピアノの両方がそろっているのは④だけで、①はピアノがなく、②はギターがなく、③はギターがなくバイオリンがある。
+妹と友達のどちらがどちらかは、絵からは見分けられない。この問題で聞き取るのは「ギター（guitar）」と「ピアノ（piano）」の2つの楽器だけ。人物の関係（sister / friend）は、聞こえた楽器をもとに整理するための手がかり。
 
 問2　正解は ③
 スクリプト："I put the dictionary on the top shelf because I use it every day. The photo album is on the bottom shelf."

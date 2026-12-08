@@ -359,6 +359,9 @@
 /* 2026-10-28 B1：ミッションはそれだけの画面（マイページの見出し・タブは出さない）。マナラッシュと同じ作り */
 .mana-hub-missions { display: flex; flex-direction: column; height: 100%; }
 .mana-hub-missions > .mypage-extra-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+/* 2026-12-07 ミッション／マナラッシュの下端が広告帯・下ナビの裏まで伸びて、最後の項目が隠れていた。
+   ガチャと同じく「下ナビ＋広告帯＋すきま」ぶんを除いた高さにする（PC幅では --app-nav-h が 0 になるので影響なし）。 */
+.mana-hub-missions, .mana-hub-rush { height: calc(100% - var(--app-nav-h, 0px)); min-height: 0; }
 /* 2026-10-29 B3：プロフィールを編集＝1画面。項目名を枠の中に出し、枠を大きく（56px）。
    名前・志・自己紹介は横いっぱい、学年/文理・志望校/目標は2列。公開の行と保存は下にそろえ、下の余白をなくす。
    高さの低いPCでもフォーム下部の公開設定・保存ボタンまで到達できるよう、このページ自身をスクロール領域にする。 */
