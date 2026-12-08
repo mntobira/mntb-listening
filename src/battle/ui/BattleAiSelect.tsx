@@ -39,6 +39,7 @@ export function BattleAiSelect({
 
   return (
     <BattleShell
+      className="battle-ai-select"
       footer={
         <BattleButton variant="ghost" onClick={onBack} icon={<ArrowLeft size={18} />}>
           もどる
@@ -47,13 +48,13 @@ export function BattleAiSelect({
     >
       <BattleTitle subtitle={`${theme.label} ／ AIと対戦 ／ 強さをえらぶ`} />
 
-      <p className="mb-3 text-xs font-bold leading-relaxed" style={{ color: INK_SUB }}>
+      <p className="battle-ai-intro mb-3 text-xs font-bold leading-relaxed" style={{ color: INK_SUB }}>
         待ち時間なしですぐ始まります。出題・制限時間・点数の計算は全国対戦と同じ。
         <br />
         <span style={{ color: INK }}>レートは動きません</span>（練習用です）。
       </p>
 
-      <div className="grid gap-2.5">
+      <div className="battle-ai-grid grid gap-2.5">
         {AI_LEVELS.map((level, i) => {
           const p = aiProfileOf(level);
           const recommended = level === 'normal';
@@ -63,7 +64,7 @@ export function BattleAiSelect({
               type="button"
               id={`battle-ai-${level}`}
               onClick={() => onPick(level)}
-              className="battle-card-in relative flex w-full items-center gap-3 rounded-3xl border-2 p-3.5 text-left transition active:translate-y-[2px] active:scale-[0.99]"
+              className="battle-ai-card battle-card-in relative flex w-full items-center gap-3 rounded-3xl border-2 p-3.5 text-left transition active:translate-y-[2px] active:scale-[0.99]"
               style={
                 {
                   borderColor: `${p.color}77`,

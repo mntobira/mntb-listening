@@ -16,6 +16,8 @@ const friendData = readFileSync('src/battle/data/battleFriendRoom.ts', 'utf8');
 const subjectSelect = readFileSync('src/battle/ui/BattleSubjectSelect.tsx', 'utf8');
 const aiHook = readFileSync('src/battle/hooks/useAiBattle.ts', 'utf8');
 const aiRoom = readFileSync('src/battle/ui/BattleAiRoomScreen.tsx', 'utf8');
+const aiSelect = readFileSync('src/battle/ui/BattleAiSelect.tsx', 'utf8');
+const battleUiCss = readFileSync('src/battle/ui/battle-lobby.css', 'utf8');
 
 describe('F10 対戦の部屋：画面のつなぎ', () => {
   it('全国対戦ボタンは教科選びを飛ばして、対戦の部屋へのマッチに進む', () => {
@@ -90,6 +92,23 @@ describe('F10 対戦の部屋：画面のつなぎ', () => {
     expect(aiHook).toContain('questionInScope(q, chapterId)');
     expect(aiHook).toContain('if (fixedKey && !chapterId)');
     expect(mode).toMatch(/setRetryIds\(ids\.slice\(0, 30\)\);[\s\S]{0,80}setScreen\('subject-ai'\)/);
+  });
+});
+
+describe('短いスマホのAI強さ選択', () => {
+  it('4種類のボットを縦1列のまま、選択説明・正解率・速さ・レート目安を残して圧縮する', () => {
+    expect(aiSelect).toContain('AI_LEVELS.map');
+    expect(aiSelect).toContain('id={`battle-ai-${level}`}');
+    expect(aiSelect).toContain('battle-ai-grid');
+    expect(aiSelect).toContain('正解率');
+    expect(aiSelect).toContain('SPEED_LABEL[level]');
+    expect(aiSelect).toContain('レート目安');
+    expect(aiSelect).toContain('もどる');
+    expect(battleUiCss).toMatch(/@media \(max-height: 760px\) and \(max-width: 600px\)[\s\S]*?#battle-shell\.battle-ai-select \.battle-ai-grid \{ grid-template-columns: minmax\(0, 1fr\)/);
+    expect(battleUiCss).toContain('#battle-shell.battle-ai-select .battle-ai-card { min-height: 54px; padding: 6px 8px !important;');
+    expect(battleUiCss).toContain('#battle-shell.battle-ai-select #battle-title > div[aria-hidden="true"] { display: none; }');
+    expect(battleUiCss).not.toContain('#battle-shell.battle-ai-select #battle-title > div { display: none; }');
+    expect(battleUiCss).not.toContain('#battle-shell.battle-ai-select .battle-ai-grid { grid-template-columns: repeat(2');
   });
 });
 

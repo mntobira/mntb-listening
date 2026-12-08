@@ -31,12 +31,16 @@ describe('ガチャのバナー（2026-10-28 A10・モンスト風）', () => {
     expect(shop).toContain("['sets','セット収集']");
     expect(shop).toContain('<GachaSetsPanel');
   });
-  it('iPhone・Androidとも同じ圧縮レイアウトで抽選ボタンまで一画面に収める', () => {
+  it('短い画面でもセリフと案内リンクを残し、抽選操作を広告帯の直上に置く', () => {
     const css = readFileSync('src/components/gacha.css', 'utf8');
     expect(css).toContain('@media (max-width: 699px)');
     expect(css).toContain('すべてのスマホで同じ密度にする');
-    expect(css).toContain('.gacha-banner-buddy { display: none; }');
+    expect(css).toContain('.gacha-banner-buddy { display: flex;');
     expect(css).toContain('@media (max-width: 699px) and (max-height: 640px)');
-    expect(css).toContain('.gacha-banner-links { display: none; }');
+    expect(css).toContain('.gacha-banner-links { display: flex; }');
+    expect(css).toContain('.compact-gacha .gacha-room {');
+    expect(css).toContain('overflow-y:auto');
+    expect(css).toContain('.compact-gacha .gacha-pulls { position:sticky; bottom:0;');
+    expect(css).toContain('padding-bottom:calc(var(--app-nav-h,72px) + 6px)');
   });
 });
