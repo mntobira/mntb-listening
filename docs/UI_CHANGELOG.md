@@ -1,3 +1,21 @@
+## 2026-12-07 スマホ広告バナー上の余白の復活（ガチャ「動画で1回」の隠れ）・ミッション/ラッシュの重なり修正・タイトル動画のトビラ君の足切れ修正
+
+- ガチャ画面（`src/components/gacha.css`）：
+  - 原因は `--app-nav-h`（ナビ＋広告＋余白）が `.mana-hub-gacha` と `.compact-gacha` で二重に引かれ、バナー内容が高すぎて「動画で1回」が広告バナーの下に潜っていたこと。
+  - 短い画面でもトビラ君のセリフ、ピックアップ、案内リンクを隠さず、ガチャ領域内をスクロールできるようにした。抽選操作列はガチャ領域の下端に固定し、下部の広告予約領域を保って広告バナー直上に置く。
+  - `.gacha-room` はコンテナクエリ（`container-type: size`）でバナー要素を縮小する。広告枠と案内機能は削除していない。
+- ミッション／ラッシュ（`src/components/growth-hub.css`）：`.mana-hub-missions, .mana-hub-rush` に `height: calc(100% - var(--app-nav-h, 0px))` を追加し、スクロール領域の末尾が広告バナーの裏に回らないようにした（末尾＝広告上端−10px）。
+- タイトル画面のトビラ君（`public/cinematics/title_tobira.webm` / `title_tobira-sbs.mp4` / `title_tobira-poster.webp` / `title_tobira-landed.webp`）：
+  - 原因は素材そのものが y=530 で切れて足が無かったこと（CSSではない）。
+  - 足まで写っている元動画（グリーンバック、`scripts/launch/source/tobirakun_green_screen.mp4`・768×1344・124コマ）から、全124コマの下半分（y≥505）を青−緑の差で抜き直して足先まで入れた。上半身は今までの精緻化済みの切り抜きをそのまま使う（絵の継ぎ足しではなく、動画に写っている実際の足）。
+  - 再生成は `python3 scripts/launch/rebuild_title_tobira_from_greenscreen.py`（元の素材を git の 09c82e32 から取り出すので、何度実行しても同じ結果）。
+  - 足の下端：ポスター559px・着地594px・動画（Android／iPhone用とも）最大597px（修正前は530px）。サイズは各1MB未満（webm 788,356B／sbs 685,836B／poster 71,720B／landed 108,798B）。
+  - 細部の切り抜きの仕上げ（`refine_edges`、同じスクリプト内、全124コマ）：元動画の高解像度のまま緑背景からの距離で輪郭を引き直し、①右手の消しゴム・ヘッドホンの欠け、②ドアノブの穴と白い点・扉と顔の境目の欠け、③縁の緑／白のフチ取り（背景色を引き算して色を戻し、縁を0.2だけ内側へ）を直した。ヘッドホンの内側の本当に透けている隙間は透明のまま残し、体から離れたキラキラ・光の粒は拾わない。
+  - 他画面も確認：ホームの歩き動画（`public/tobira-motion/walk.webm`）は足まで写っているので変更なし。ホーム／学習／ランキング／設定／成長各ページ／対戦／ファウンデーションも追加の切れなし。
+- テスト：`tests/adBannerGapTitleFeet20261207.test.ts`（ガチャのコンテナクエリ、ミッション/ラッシュの高さ、タイトル素材の足）。
+- 対象：`src/components/gacha.css`、`src/components/growth-hub.css`、`public/cinematics/title_tobira*`、`scripts/launch/rebuild_title_tobira_from_greenscreen.py`、`scripts/launch/source/tobirakun_green_screen.mp4`、`tests/adBannerGapTitleFeet20261207.test.ts`。
+- 戻し方：この変更を revert（元の動画素材もgit履歴に残る）。
+
 ## 2026-12-07 第1問B 第8回 問1：イラスト①が④とほぼ同じ絵で正解が2つに見える不具合を修正
 
 - 利用者の報告：①と④が同じ内容に見える／解説の選択肢に同じ内容が2つある／どちらが姉か絵から分からない。
@@ -6,22 +24,12 @@
 - 他のAIで再生成できるよう、プロンプトと参照画像を `docs/listening_image_prompts/` に保存。
 - 対象：`public/listening_q1b/el1B_set8_q1.jpg`、`src/data/englishListeningQ1BProblems.ts`、`EXPORT_MANIFEST.json`、`tests/listeningUserInquiries20261207.test.ts`、`docs/listening_image_prompts/`。
 - 戻し方：この変更を revert。
-## 2026-12-07 スマホ広告バナー上の余白の復活（ガチャ「動画で1回」の隠れ）・ミッション/ラッシュの重なり修正・タイトル動画のトビラ君の足切れ修正
 
-- ガチャ画面（`src/components/gacha.css`）：
-  - 原因は `--app-nav-h`（ナビ＋広告＋余白）が `.mana-hub-gacha` と `.compact-gacha` で二重に引かれ、バナー内容が高すぎて「動画で1回」が広告バナーの下に潜っていたこと。
-  - `.gacha-room` をコンテナクエリ化（`container-type: size`）し、高さが足りない時だけ「ひとこと吹き出し → スワイプ案内 → リンク → 候補の縮小 → 候補」の順に低優先の内容を畳み、引くボタンが常に広告バナーの上に残るようにした。広告枠は削除していない。
-  - 実測（広告上端 − 「動画で1回」下端）：393×852(+safe 34) 28px / 390×844 39px / 375×667 53px / 320×568 74px / 360×740 18px / 412×915 101px（修正前は最大 −123px）。
-- ミッション／ラッシュ（`src/components/growth-hub.css`）：`.mana-hub-missions, .mana-hub-rush` に `height: calc(100% - var(--app-nav-h, 0px))` を追加し、スクロール領域の末尾が広告バナーの裏に回らないようにした（末尾＝広告上端−10px）。
-- タイトル画面のトビラ君（`public/cinematics/title_tobira.webm` / `title_tobira-sbs.mp4` / `title_tobira-poster.webp` / `title_tobira-landed.webp`）：
-  - 原因は素材そのものが y=530 で切れて足が無かったこと（CSSではない）。
-  - 足まで写っている元動画（グリーンバック、`scripts/launch/source/tobirakun_green_screen.mp4`・768×1344・124コマ）から、全124コマの下半分（y≥505）を青−緑の差で抜き直して足先まで入れた。上半身は今までの精緻化済みの切り抜きをそのまま使う（絵の継ぎ足しではなく、動画に写っている実際の足）。
-  - 再生成は `python3 scripts/launch/rebuild_title_tobira_from_greenscreen.py`（元の素材を git の 09c82e32 から取り出すので、何度実行しても同じ結果）。
-  - 足の下端：ポスター560px・着地596px・動画（Android／iPhone用とも）最大593px（修正前は530px）。サイズは各1MB未満（webm 950,576B）。
-  - 他画面も確認：ホームの歩き動画（`public/tobira-motion/walk.webm`）は足まで写っているので変更なし。ホーム／学習／ランキング／設定／成長各ページ／対戦／ファウンデーションも追加の切れなし。
-- テスト：`tests/adBannerGapTitleFeet20261207.test.ts`（ガチャのコンテナクエリ、ミッション/ラッシュの高さ、タイトル素材の足）。
-- 対象：`src/components/gacha.css`、`src/components/growth-hub.css`、`public/cinematics/title_tobira*`、`scripts/launch/rebuild_title_tobira_from_greenscreen.py`、`scripts/launch/source/tobirakun_green_screen.mp4`、`tests/adBannerGapTitleFeet20261207.test.ts`。
-- 戻し方：この変更を revert（元の動画素材もgit履歴に残る）。
+## 2026-12-09 対戦入口・AI選択・ガチャ短画面の表示を復旧
+
+- 対戦入口はApp Store提出版の3列配置に戻し、英単語の対戦出題9,541問を復旧。
+- AIの強さ4種類は縦1列を保ち、短いスマホ画面ではカードの余白を詰める。説明や選択情報は隠さない。
+- ガチャはセリフと案内機能を残し、抽選操作列を広告バナー直上に固定。
 
 ## 2026-11-15 単元・回一覧の「満点 0/3」廃止と明確な進捗表示への刷新 ＋ 学習成果4指標の実データ導入
 
