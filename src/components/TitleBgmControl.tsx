@@ -76,6 +76,7 @@ export function useLaunchTitleBgm(active: boolean) {
 
   /**
    * OP 開始時（または自動再生ブロック後の最初のタップ時）に必ず 0.00s から 1 回だけ再生を開始する。
+   * - 一度鳴り始めたら二度と巻き戻さない（OP のスキップ → タイトル画面でも、途切れず・繰り返さず、そのまま最後まで鳴る）。
    * - ミュート中／設定でBGMオフのときは音声を鳴らさず即 `started` を返す（映像のみ再生）。
    * - ブラウザの自動再生ポリシーでブロックされた場合は `blocked` を返し、呼び出し側で映像も 0.00s で待機させる。
    */
@@ -91,11 +92,15 @@ export function useLaunchTitleBgm(active: boolean) {
       return 'blocked';
     }
     audio.loop = false;
-    try {
-      if (!startedFromZeroRef.current || audio.currentTime > 0.08) {
-        audio.currentTime = 0;
-      }
-    } catch { /* ignore before metadata */ }
+    // すでに 0.00s から鳴り始めている（OPの途中でスキップした／OP → タイトルへ移った等）ときは、
+    // 巻き戻さずそのまま続ける。ここで頭に戻すと、スキップした瞬間にBGMが最初から鳴り直してしまう。
+    if (startedFromZeroRef.current) {
+      unlockTitleBgm(audio, vol);
+      if (audio.paused && !audio.ended) void audio.play().catch(() => undefined);
+      setNeedsSoundGesture(false);
+      return 'started';
+    }
+    try { audio.currentTime = 0; } catch { /* ignore before metadata */ }
     unlockTitleBgm(audio, vol);
     try {
       await audio.play();

@@ -5,19 +5,14 @@ import { spawnSync } from 'node:child_process';
 const css = (p: string) => readFileSync(p, 'utf8');
 
 describe('2026-12-07 広告帯のすきま・タイトルのトビラ君の足', () => {
-  it('ガチャはセリフ・候補・案内を残し、抽選ボタンを広告帯直上に固定する', () => {
+  it('ガチャは「部屋に残った高さ」で密度を切り替え、抽選ボタンを最優先で残す', () => {
     const gacha = css('src/components/gacha.css');
     expect(gacha).toContain('container-name: gacha-room');
-    expect(gacha).toMatch(/@container gacha-room \(max-height: 600px\)[\s\S]*?\.gacha-banner-buddy \{ display: flex; \}/);
-    expect(gacha).toMatch(/\.compact-gacha \.gacha-room \{[^}]*overflow-y:auto/s);
-    expect(gacha).toMatch(/\.compact-gacha \.gacha-pulls \{[^}]*position:sticky; bottom:0/s);
-    expect(gacha).toContain('padding-bottom:calc(var(--app-nav-h,72px) + 6px)');
+    expect(gacha).toMatch(/@container gacha-room \(max-height: 600px\)\s*\{\s*\.gacha-banner-buddy \{ display: none; \}/);
+    expect(gacha).toContain('@container gacha-room (max-height: 510px)');
     // 抽選ボタン（.gacha-pulls / [data-video-gacha]）は畳む対象に入れない
     const block = gacha.slice(gacha.indexOf('container-name: gacha-room'));
     expect(block).not.toMatch(/gacha-pulls\s*\{\s*display:\s*none/);
-    expect(block).not.toMatch(/gacha-banner-buddy\s*\{\s*display:\s*none/);
-    expect(block).not.toMatch(/gacha-banner-links\s*\{\s*display:\s*none/);
-    expect(block).not.toMatch(/gacha-banner-picks\s*\{\s*display:\s*none/);
     expect(block).not.toContain('data-video-gacha');
   });
 

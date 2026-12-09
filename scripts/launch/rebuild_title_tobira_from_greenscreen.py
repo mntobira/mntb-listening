@@ -111,12 +111,64 @@ def rebuild_frame(old, src):
 CLOSE = 4      # 輪郭の切れ目をふさぐ幅(px, 元動画の解像度)
 HOLE_D = 22    # 穴をふさぐとき、背景色にこれ以上近い所は透明のまま残す
 SHRINK = 0.2   # 縁を少し内側へ（緑や白のフチ取り）
+WIDE_GROW = 36  # 体より下で、元の素材の透明度の外へ色から取り戻す幅(px)
+WIDE_Y0 = 430   # これより下（元動画 y）だけ広げる。頭まわりはキラキラが飛ぶので広げない
+SMOOTH_SIGMA = 1.3  # 輪郭スムージングのぼかし幅(px, 元動画の解像度)
+SMOOTH_GAIN = 2.6   # ぼかしたあとの立ち上げの強さ（大きいほどくっきり）
 OUT_D = 14     # 元の体から離れた所を拾うときのしきい値（高いほど慎重）
 
 BG = np.array([55., -8.])  # 背景（グリーンバック）の (緑−赤, 青−緑)
 def dist_bg(s):
     gr=s[...,1]-s[...,0]; bgc=s[...,2]-s[...,1]
     return np.sqrt((gr-BG[0])**2+(bgc-BG[1])**2)
+# ---- ジャンプ中のキラキラの端を消す（2026-12-09） ------------------------------------------------
+# ジャンプ（44〜90コマ付近）では頭のまわりに金色の星・光の粒が飛ぶ。星の端が体にくっついたまま残ると、
+# 切り抜きの縁に金色の欠片が出る。形では体と区別できないので「色」で見分ける:
+#   星・光の粒 = 黄みがかったクリーム色〜金色で赤≒緑（顔の肌色は赤が緑より30以上強い／ヘッドホンは灰色）
+#   → その色の塊（と、そのにじみ）だけを透明にし、細く残った首（茎）は細い飛び出しとして削る。
+SPARK_Y1 = 430     # 頭まわり（元動画 y がこれより上）だけを見る。ペンシル・三角定規・ドアノブは下にある
+SPARK_GROW = 4     # 星のにじみ分だけ広げて消す(px)
+STALK_OPEN = 8     # これより細い飛び出し（星の茎・緑のにじみの欠片）を削る半径(px)
+
+
+def spark_color(s):
+    r, g, b = s[..., 0], s[..., 1], s[..., 2]
+    gold = (r - g < 24) & (g - b > 10) & (r - b > 24) & (g > 90) & (r > 120)
+    return gold
+
+
+def strip_sparkles(a, s):
+    """a: 元動画の解像度の透明度(0..1)、s: 元動画 RGB(float) → キラキラの欠片を消した透明度"""
+    k = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * n + 1, 2 * n + 1))
+    zone = np.zeros(a.shape, bool); zone[:SPARK_Y1] = True
+    sp = spark_color(s) & zone & (a > 0.02)
+    sp = cv2.morphologyEx(sp.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)) > 0
+    n, lb, st, _ = cv2.connectedComponentsWithStats(sp.astype(np.uint8), connectivity=8)
+    big = np.zeros(a.shape, np.uint8)
+    for i in range(1, n):
+        if st[i, cv2.CC_STAT_AREA] >= 10:
+            big[lb == i] = 1
+    kill = cv2.dilate(big, k(SPARK_GROW)) > 0
+    r, g, b = s[..., 0], s[..., 1], s[..., 2]
+    grayish = (np.abs(r - b) < 16) & (np.abs(r - g) < 12) & (b > 110)   # ヘッドホン（灰色）は守る
+    kill &= ~grayish
+    # 背景の緑がにじんだだけの縁（緑−赤が大きく、青が緑より強くない）も透明にする
+    teal = (g - r > 22) & (b - g < 12) & (g > 60)
+    kill |= teal
+    out = np.where(kill & zone, 0, a).astype(np.float32)
+    # 星を消したあとに残る細い茎・欠片を削る（体の太い部分は残る）
+    bm = (out > 0.3).astype(np.uint8)
+    body = cv2.dilate(cv2.morphologyEx(bm, cv2.MORPH_OPEN, k(STALK_OPEN)), k(1)) > 0
+    thin = (bm > 0) & ~body & zone
+    thin = cv2.dilate(thin.astype(np.uint8), k(1)) > 0
+    # ヘッドバンド（白〜灰色の細い帯）は細くても本物なので、削る対象から外す
+    band = cv2.morphologyEx(grayish.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
+    band = cv2.dilate(band.astype(np.uint8), k(1)) > 0
+    band &= ~(cv2.dilate(spark_color(s).astype(np.uint8), k(2)) > 0)   # 金色の欠片は守らない
+    thin &= ~band
+    return np.where(thin & ~(out > 0.999), 0, np.where(thin & ~body, 0, out)).astype(np.float32)
+
+
 def refine_edges(frame, src, grow=5, core_px=3):
     """frame: 420x736 RGBA（rebuild_frame の結果）、src: 768x1344 RGB → 輪郭を引き直した 420x736 RGBA"""
     s=src.astype(np.float32)
@@ -125,6 +177,19 @@ def refine_edges(frame, src, grow=5, core_px=3):
     k=lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*n+1,2*n+1))
     core=cv2.erode((old>0.95).astype(np.uint8),k(core_px))>0
     allowed=cv2.dilate((old>0.04).astype(np.uint8),k(grow))>0
+    # 体より下（手・消しゴム・足まわり）は、元の素材の透明度が欠けていた所（白い消しゴムの面など）を
+    # 色の距離から取り戻せるよう、広めに許す。体とつながっていないものは下の「つながり判定」で落ちる。
+    wide=cv2.dilate((old>0.04).astype(np.uint8),k(WIDE_GROW))>0
+    wide[:WIDE_Y0]=False
+    # 広げた所で取り戻すのは「白・灰色（消しゴムの面）」「赤橙（消しゴムの側面）」「青（体）」だけ。
+    # ジャンプ中に下半身のまわりを飛ぶ金色・緑の光の粒は拾わない。
+    r_,g_,b_=s[...,0],s[...,1],s[...,2]
+    whitish=(np.minimum(np.minimum(r_,g_),b_)>150)&((np.maximum(np.maximum(r_,g_),b_)-np.minimum(np.minimum(r_,g_),b_))<40)
+    redorange=(r_>140)&(r_-g_>50)&(g_>=b_-10)&(g_<150)
+    bluish=(b_-g_>18)&(b_-r_>40)
+    wide&=(whitish|redorange|bluish)
+    wide=cv2.morphologyEx(wide.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3),np.uint8))>0
+    allowed=allowed|wide
     if not core.any(): return frame
     # local full-foreground distance from nearest core pixel
     dist,lab=cv2.distanceTransformWithLabels((~core).astype(np.uint8),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
@@ -147,6 +212,7 @@ def refine_edges(frame, src, grow=5, core_px=3):
         if i: keep[lb==i]=1
     keep=cv2.dilate(keep,k(3))>0
     a=np.where(keep,a,0).astype(np.float32)
+    a = strip_sparkles(a, s)
     # close thin gaps (dark outlines of the knob / seams) but only where the pixel is not background-like
     b0=(a>0.5).astype(np.uint8)
     cl=cv2.morphologyEx(b0,cv2.MORPH_CLOSE,k(CLOSE))>0
@@ -164,7 +230,9 @@ def refine_edges(frame, src, grow=5, core_px=3):
             reg=(lb==i)
             # only fill pixels that are not background-coloured (real see-through gaps stay transparent)
             a[reg&(d>HOLE_D)]=1
-    a=np.clip(cv2.GaussianBlur(a,(0,0),0.6),0,1)
+    # 輪郭をなめらかに: 少しぼかしてから 0.5 を中心に立ち上げ直す（階段状のギザギザが取れ、縁は 1〜2px のやわらかさになる）
+    a=np.clip(cv2.GaussianBlur(a,(0,0),SMOOTH_SIGMA),0,1)
+    a=np.clip((a-0.5)*SMOOTH_GAIN+0.5,0,1)
     a=np.clip((a-SHRINK)/(1-SHRINK),0,1).astype(np.float32)
     # background estimate and un-mixing
     m=(d<8)&(~keep)

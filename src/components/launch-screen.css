@@ -366,7 +366,7 @@ html[data-perf=lite] .launch-copy em::after, html[data-perf=lite] .launch-start:
   position: absolute;
   inset: 0;
 }
-.launch-box .launch-tobira-cutout.is-held :is(.alpha-cinematic-video, .alpha-cinematic-canvas) { visibility: hidden; }
+/* 動画が終わったら、最後のコマをそのまま見せ続ける（静止画へは差し替えない） */
 .launch-box .cinematic-skip.alpha-cinematic-skip {
   font-size: 12px;
   min-height: 44px;
