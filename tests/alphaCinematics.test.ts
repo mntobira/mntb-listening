@@ -68,9 +68,14 @@ describe('2026-11-15 モンスト風OPムービー（②横/③縦）＋ ①高�
       expect([info.streams[0].width, info.streams[0].height]).toEqual([420, filename.endsWith('.mp4') ? 1472 : 736]);
       expect(Number(info.format.duration)).toBeCloseTo(124 / 24, 2);
     }
-    expect(launch).toContain('src={TITLE_TOBIRA_CLIP.endPlate}');
-    expect(css).toContain('animation: launch-idle-blink');
-    expect(css).toContain('@media (prefers-reduced-motion: no-preference)');
+    // 2026-12-09: 動画が終わっても写真（静止画）へ差し替えず、最後のコマをそのまま見せ続ける。
+    // 静止画プレートは「動画が再生されなかった端末（動きを減らす設定など）」だけの代役。
+    const clipSrc = readFileSync('src/components/AlphaCinematicClip.tsx', 'utf8');
+    expect(launch).toContain('keepLastFrame');
+    expect(launch).not.toMatch(/\n\s+hold\n/);
+    expect(launch).toContain('clipPlayed === false');
+    expect(clipSrc).toContain('held && !keepLastFrame');
+    expect(css).not.toMatch(/is-held :is\(\.alpha-cinematic-video, \.alpha-cinematic-canvas\) \{ visibility: hidden/);
   });
 
   it('タイトル画面が「エンブレム → モンスト風OP（②横/③縦・タップスキップ可）→ 既存タイトル画面で①切り抜き演出 → 待機」を備える', () => {
@@ -90,6 +95,9 @@ describe('2026-11-15 モンスト風OPムービー（②横/③縦）＋ ①高�
     const bgmControl = readFileSync('src/components/TitleBgmControl.tsx', 'utf8');
     expect(bgmControl).toContain('audio.loop = false');
     expect(bgmControl).toContain('endedOnceRef');
+    // 一度鳴り始めたら巻き戻さない（OPをスキップしてタイトルへ移っても、BGMは途切れず・最初から鳴り直さない）
+    expect(bgmControl).toMatch(/if \(startedFromZeroRef\.current\) \{[\s\S]*?return 'started';/);
+    expect(bgmControl).not.toContain('audio.currentTime > 0.08');
     expect(bgmControl).toContain('audio.currentTime = 0');
 
     const bgmFile = resolve('public', '.' + TITLE_SCREEN_BGM_SRC);

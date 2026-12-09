@@ -15,6 +15,7 @@ import { ThemeProvider } from './contexts/ThemeContext';
 import { AppWallpaper } from './components/AppWallpaper';
 import { installChunkRecovery } from './utils/chunkRecovery';
 import { installDevicePerf } from './utils/devicePerf';
+import { warmHomeMascot } from './components/TobiraMotion';
 import { installProfileStatsProvider } from './features/profile/profileStats';
 import { initializeAdMob } from './utils/adService';
 
@@ -29,6 +30,16 @@ installProfileStatsProvider();
 initializeAdMob();
 if (typeof document !== 'undefined') {
   document.documentElement.dataset.platform = getAppPlatform();
+}
+// ホームのとびら君（歩く動画）を、タイトル画面を見ている間に先読みして、ホームを開いたらすぐ出す（2026-12-09）
+if (typeof window !== 'undefined') {
+  const warm = () => {
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    if (idle) idle(warmHomeMascot, { timeout: 4000 });
+    else window.setTimeout(warmHomeMascot, 1500);
+  };
+  if (document.readyState === 'complete') warm();
+  else window.addEventListener('load', warm, { once: true });
 }
 
 // PWA Service Worker 登録（アプリの中では使わない）

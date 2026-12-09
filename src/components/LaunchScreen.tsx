@@ -269,10 +269,16 @@ export function LaunchScreen({ onStart }: {
 
   const played = useRef(false);
   const [landedReady, setLandedReady] = useState(false);
+  // 動画が実際に再生されたか（null = まだ分からない）。再生されなかった端末だけ、静止画で代わりに見せる。
+  const [clipPlayed, setClipPlayed] = useState<boolean | null>(null);
   const poseSrc = progress ? equippedPoseSrc(progress) : BASIC_POSE;
   const hasAccessories = progress && (['hat', 'glasses', 'cheek', 'aura'] as const)
     .some(slot => equippedAccessory(progress, slot));
-  const useCinematicIdle = poseSrc === BASIC_POSE && !hasAccessories && landedReady;
+  const defaultPose = poseSrc === BASIC_POSE && !hasAccessories;
+  // 通常のとびら君は、登場動画の最後のコマをそのまま見せ続ける（静止画には差し替えない）。
+  const videoStays = defaultPose && clipPlayed !== false;
+  // 動画が再生されなかった（動きを減らす設定・低速回線など）ときだけ使う静止画。
+  const useCinematicIdle = defaultPose && clipPlayed === false && landedReady;
 
   useEffect(() => {
     if (phase !== 'crossfade') return;
@@ -281,8 +287,8 @@ export function LaunchScreen({ onStart }: {
   }, [phase]);
 
   const finishIntro = () => {
-    // 通常は同じ座標の最終フレームへ直接つなぐ。きせかえ中だけ専用ポーズへフェードする。
-    const next = !useCinematicIdle && played.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // 通常は動画の最後のコマをそのまま残す。きせかえ中だけ専用ポーズへフェードする。
+    const next = !defaultPose && played.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
       ? 'crossfade' : 'done';
     setPhase(p => (p === 'intro' ? next : p));
   };
@@ -384,7 +390,7 @@ export function LaunchScreen({ onStart }: {
                   <img className="launch-plate" src="/cinematics/title-plate.webp" alt="" width={720} height={720} draggable={false} />
                   <div className="launch-ground" />
                   <div className="launch-sparkles"><i /><i /><i /><i /><i /><i /></div>
-                  {!useCinematicIdle && (
+                  {!videoStays && !useCinematicIdle && (
                     <div className="launch-arrival">
                       <div className="launch-gait">
                         <img className="launch-equipped-pose" src={poseSrc} alt="" draggable={false} />
@@ -393,7 +399,7 @@ export function LaunchScreen({ onStart }: {
                     </div>
                   )}
                 </div>
-                {poseSrc === BASIC_POSE && !hasAccessories && (
+                {defaultPose && clipPlayed === false && (
                   <div className="launch-tobira-framing launch-cinematic-idle" data-visible={phase === 'done' && useCinematicIdle} aria-hidden="true">
                     <div className="launch-idle-actor">
                       <img src={TITLE_TOBIRA_CLIP.endPlate} alt="" draggable={false} onLoad={() => setLandedReady(true)} onError={() => setLandedReady(false)} />
@@ -401,18 +407,18 @@ export function LaunchScreen({ onStart }: {
                     </div>
                   </div>
                 )}
-                {phase !== 'done' && (
+                {(phase !== 'done' || videoStays) && (
                   <div className="launch-tobira-cutout-wrap" inert={phase === 'crossfade'}>
                     <AlphaCinematicClip
                       clip={TITLE_TOBIRA_CLIP}
                       className="launch-tobira-framing launch-tobira-cutout"
-                      hold
+                      keepLastFrame
                       eager
                       skippable
                       fadeInMs={280}
                       label="とびら君の登場動画"
                       onActiveChange={active => { if (active) played.current = true; }}
-                      onComplete={finishIntro}
+                      onComplete={didPlay => { setClipPlayed(didPlay); finishIntro(); }}
                     />
                   </div>
                 )}

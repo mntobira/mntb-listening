@@ -270,7 +270,7 @@
 .compact-gacha { height:100%; min-height:0; display:flex; flex-direction:column; overflow:hidden; padding-bottom:calc(var(--app-nav-h,72px) + 6px); }
 .compact-gacha > .mana-hub-header { padding:4px 12px !important; min-height:48px; flex-shrink:0; }
 .compact-gacha > .gacha-page-switch { margin:2px auto 6px !important; width:calc(100% - 24px); max-width:680px; flex-shrink:0; }
-.compact-gacha .gacha-room { display:flex !important; flex-direction:column; width:100%; max-width:680px; min-height:0; flex:1; margin:auto; gap:6px; padding:2px 12px 6px !important; overflow-y:auto; overscroll-behavior-y:contain; }
+.compact-gacha .gacha-room { display:flex !important; flex-direction:column; width:100%; max-width:680px; min-height:0; flex:1; margin:auto; gap:6px; padding:2px 12px 6px !important; }
 .compact-gacha .gacha-head { display:block; flex-shrink:0; }
 .compact-gacha .gacha-head h1 { font-size:20px !important; }
 .compact-gacha .gacha-lead { display:block; font-size:12px; line-height:1.4; }
@@ -279,7 +279,7 @@
 .compact-gacha .gacha-preview-tag { display:none; }
 .compact-gacha .gacha-exhibit { top:8px; bottom:35px; }
 .compact-gacha .gacha-preview-info { bottom:5px; }
-.compact-gacha .gacha-pulls { position:sticky; bottom:0; z-index:8; display:grid; grid-template-columns:1fr 1fr; gap:6px; flex-shrink:0; padding:6px 0 0; background:var(--mt-paper); }
+.compact-gacha .gacha-pulls { display:grid; grid-template-columns:1fr 1fr; gap:6px; flex-shrink:0; }
 .compact-gacha .gacha-pulls .gacha-pull { min-height:50px; font-size:16px; padding:5px; }
 .compact-gacha [data-video-gacha] { grid-column:1/-1; background:linear-gradient(#edf8f7,#d4e9e6) !important; border-color:#79a6a1 !important; color:#285956 !important; box-shadow:0 2px 0 #93b9b4 !important; }
 .compact-gacha [data-video-gacha] small { color:#285956; }
@@ -503,7 +503,7 @@
   .gacha-banner-art .gacha-print-thumb { width: 40px; height: 52px; }
   .gacha-banner-picks button { min-height: 46px; padding-bottom: 8px; }
   .gacha-banner-picks .gacha-print-thumb { width: 24px; height: 30px; }
-  .gacha-banner-links { display: flex; }
+  .gacha-banner-links { display: none; }
   .gacha-swipe-hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .gacha-banner-hero, .gacha-banner-hero::after, .gacha-banner-shine, .gacha-banner-sparks i, .gacha-banner-hero .gacha-banner-art { animation: none !important; } .gacha-banner-shine { display: none; } }
@@ -628,24 +628,30 @@
 .gacha-univ-owned[data-complete] { background: var(--mt-done-soft); color: var(--mt-done); }
 .gacha-univ-check { flex-shrink: 0; color: #184e42; }
 
-/* ガチャのセリフ・ピックアップ・案内ボタンは残し、短い画面ではガチャ領域内をスクロールする。
- * compact-gacha の下部予約領域は維持するため、広告バナーに操作要素が重ならない。 */
+/* 2026-12-07 広告バナーに「動画で1回」が隠れる問題の修正。
+ * 画面の高さではなく「ガチャ部屋に実際に残っている高さ」で密度を切り替える（広告帯・ノッチ・Androidの余白差を全部ふくむ）。
+ * 必要な高さの目安（バナーが標準のとき）: バナー434 + 所持コイン44 + 抽選ボタン106 + すきま12 = 596px。
+ * 足りないときは、重複情報（とびら君のひとこと → スワイプ案内 → 小さな候補 → 案内リンク）から順に畳む。
+ * 抽選ボタンは常に見える・常に広告帯の上に10px以上あく、を最優先にする。 */
 .compact-gacha .gacha-room { container-type: size; container-name: gacha-room; }
+/* 実測（バナー標準の内容高）: ひとこと付き596 → ひとこと無し527 → 案内無し507 → リンク無し441 → 候補無し366 */
 @container gacha-room (max-height: 600px) {
-  .gacha-banner { gap: 4px; padding: 5px 7px 6px; }
-  .gacha-banner-hero { min-height: 68px; padding: 4px 6px; gap: 6px; }
-  .gacha-banner-art { width: 44px; height: 54px; }
-  .gacha-banner-art .gacha-print-thumb { width: 38px; height: 52px; }
-  .gacha-banner-picks { gap: 3px; }
-  .gacha-banner-picks button { min-height: 44px; padding: 1px 1px 12px; }
-  .gacha-banner-picks .gacha-print-thumb { width: 26px; height: 36px; }
-  .gacha-banner-buddy { display: flex; }
-  .gacha-banner-buddy .tb-bubble { padding: 2px 6px; font-size: 11px; line-height: 1.2; }
-  .gacha-banner-links { display: flex; gap: 3px; }
-  .gacha-chip { padding-inline: 6px; font-size: 11px; }
+  .gacha-banner-buddy { display: none; }
+}
+@container gacha-room (max-height: 540px) {
+  .gacha-swipe-hint { display: none; }
+  .gacha-banner { padding-bottom: 8px; }
+}
+@container gacha-room (max-height: 510px) {
+  .gacha-banner-links { display: none; }
 }
 @container gacha-room (max-height: 450px) {
-  .gacha-banner-hero { min-height: 60px; padding-block: 2px; }
-  .gacha-banner-picks button { min-height: 44px; padding-bottom: 8px; }
+  .gacha-banner-hero { min-height: 68px; padding-block: 4px; }
+  .gacha-banner-body > strong { -webkit-line-clamp: 1; }
+  .gacha-banner-picks button { min-height: 46px; padding-bottom: 8px; }
   .gacha-banner-picks .gacha-print-thumb { width: 24px; height: 30px; }
+}
+@container gacha-room (max-height: 400px) {
+  .gacha-banner-picks { display: none; }
+  .gacha-banner-body > small, .gacha-banner-tap { display: none; }
 }
