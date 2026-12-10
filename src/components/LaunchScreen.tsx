@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AlphaCinematicClip, ALPHA_CINEMATIC_CLIPS, FULLFRAME_CINEMATIC_MOVIES, type AlphaClipSpec } from './AlphaCinematicClip';
 import { TitleBgmMuteButton, TITLE_SCREEN_BGM_SRC, useLaunchTitleBgm } from './TitleBgmControl';
 import { ArrowRight, BookHeart, Headphones, PenLine, Play, Repeat2, Swords } from 'lucide-react';
@@ -73,6 +73,21 @@ export function LaunchScreen({ onStart }: {
   const [emblemPhase, setEmblemPhase] = useState<'in' | 'hold' | 'out'>('in');
   const [emblemSkipped, setEmblemSkipped] = useState(false);
   const [opFadingOut, setOpFadingOut] = useState(false);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute('data-force-light-theme-color', '');
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+      meta.setAttribute('content', '#F4F1EA');
+    });
+    return () => {
+      root.removeAttribute('data-force-light-theme-color');
+      const color = root.getAttribute('data-theme') === 'dark' ? '#0F1620' : '#F4F1EA';
+      document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+        meta.setAttribute('content', color);
+      });
+    };
+  }, []);
 
   const {
     audioRef: titleBgmRef,
