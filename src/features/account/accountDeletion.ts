@@ -22,6 +22,7 @@ import { clanCall } from '../../utils/manaClan';
 import { reportError } from '../../utils/reportError';
 import { safeLocalStorage } from '../../utils/safeLocalStorage';
 import { deleteAllMyPosts } from '../studylog/studyFeed';
+import { deleteMyFeed } from '../solvefeed/solveFeedClient';
 
 /** 1件の削除を試す。失敗しても残りの削除は続け、失敗は記録しておく（戻り値は従来どおり成否） */
 async function quiet(p: Promise<unknown>): Promise<boolean> {
@@ -38,6 +39,8 @@ export async function deleteMyCloudData(uid: string): Promise<void> {
   await quiet(deleteDoc(doc(db, PUBLIC_STUDY_PROFILES, uid)));
   // フレンドに共有した学習記録（とそのリアクション）
   await quiet(deleteAllMyPosts(uid));
+  // 満点タイムラインに流した分
+  await quiet(deleteMyFeed(uid));
   await quiet(clanCall('leave'));
 
   try {

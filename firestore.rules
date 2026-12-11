@@ -388,6 +388,37 @@ service cloud.firestore {
       }
     }
 
+    // ============================================================
+    // 満点タイムライン（フレンドが満点を取った回を流す）2026-12-11
+    //   solve_feed/{uid}_{英小文字と数字1〜20字} = { uid, nickname, unit, round, correct, total, at }
+    // ------------------------------------------------------------
+    // - 読めるのは本人と本人のフレンドだけ（フレンド解除で読めなくなる）。全員への公開はしない
+    // - 書けるのは本人だけ。ID は「自分のuid_回のハッシュ」に固定（なりすまし・重複を防ぐ）
+    // - 満点（correct == total）のときだけ書ける。1問ごと・途中経過・満点でない結果は書けない（書き込みを減らす）
+    // - 同じ回の上書きは 60 秒以上あけた後だけ（連打で書き込みが増えないように）
+    // - 自由入力は無い（単元名・回名は端末が決めた短い文字列）。URL・@・7けた以上の数字の形は拒否
+    // ============================================================
+    function validSolveEvent(eventId, d) {
+      return d.keys().hasOnly(['uid', 'nickname', 'unit', 'round', 'correct', 'total', 'at'])
+        && d.keys().hasAll(['uid', 'nickname', 'unit', 'round', 'correct', 'total', 'at'])
+        && d.uid == request.auth.uid
+        && eventId.matches(request.auth.uid + '_[a-z0-9]{1,20}')
+        && d.nickname is string && d.nickname.size() >= 1 && d.nickname.size() <= 24
+        && d.unit is string && d.unit.size() >= 1 && d.unit.size() <= 40 && postNoContact(d.unit)
+        && d.round is string && d.round.size() >= 1 && d.round.size() <= 24 && postNoContact(d.round)
+        && d.correct is int && d.total is int && d.total >= 1 && d.total <= 200 && d.correct == d.total
+        && d.at == request.time;
+    }
+    match /solve_feed/{eventId} {
+      allow get, list: if isAuthenticated()
+        && (resource.data.uid == request.auth.uid || isMyFriend(resource.data.uid));
+      allow create: if isAuthenticated() && validSolveEvent(eventId, request.resource.data);
+      allow update: if isAuthenticated() && resource.data.uid == request.auth.uid
+        && validSolveEvent(eventId, request.resource.data)
+        && request.time > resource.data.at + duration.value(60, 's');
+      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
     match /friend_codes/{friendCode} {
       allow get: if isAuthenticated();
       allow list: if false;

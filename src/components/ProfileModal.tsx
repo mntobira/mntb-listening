@@ -1,13 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { auth } from '../firebase';
-import { LogOut, Settings, Volume2, VolumeX, LogIn, Users, Check, Loader2, AlertTriangle, School, ClipboardList, Swords } from 'lucide-react';
+import { LogOut, Settings, Volume2, VolumeX, LogIn, Users, Check, Loader2, AlertTriangle, MessagesSquare, ClipboardList, Swords } from 'lucide-react';
 // ★対戦の音（BGM / 効果音 / 音量）★ 通常 BGM とは別の設定（src/battle/core/audioSettings.ts の説明を参照）
 import { useBattleAudioSettings } from '../battle/hooks/useBattleAudio';
 import { battleAudio } from '../battle/audio/battleAudio';
 import { FriendPanel } from './FriendPanel';
-import { ClassPanel } from './ClassPanel';
-import { ComingSoon } from './ComingSoon';
-import { isClassroomEnabledFor } from '../config/features';
+import { SolveFeedPanel } from '../features/solvefeed/SolveFeedPanel';
 import type { SubjectKey } from '../data/allChapters';
 import { DoorMascot } from './DoorMascot';
 import { GoogleMark } from './GoogleLinkBanner';
@@ -15,17 +13,14 @@ import { AppleSignInButton } from '../features/auth/AppleSignInButton';
 import { signInWithGoogle, signOutGoogle, switchGoogleAccount, GOOGLE_LINK_BENEFITS } from '../utils/googleAuth';
 import { useSignInGuard } from '../hooks/useSignInGuard';
 import { isFeedbackAdmin } from '../utils/feedbackReply';
-// ユーザーごとの localStorage キー名は utils/userStorageKeys.ts が唯一の定義
-import { profileKey } from '../utils/userStorageKeys';
 import { AccountSafetySection } from '../features/account/AccountSafetySection';
 import './profile-settings.css';
 import { ReminderSettings, AnalyticsSetting } from './ReminderSettings';
-import { requireLocalStorage } from '../utils/safeLocalStorage';
 
 interface ProfileModalProps {
   onClose: () => void;
   /** 最初に開くページ（対戦の「フレンドを追加」から来たときは 'friends'） */
-  initialTab?: 'general' | 'friends' | 'class';
+  initialTab?: 'general' | 'friends' | 'timeline';
   isBgmEnabled: boolean;
   setIsBgmEnabled: (enabled: boolean) => void;
   onToggleBgm?: (enabled: boolean) => void;
@@ -52,25 +47,14 @@ interface ProfileModalProps {
   onStartClassChapter?: (chapterId: string, subject: SubjectKey) => void;
 }
 
-type SettingsTab = 'general' | 'friends' | 'class';
+type SettingsTab = 'general' | 'friends' | 'timeline';
 
 export function ProfileModal({ onClose, initialTab, isBgmEnabled, setIsBgmEnabled, onToggleBgm, bgmVolume, setBgmVolume, onOpenTeacherDashboard, onOpenFeedbackAdmin, onOpenOutfit, onStartClassChapter }: ProfileModalProps) {
-  /** クラス機能を開けるか（公開前は先行確認のアカウントだけ・2026-10-28） */
-  const classroomOn = isClassroomEnabledFor(auth.currentUser);
   const [tab, setTab] = useState<SettingsTab>(() => (initialTab && initialTab !== 'general' && auth.currentUser ? initialTab : 'general'));
   const [battleAudioSettings, updateBattleAudio] = useBattleAudioSettings();
-  /** 対戦カードのプレビューに出すニックネーム（編集はマイページ） */
-  const [name, setName] = useState('');
   /** Google 連携の進行状態（連携／切り替えのどちらでも使う） */
   const { busy: signing, anyBusy: signInBusy, run: runSignIn } = useSignInGuard();
   const [authError, setAuthError] = useState<string | null>(null);
-
-  useEffect(() => {
-    try {
-      const raw = requireLocalStorage().getItem(profileKey(auth.currentUser?.uid || 'guest'));
-      setName(raw ? (JSON.parse(raw).name || '') : (auth.currentUser?.displayName || ''));
-    } catch { /* 読めなければ「ニックネーム」と出す */ }
-  }, []);
 
   const toggleBgm = () => {
     const next = !isBgmEnabled;
@@ -119,31 +103,16 @@ export function ProfileModal({ onClose, initialTab, isBgmEnabled, setIsBgmEnable
           <button aria-pressed={tab === 'friends'} onClick={() => setTab('friends')} disabled={!auth.currentUser} type="button">
             <Users size={14} /> フレンド
           </button>
-          <button aria-pressed={tab === 'class'} onClick={() => setTab('class')} disabled={classroomOn && !auth.currentUser} type="button">
-            <School size={14} /> クラス{!classroomOn && <span className="soon-tag">準備中</span>}
+          <button aria-pressed={tab === 'timeline'} onClick={() => setTab('timeline')} disabled={!auth.currentUser} type="button" data-settings-timeline-tab>
+            <MessagesSquare size={14} /> タイムライン
           </button>
         </div>
 
         <main className="relative z-10 flex flex-1 min-h-0 flex-col overflow-hidden">
           {tab === 'friends' && auth.currentUser ? (
             <FriendPanel />
-          ) : tab === 'class' && !classroomOn ? (
-            <ComingSoon title="クラス">先生が作ったクラスに参加して、課題や進み具合を共有できるようになります。もうすぐ公開します。</ComingSoon>
-          ) : tab === 'class' && auth.currentUser ? (
-            <div className="h-full overflow-y-auto no-scrollbar pb-4">
-              <ClassPanel defaultDisplayName={name} onStartChapter={onStartClassChapter} />
-
-              {/* 先生用の入口。生徒が誤って開いてもクラス0件の案内が出るだけ。 */}
-              {onOpenTeacherDashboard && (
-                <button
-                  onClick={onOpenTeacherDashboard}
-                  className="mt-2.5 w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold text-[#4A7FA0]"
-                >
-                  <ClipboardList size={14} />
-                  先生の方はこちら（クラスの管理）
-                </button>
-              )}
-            </div>
+          ) : tab === 'timeline' && auth.currentUser ? (
+            <SolveFeedPanel />
           ) : (
             <div className="h-full min-h-0 flex flex-col gap-2">
             <div className="profile-workspace flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-3 overflow-y-auto md:overflow-hidden no-scrollbar pb-10 sm:pb-4">

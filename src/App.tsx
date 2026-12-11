@@ -217,7 +217,7 @@ export default function App() {
   const [isExplanationView, setIsExplanationView] = useState(false);
   const [prevAppState, setPrevAppState] = useState<AppState>('home');
   /** 設定を開いたとき最初に見せるページ（対戦から「フレンドを追加」で来たときだけ 'friends'） */
-  const [settingsTab, setSettingsTab] = useState<'general' | 'friends' | 'class'>('general');
+  const [settingsTab, setSettingsTab] = useState<'general' | 'friends' | 'timeline'>('general');
   const [subjectPickerReturnTo, setSubjectPickerReturnTo] = useState<AppState>('home');
   /** 固めるページで開いているタブ（ページを離れても戻ったときに同じタブを開く） */
   const [foundationTab, setFoundationTab] = useState<'words' | 'quiz' | 'reading' | 'grammar' | 'more'>('words');

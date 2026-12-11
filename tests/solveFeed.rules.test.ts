@@ -1,0 +1,90 @@
+/**
+ * 満点タイムライン（solve_feed）のルールテスト（2026-12-11）。
+ *   読めるのは本人とフレンドだけ・満点（correct==total）だけ書ける・60秒以内の上書きは拒否。
+ * 実行: npm run test:rules
+ */
+import { readFileSync } from 'node:fs';
+import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
+import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
+import { collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, Timestamp, where } from 'firebase/firestore';
+
+let env: RulesTestEnvironment;
+beforeAll(async () => {
+  env = await initializeTestEnvironment({ projectId: 'mntb-solve-feed-test', firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 } });
+});
+afterAll(async () => { await env?.cleanup(); });
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const f = ctx.firestore();
+    await setDoc(doc(f, 'friends', 'alice', 'items', 'bob'), { uid: 'bob', nickname: 'ぼぶ', photoURL: '', addedAt: new Date() });
+    await setDoc(doc(f, 'friends', 'bob', 'items', 'alice'), { uid: 'alice', nickname: 'ありす', photoURL: '', addedAt: new Date() });
+  });
+});
+
+const as = (uid: string) => env.authenticatedContext(uid).firestore();
+const ev = (uid = 'alice', over: Record<string, unknown> = {}) => ({
+  uid, nickname: 'ありす', unit: '短い対話', round: '第3問 第2回', correct: 5, total: 5, at: serverTimestamp(), ...over,
+});
+const ref = (me: string, id = 'alice_el1a3') => doc(as(me), 'solve_feed', id);
+const seed = async (ageMs = 5 * 60_000, id = 'alice_el1a3') => env.withSecurityRulesDisabled(async (ctx) => {
+  await setDoc(doc(ctx.firestore(), 'solve_feed', id), { ...ev('alice'), at: Timestamp.fromMillis(Date.now() - ageMs) });
+});
+
+describe('solve_feed（満点タイムライン）', () => {
+  it('本人は満点だけ書ける・消せる', async () => {
+    await assertSucceeds(setDoc(ref('alice'), ev()));
+    await assertSucceeds(deleteDoc(ref('alice')));
+  });
+
+  it('満点でないもの・範囲外は拒否', async () => {
+    await assertFails(setDoc(ref('alice'), ev('alice', { correct: 4 })));
+    await assertFails(setDoc(ref('alice'), ev('alice', { correct: 0, total: 0 })));
+    await assertFails(setDoc(ref('alice'), ev('alice', { correct: 201, total: 201 })));
+    await assertFails(setDoc(ref('alice'), ev('alice', { correct: '5', total: '5' })));
+  });
+
+  it('なりすまし・ID形式違い・知らない欄は拒否', async () => {
+    await assertFails(setDoc(ref('bob', 'alice_el1a3'), ev('alice')));
+    await assertFails(setDoc(ref('bob', 'bob_el1a3'), ev('alice')));
+    await assertFails(setDoc(ref('alice', 'alice_EL1A3'), ev()));
+    await assertFails(setDoc(ref('alice', 'alice_x_y'), ev()));
+    await assertFails(setDoc(ref('alice'), ev('alice', { email: 'a@b' })));
+    await assertFails(setDoc(ref('alice'), ev('alice', { at: Timestamp.fromMillis(Date.now() - 1000) })));
+  });
+
+  it('連絡先っぽい文字・長すぎる文字は拒否', async () => {
+    await assertFails(setDoc(ref('alice'), ev('alice', { unit: 'https://example.com' })));
+    await assertFails(setDoc(ref('alice'), ev('alice', { round: 'LINE @abc' })));
+    await assertFails(setDoc(ref('alice'), ev('alice', { unit: 'あ'.repeat(41) })));
+    await assertFails(setDoc(ref('alice'), ev('alice', { nickname: '' })));
+  });
+
+  it('フレンドと本人は読める・他人とログインなしは読めない', async () => {
+    await seed();
+    await assertSucceeds(getDoc(ref('bob')));
+    await assertSucceeds(getDoc(ref('alice')));
+    await assertFails(getDoc(ref('carol')));
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'solve_feed', 'alice_el1a3')));
+  });
+
+  it('フィードのクエリ：フレンドだけなら通る・他人が混ざると拒否', async () => {
+    await seed();
+    const q = (uids: string[]) => query(collection(as('bob'), 'solve_feed'), where('uid', 'in', uids), orderBy('at', 'desc'));
+    await assertSucceeds(getDocs(q(['alice', 'bob'])));
+    await assertFails(getDocs(q(['alice', 'carol'])));
+  });
+
+  it('同じ回の上書きは60秒あける', async () => {
+    await seed(10_000);
+    await assertFails(setDoc(ref('alice'), ev()));
+    await seed(5 * 60_000);
+    await assertSucceeds(setDoc(ref('alice'), ev()));
+  });
+
+  it('他人のものは消せない', async () => {
+    await seed();
+    await assertFails(deleteDoc(ref('bob')));
+    await assertFails(deleteDoc(ref('carol')));
+  });
+});

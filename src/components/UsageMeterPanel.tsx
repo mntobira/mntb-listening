@@ -20,6 +20,7 @@ const AREA_LABELS: Record<string, string> = {
   leaderboard_chapter: '単元ランキング',
   leaderboard_total: '総合ランキング',
   leaderboard_events: 'ランキング記録',
+  solve_feed: '満点タイムライン',
   friend_codes: 'フレンドコード',
   friend_profiles: 'フレンドの表示名',
   friend_requests: 'フレンド申請',

@@ -22,6 +22,8 @@ import { buildListeningSteps, isPerSubQuestionListening } from './listeningSteps
 import { stageKey } from './stageRecords';
 import { recordStagePlayAndSync } from './stagePlay';
 import { maybeAwardChapterTitle } from './chapterTitleAward';
+import { logRejection } from './reportError';
+import { roundLabelOf } from '../features/solvefeed/solveFeedCore';
 import type { ScoreBreakdown } from './scoring';
 import type { Chapter, Problem, SubQuestion } from '../types/curriculum';
 
@@ -245,6 +247,21 @@ export function createQuizStepActions({
               latest.totalJudgeable > 0 && latest.totalCorrect === latest.totalJudgeable);
           }
         } catch { /* 記録の失敗で学習を止めない */ }
+        // 満点タイムライン（共有オンの人だけ・満点のときだけ1回書く。解き直し＝問を絞った実行は本物の満点ではないので流さない）
+        if (!isGuest && !questions.some((q) => (q as { reviewFocus?: boolean }).reviewFocus)) {
+          const single = questionRange && rangeStart === rangeEnd ? questions[rangeStart] : null;
+          const feedInput = {
+            chapterId: chapter.id,
+            roundKey: single ? String(single.id) : 'all',
+            unit: String(chapter.abstractTitle || chapter.title || chapter.id),
+            round: single ? roundLabelOf(single.category, rangeStart) : null,
+            correct: latest.totalCorrect,
+            total: latest.totalJudgeable,
+          };
+          if (feedInput.total > 0 && feedInput.correct === feedInput.total) {
+            void import('../features/solvefeed/solveFeedClient').then((m) => m.publishPerfect(feedInput)).catch(logRejection('solveFeed.publish'));
+          }
+        }
         finalizeChapterRun(latest);
         // 新たな挑戦のためにラン状態リセット
         clearRun(chapter.id, mode);

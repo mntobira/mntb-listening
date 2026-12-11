@@ -19,11 +19,10 @@ describe('クラス機能の先行確認', () => {
     expect(isClassroomEnabledFor(null)).toBe(false);
     expect(isClassroomEnabledFor({})).toBe(false);
   });
-  it('設定のクラスタブと解説の「選んだ理由」は同じ判定を使う', () => {
-    for (const f of ['src/components/ProfileModal.tsx', 'src/components/explanation/ReasonBox.tsx']) {
-      const src = readFileSync(f, 'utf8');
-      expect(src).toContain('isClassroomEnabledFor');
-      expect(src).not.toContain('SOCIAL_FEATURES.classroom');
-    }
+  it('解説の「選んだ理由」は同じ判定を使う（設定の「クラス」タブは 2026-12-11 にタイムラインへ差し替え）', () => {
+    const src = readFileSync('src/components/explanation/ReasonBox.tsx', 'utf8');
+    expect(src).toContain('isClassroomEnabledFor');
+    expect(src).not.toContain('SOCIAL_FEATURES.classroom');
+    expect(readFileSync('src/components/ProfileModal.tsx', 'utf8')).not.toContain('isClassroomEnabledFor');
   });
 });

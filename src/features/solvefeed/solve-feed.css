@@ -1,0 +1,28 @@
+/* タイムライン（満点のオープンチャット風）。色・文字は tokens.css に合わせる。文字12px以上・タップ44px以上 */
+.sf-panel { display: flex; flex-direction: column; height: 100%; min-height: 0; gap: 8px; }
+.sf-head { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
+.sf-title { display: inline-flex; align-items: center; gap: 6px; font: 800 15px/1.3 var(--mt-font-display); color: var(--mt-ink); }
+.sf-share-off { min-height: 44px; width: 100%; padding: 8px 12px; border: 0; border-radius: var(--mt-r-md); background: var(--mt-danger); color: #fff; font: 800 13px/1.4 var(--mt-font-body); text-align: center; box-shadow: 0 3px 0 #7d1a15; }
+.sf-share-off:active { transform: translateY(2px); box-shadow: 0 1px 0 #7d1a15; }
+.sf-share-on { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px 12px; border: 1px solid var(--mt-line-strong); border-radius: var(--mt-r-md); background: var(--mt-done-soft); color: var(--mt-done); font: 800 13px/1.4 var(--mt-font-body); }
+.sf-share-on i { font-style: normal; font-weight: 700; color: var(--mt-ink-3); text-decoration: underline; }
+.sf-share-off:disabled, .sf-share-on:disabled { opacity: .6; }
+.sf-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0; padding: 8px; list-style: none; display: flex; flex-direction: column; gap: 8px; border-radius: var(--mt-r-md); background: var(--mt-surface-2); box-shadow: inset 0 0 0 1px var(--mt-line); }
+.sf-row { display: flex; align-items: flex-end; gap: 6px; max-width: 100%; }
+.sf-row[data-mine] { justify-content: flex-end; }
+.sf-avatar { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--mt-brand-soft); color: var(--mt-brand); font: 800 14px/1 var(--mt-font-display); }
+.sf-bubble { max-width: min(82%, 420px); padding: 8px 12px; border-radius: 16px 16px 16px 4px; background: var(--mt-surface); border: 1px solid var(--mt-line); color: var(--mt-ink); }
+.sf-row[data-mine] .sf-bubble { border-radius: 16px 16px 4px 16px; background: var(--mt-brand-soft); border-color: #c5d6ee; }
+.sf-bubble p { margin: 0; }
+.sf-name { font: 700 12px/1.4 var(--mt-font-body); color: var(--mt-ink-3); overflow-wrap: anywhere; }
+.sf-what { font: 600 14px/1.5 var(--mt-font-body); overflow-wrap: anywhere; }
+.sf-what b { font-weight: 800; }
+.sf-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 2px !important; font: 700 12px/1.4 var(--mt-font-body); color: var(--mt-ink-3); }
+.sf-score { padding: 1px 8px; border-radius: 999px; background: var(--mt-accent-soft); color: var(--mt-accent-ink); }
+.sf-note, .sf-empty { align-self: center; text-align: center; color: var(--mt-ink-3); font: 600 13px/1.6 var(--mt-font-body); padding: 18px 8px; }
+.sf-empty { display: grid; justify-items: center; gap: 4px; }
+.sf-empty p { margin: 0; font-weight: 800; color: var(--mt-ink-2); }
+.sf-empty small { font-size: 12px; }
+.sf-error { margin: 0; padding: 8px 10px; border-radius: var(--mt-r-md); background: var(--mt-doing-soft); color: var(--mt-danger); font: 700 13px/1.5 var(--mt-font-body); }
+.sf-foot { display: flex; gap: 5px; align-items: flex-start; margin: 0; flex: 0 0 auto; font: 500 12px/1.5 var(--mt-font-body); color: var(--mt-ink-3); }
+.sf-foot svg { flex: 0 0 auto; margin-top: 2px; }

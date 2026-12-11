@@ -108,6 +108,21 @@
           "order": "DESCENDING"
         }
       ]
+    },
+    {
+      "//": "満点タイムライン：フレンドの満点を新しい順に（src/features/solvefeed/solveFeedClient.ts）。uid の in と at の並べ替えなので複合索引が必要。",
+      "collectionGroup": "solve_feed",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "uid",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "at",
+          "order": "DESCENDING"
+        }
+      ]
     }
   ],
   "fieldOverrides": []
