@@ -10,7 +10,7 @@ import { safeSetItem } from '../utils/storageGuard';
 import { FEATURES } from '../config/features';
 import { appBgmVolume, isBgmFadeComplete } from '../utils/bgmFade';
 import { writeAudioPreferences, readAudioPreferences } from '../battle/audio/audioPreferences';
-import { setTitleBgmVolume, unlockTitleBgm } from '../battle/audio/titleMediaAudio';
+import { fadeTitleBgmVolume, setTitleBgmVolume, unlockTitleBgm } from '../battle/audio/titleMediaAudio';
 import { battleAudio } from '../battle/audio/battleAudio';
 import { BGM_ENABLED_KEY, BGM_SILENT_STATES } from './titleBgmConstants';
 import { requireLocalStorage } from '../utils/safeLocalStorage';
@@ -39,6 +39,9 @@ const BGM_PLAY_ERROR_MESSAGES = {
 } as const satisfies Record<string, BgmPlayErrorMessages>;
 
 /** appState は App の AppState（画面名の文字列）。App を import すると循環するので string で受ける。 */
+const TITLE_BGM_TRANSITION_MS = 360;
+const TITLE_BGM_PAUSE_DELAY_MS = 400;
+
 export function useTitleBgmController({ appState, hasEntered }: { appState: string; hasEntered: boolean }) {
   // BGM state
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -319,7 +322,7 @@ export function useTitleBgmController({ appState, hasEntered }: { appState: stri
         以前は 0.1 固定で、スライダーを動かしても再生開始やフェードの計算が
         0.1 に戻してしまい「音量が変わらない」状態だった（2026-09-30 修正）。
       */
-      unlockTitleBgm(audio, appBgmVolume(bgmVolumeRef.current, bgmElapsedMs()));
+      const targetVolume = appBgmVolume(bgmVolumeRef.current, bgmElapsedMs());
       // すでにフェードが終わっている（＝90秒＋5秒鳴り終えた）なら鳴らさない。
       // 画面を移動しただけで音が復活しては「消えた」ことにならない。
       if (isBgmFadeComplete(bgmElapsedMs())) {
@@ -330,23 +333,33 @@ export function useTitleBgmController({ appState, hasEntered }: { appState: stri
       markBgmPlaying(true);
       // 鳴っている最中に play() を重ねて呼ばない（画面遷移のたびに呼ぶとバッファが詰まり「ガガッ」と鳴る）
       if (titlePauseTimer.current) { window.clearTimeout(titlePauseTimer.current); titlePauseTimer.current = null; }
-      if (!audio.paused) return;
-      // Play might fail if user hasn't interacted with the document yet or if source is invalid
+      if (!audio.paused) {
+        fadeTitleBgmVolume(audio, targetVolume, TITLE_BGM_TRANSITION_MS);
+        return;
+      }
+      // 対戦曲から戻るときは、対戦側の400msフェードアウトに合わせてホーム曲を立ち上げる。
+      unlockTitleBgm(audio, 0);
+      // Play might fail if user hasn't interacted with the document yet or source is invalid
       const playPromise = audio.play();
       if (playPromise !== undefined) {
-        playPromise.catch(e => {
-          handlePlayError(e, BGM_PLAY_ERROR_MESSAGES.AUTOPLAY);
-        });
+        void playPromise.then(() => {
+          const current = bgmStateRef.current;
+          if (current.isBgmEnabled && current.isAudioValid && !BGM_SILENT_STATES.includes(current.appState)) {
+            fadeTitleBgmVolume(audio, targetVolume, TITLE_BGM_TRANSITION_MS);
+          }
+        }).catch(e => handlePlayError(e, BGM_PLAY_ERROR_MESSAGES.AUTOPLAY));
+      } else {
+        fadeTitleBgmVolume(audio, targetVolume, TITLE_BGM_TRANSITION_MS);
       }
     } else {
       // 止まる側でも計測を止める。演習中に進んだ時間を数えてしまうと
       // 「演習から戻ったらもう消えていた」状態になる。
       markBgmPlaying(false);
-      // いきなり pause せず、音量を絞ってから止める（ブツッ・ガガッを防ぐ）。
+      // いきなり pause せず、対戦側の曲と同じくらいの時間で音量を絞る（ブツッ・ガガッを防ぐ）。
       // 短い時間で戻ってきたら（演習→解説などの行き来）止めずに続ける。
       if (!audio.paused && !titlePauseTimer.current) {
-        setTitleBgmVolume(audio, 0);
-        titlePauseTimer.current = window.setTimeout(() => { titlePauseTimer.current = null; audio.pause(); }, 250);
+        fadeTitleBgmVolume(audio, 0, TITLE_BGM_TRANSITION_MS);
+        titlePauseTimer.current = window.setTimeout(() => { titlePauseTimer.current = null; audio.pause(); }, TITLE_BGM_PAUSE_DELAY_MS);
       }
     }
   }, [appState, isBgmEnabled, hasInteracted, isAudioValid, hasEntered]);

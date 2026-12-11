@@ -64,6 +64,32 @@ describe('Android の BGM 音割れ対策', () => {
     expect(env.sources()).toBe(0);
   });
 
+  it('Android：ホーム曲の画面切替フェードは音量を段階的に変える', async () => {
+    setup(ANDROID_UA);
+    let now = 0;
+    const frames: Array<(time: number) => void> = [];
+    vi.stubGlobal('performance', { now: () => now });
+    vi.stubGlobal('window', {
+      Capacitor: { getPlatform: () => 'android', isNativePlatform: () => true },
+      requestAnimationFrame: (callback: FrameRequestCallback) => {
+        frames.push((time) => callback(time));
+        return frames.length;
+      },
+      cancelAnimationFrame: vi.fn(),
+    });
+    const { fadeTitleBgmVolume } = await import('../src/battle/audio/titleMediaAudio');
+    const audio = { volume: 1 } as HTMLMediaElement;
+
+    fadeTitleBgmVolume(audio, 0, 200);
+    expect(audio.volume).toBe(1);
+    now = 100;
+    frames.shift()?.(now);
+    expect(audio.volume).toBeCloseTo(0.5);
+    now = 200;
+    frames.shift()?.(now);
+    expect(audio.volume).toBe(0);
+  });
+
   it('iOS：タイトル曲は Web Audio（gain）で音量を変える（volume は 1 のまま）', async () => {
     const env = setup(IOS_UA);
     const { setTitleBgmVolume } = await import('../src/battle/audio/titleMediaAudio');

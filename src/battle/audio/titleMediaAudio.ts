@@ -2,16 +2,32 @@
  * Web Audio like battle music, without changing the licensed source file.
  * Retain one media source per element (also across StrictMode effects).
  */
-// AudioContext.resume() はユーザー操作の前にブラウザが拒むのが通常。次の操作・再生で再び resume するので、
+// AudioContext.resume() はユーザー操作の前にブラウザが拒むことが通常。次の操作・再生で再び resume するので、
 // このファイルの `.resume().catch(() => {})` は意図して捨てている。
 import { sharedAudioContext } from './sharedAudioContext';
 import { isAndroidAudio } from './audioPlatform';
 
 type Route = { context: AudioContext; gain: GainNode; source: MediaElementAudioSourceNode };
 const routes = new WeakMap<HTMLMediaElement, Route>();
+const activeFades = new WeakMap<HTMLMediaElement, number>();
 
-export function setTitleBgmVolume(audio: HTMLMediaElement, volume: number): void {
-  const value = Number.isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 0;
+function clampedVolume(volume: number): number {
+  return Number.isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 0;
+}
+
+function cancelFade(audio: HTMLMediaElement): void {
+  const frame = activeFades.get(audio);
+  if (frame !== undefined && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+    window.cancelAnimationFrame(frame);
+  }
+  activeFades.delete(audio);
+}
+
+function currentTitleBgmVolume(audio: HTMLMediaElement): number {
+  return routes.get(audio)?.gain.gain.value ?? audio.volume;
+}
+
+function applyTitleBgmVolume(audio: HTMLMediaElement, value: number, smooth = true): void {
   let route = routes.get(audio);
   // Android は volume が効くので Web Audio に通さない（通すと音割れしやすい。audioPlatform.ts）
   if (!route && isAndroidAudio()) { audio.volume = value; return; }
@@ -33,13 +49,52 @@ export function setTitleBgmVolume(audio: HTMLMediaElement, volume: number): void
   }
   if (route) {
     audio.volume = 1; // Only the gain node attenuates (no accidental double correction).
-    // 値を飛ばさず短時間でなめらかに寄せる（音量変更・再開時のプツッを防ぐ）
     const t = route.context.currentTime;
-    try { route.gain.gain.cancelScheduledValues(t); route.gain.gain.setTargetAtTime(value, t, 0.02); }
-    catch { route.gain.gain.value = value; }
+    try {
+      route.gain.gain.cancelScheduledValues(t);
+      if (smooth) route.gain.gain.setTargetAtTime(value, t, 0.02);
+      else route.gain.gain.setValueAtTime(value, t);
+    } catch { route.gain.gain.value = value; }
   } else {
     audio.volume = value; // Older browsers without Web Audio.
   }
+}
+
+export function setTitleBgmVolume(audio: HTMLMediaElement, volume: number): void {
+  cancelFade(audio);
+  applyTitleBgmVolume(audio, clampedVolume(volume));
+}
+
+/**
+ * Smoothly transition the title track gain. Android WebView uses media-element
+ * volume, so update it on animation frames; other platforms use the same short
+ * ramp through their existing Web Audio gain node. This avoids a hard edge when
+ * the app hands audio between the home and battle tracks.
+ */
+export function fadeTitleBgmVolume(audio: HTMLMediaElement, volume: number, durationMs = 360): void {
+  cancelFade(audio);
+  const target = clampedVolume(volume);
+  if (!Number.isFinite(durationMs) || durationMs <= 0 || typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') {
+    applyTitleBgmVolume(audio, target, false);
+    return;
+  }
+  const start = clampedVolume(currentTitleBgmVolume(audio));
+  if (Math.abs(start - target) < 0.001) {
+    applyTitleBgmVolume(audio, target, false);
+    return;
+  }
+  const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const tick = (now: number) => {
+    const progress = Math.max(0, Math.min(1, (now - startedAt) / durationMs));
+    const eased = progress * progress * (3 - 2 * progress);
+    applyTitleBgmVolume(audio, start + (target - start) * eased, progress < 1);
+    if (progress >= 1) {
+      activeFades.delete(audio);
+      return;
+    }
+    activeFades.set(audio, window.requestAnimationFrame(tick));
+  };
+  activeFades.set(audio, window.requestAnimationFrame(tick));
 }
 
 /** Call during a gesture as well as playback effects to recover interruptions. */

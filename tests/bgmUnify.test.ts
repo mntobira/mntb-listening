@@ -44,6 +44,13 @@ describe('BGMの音量と1つのスイッチ（2026-10-01）', () => {
     expect(app).toContain("if (appState === 'battle') return;");
     expect(app).toContain("engine.setBgmOwner(token, reviewing ? 'matching' : null, 100)");
   });
+  it('ホームと対戦の切替ではタイトル曲を即時ミュート／即時再開せずフェードする', () => {
+    const controller = readFileSync('src/hooks/useTitleBgmController.tsx', 'utf8');
+    expect(controller).toContain('TITLE_BGM_TRANSITION_MS = 360');
+    expect(controller).toContain('TITLE_BGM_PAUSE_DELAY_MS = 400');
+    expect(controller).toContain('fadeTitleBgmVolume(audio, 0, TITLE_BGM_TRANSITION_MS)');
+    expect(controller).toContain('fadeTitleBgmVolume(audio, targetVolume, TITLE_BGM_TRANSITION_MS)');
+  });
   it('設定画面に「対戦BGM」の別スイッチは無い', () => {
     expect(readFileSync('src/components/ProfileModal.tsx', 'utf8')).not.toMatch(/label="対戦BGM"/);
   });
