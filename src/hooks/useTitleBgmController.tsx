@@ -215,13 +215,12 @@ export function useTitleBgmController({ appState, hasEntered }: { appState: stri
   };
 
   // Home always starts the canonical /tanjou.mp3 track from its beginning.
-  // Also rewind when leaving the battle tab for another app tab, but never on rerenders.
+  // Do not rewind while switching between other tabs; home entry is the explicit restart point.
   useEffect(() => {
     const previous = previousAppStateRef.current;
     previousAppStateRef.current = appState;
     const enteredHome = appState === 'home' && previous !== 'home';
-    const leftBattle = previous === 'battle' && appState !== 'battle';
-    if (!hasEntered || (!enteredHome && !leftBattle)) return;
+    if (!hasEntered || !enteredHome) return;
     resetBgmFade();
     setIsBgmFadedOut(false);
     const audio = audioRef.current;
