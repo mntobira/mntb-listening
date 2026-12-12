@@ -1,9 +1,7 @@
 /**
- * 起動エンブレム〜タイトルの効果音（2026-10-17・宣伝動画の冒頭と同じ3つの音）。
+ * 起動エンブレムの効果音。タイトルOPの開始・終了時はBGMと重ならないよう独立効果音を鳴らさない。
  *
  *   open_shimmer … エンブレムが出たときの「きらきら」
- *   title_swell  … タイトルへ向かって盛り上がる「すーっ」（最後の 1.3 秒がピーク）
- *   title_bloom  … タイトルが出た瞬間の「ふわっ」（「誕生」と同じ E の和音）
  *
  * 音源は public/sfx/launch/*.mp3。store-assets/_tools/promo_sfx.py が numpy の数式だけで作った音
  * （素材・AI なし → 商用可・表記不要。public/sfx/launch/LICENSE_SFX.md）。
@@ -17,24 +15,16 @@
  */
 import { sharedAudioContext, sharedAudioContextResumed } from './sharedAudioContext';
 
-export const LAUNCH_SFX = ['open_shimmer', 'title_swell', 'title_bloom'] as const;
+export const LAUNCH_SFX = ['open_shimmer'] as const;
 export type LaunchSfx = (typeof LAUNCH_SFX)[number];
 
-/** 「すーっ」の長さ（この分だけタイトルより前に鳴らし始めると、ピークがタイトルに重なる） */
-export const SWELL_LEAD_MS = 1300;
-
 /**
- * いつ何を鳴らすか（純粋関数・テスト用）。
+ * エンブレム開始時のみ「きらきら」を鳴らす。タイトル遷移時の効果音はBGMに重ねない。
  * @param titleAtMs エンブレムが出てからタイトル画面に切り替わるまで（ms）
  *   - きらきら：エンブレムと同時
- *   - すーっ：タイトルの 1.3 秒前（それより前に余裕がなければ鳴らさない）
- *   - ふわっ：タイトルが出た瞬間
  */
-export function launchCueSchedule(titleAtMs: number): { name: LaunchSfx; at: number }[] {
-  const out: { name: LaunchSfx; at: number }[] = [{ name: 'open_shimmer', at: 0 }];
-  if (titleAtMs - SWELL_LEAD_MS >= 600) out.push({ name: 'title_swell', at: titleAtMs - SWELL_LEAD_MS });
-  out.push({ name: 'title_bloom', at: titleAtMs });
-  return out;
+export function launchCueSchedule(_titleAtMs: number): { name: LaunchSfx; at: number }[] {
+  return [{ name: 'open_shimmer', at: 0 }];
 }
 
 const buffers = new Map<LaunchSfx, AudioBuffer>();

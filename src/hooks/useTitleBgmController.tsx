@@ -199,6 +199,7 @@ export function useTitleBgmController({ appState, hasEntered }: { appState: stri
     bgmPlayedMsRef.current = 0;
     bgmPlaySinceRef.current = null;
   };
+  const previousAppStateRef = useRef(appState);
 
   /** 鳴り始めた／止まった、を計測に反映する。 */
   const markBgmPlaying = (playing: boolean) => {
@@ -212,6 +213,25 @@ export function useTitleBgmController({ appState, hasEntered }: { appState: stri
       bgmPlaySinceRef.current = null;
     }
   };
+
+  // Home always starts the canonical /tanjou.mp3 track from its beginning.
+  // Also rewind when leaving the battle tab for another app tab, but never on rerenders.
+  useEffect(() => {
+    const previous = previousAppStateRef.current;
+    previousAppStateRef.current = appState;
+    const enteredHome = appState === 'home' && previous !== 'home';
+    const leftBattle = previous === 'battle' && appState !== 'battle';
+    if (!hasEntered || (!enteredHome && !leftBattle)) return;
+    resetBgmFade();
+    setIsBgmFadedOut(false);
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (titlePauseTimer.current) {
+      window.clearTimeout(titlePauseTimer.current);
+      titlePauseTimer.current = null;
+    }
+    try { audio.currentTime = 0; } catch { /* ignore before metadata */ }
+  }, [appState, hasEntered]);
 
   useEffect(() => {
     const handleInteraction = () => {

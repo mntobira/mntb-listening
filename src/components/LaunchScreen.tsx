@@ -71,7 +71,6 @@ export function LaunchScreen({ onStart }: {
   const [phase, setPhase] = useState<Phase>('intro');
   const [gate, setGate] = useState<Gate>('emblem');
   const [emblemPhase, setEmblemPhase] = useState<'in' | 'hold' | 'out'>('in');
-  const [emblemSkipped, setEmblemSkipped] = useState(false);
   const [opFadingOut, setOpFadingOut] = useState(false);
 
   useLayoutEffect(() => {
@@ -93,7 +92,6 @@ export function LaunchScreen({ onStart }: {
     audioRef: titleBgmRef,
     muted: titleBgmMuted,
     needsSoundGesture,
-    primeFromGesture,
     startBgmFromBeginning,
     markEnded: markTitleBgmEnded,
     toggleMute: toggleTitleBgm,
@@ -101,8 +99,6 @@ export function LaunchScreen({ onStart }: {
   } = useLaunchTitleBgm(gate === 'op' || gate === 'title');
 
   const sfxTimers = useRef<number[]>([]);
-  const bloomDone = useRef(false);
-  const skipRequested = useRef(false);
   const opDoneRef = useRef(false);
   const opVideoRef = useRef<HTMLVideoElement>(null);
 
@@ -122,7 +118,7 @@ export function LaunchScreen({ onStart }: {
     let alive = true;
     const visualTimers: number[] = [];
     void preloadLaunchSfx().then(() => {
-      if (!alive || skipRequested.current) return;
+      if (!alive) return;
       resumeSharedAudio();
       const t0 = performance.now();
       visualTimers.push(
@@ -131,7 +127,6 @@ export function LaunchScreen({ onStart }: {
         window.setTimeout(advancepastEmblem, at.next),
       );
       for (const c of launchCueSchedule(at.next)) {
-        if (c.name === 'title_bloom') continue;
         const wait = c.at - (performance.now() - t0);
         if (wait < -500) continue;
         sfxTimers.current.push(window.setTimeout(() => cue(c.name), Math.max(0, wait)));
@@ -242,22 +237,6 @@ export function LaunchScreen({ onStart }: {
   }, [gate, startBgmFromBeginning]);
 
   useEffect(() => {
-    if (gate !== 'title' || bloomDone.current) return;
-    bloomDone.current = true;
-    // タイトル専用BGM（title_intro_bgm.mp3）が有効／再生中のときは /tanjou.mp3 用 E メジャー和音（title_bloom）を重ねない
-    const bgmEl = titleBgmRef.current;
-    const titleBgmPlaying = Boolean(bgmEl && !bgmEl.paused && !titleBgmMuted && bgmEl.volume > 0);
-    if (titleBgmPlaying || !titleBgmMuted) return;
-    let alive = true;
-    void preloadLaunchSfx().then(() => {
-      if (!alive) return;
-      resumeSharedAudio();
-      cue('title_bloom');
-    });
-    return () => { alive = false; };
-  }, [gate, titleBgmMuted, titleBgmRef]);
-
-  useEffect(() => {
     if (gate === 'philosophy') {
       fadeOutLaunchSfx();
       stopTitleBgm();
@@ -267,20 +246,6 @@ export function LaunchScreen({ onStart }: {
     fadeOutLaunchSfx();
     stopTitleBgm();
   }, [stopTitleBgm]);
-
-  const skipEmblem = () => {
-    if (emblemPhase === 'out') return;
-    skipRequested.current = true;
-    setEmblemSkipped(true);
-    setEmblemPhase('out');
-    clearSfxTimers();
-    resumeSharedAudio();
-    primeFromGesture();
-    void preloadLaunchSfx().then(() => {
-      resumeSharedAudio();
-      window.setTimeout(advancepastEmblem, 420);
-    });
-  };
 
   const played = useRef(false);
   const [landedReady, setLandedReady] = useState(false);
@@ -338,7 +303,7 @@ export function LaunchScreen({ onStart }: {
         data-title-screen-bgm=""
       />
       {gate === 'emblem' ? (
-        <main className="launch-emblem" data-phase={emblemPhase} data-skip={emblemSkipped || undefined} aria-label={`マナトビ 起動エンブレム（タップで進む）。${TOEIC_DISCLAIMER}`} role="button" tabIndex={0} onPointerDown={primeFromGesture} onClick={skipEmblem} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); skipEmblem(); } }}><div className="launch-emblem-inner"><img className="launch-emblem-applogo" src="/brand/app-icon-logo.webp" alt="マナトビ" width={640} height={640}/><h1>聞いて、解いて、<br/>競って、<em>これ1本</em>で。</h1></div><p className="launch-emblem-disclaimer">{TOEIC_DISCLAIMER}</p></main>
+        <main className="launch-emblem" data-phase={emblemPhase} aria-label={`マナトビ 起動エンブレム。${TOEIC_DISCLAIMER}`}><div className="launch-emblem-inner"><img className="launch-emblem-applogo" src="/brand/app-icon-logo.webp" alt="マナトビ" width={640} height={640}/><h1>聞いて、解いて、<br/>競って、<em>これ1本</em>で。</h1></div><p className="launch-emblem-disclaimer">{TOEIC_DISCLAIMER}</p></main>
       ) : gate === 'op' ? (
         <main
           className={`launch-op-stage ${opFadingOut ? 'is-fading-out' : ''}`}
