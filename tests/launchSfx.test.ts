@@ -13,7 +13,7 @@ vi.mock('../src/battle/audio/sharedAudioContext', () => ({
   },
 }));
 
-import { preloadLaunchSfx } from '../src/battle/audio/launchSfx';
+import { launchCueSchedule, preloadLaunchSfx } from '../src/battle/audio/launchSfx';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -22,7 +22,7 @@ afterEach(() => {
 });
 
 describe('起動効果音の読み込み', () => {
-  it('AudioContextを作成・再開してから3つの音源を読み込む', async () => {
+  it('AudioContextを作成・再開してからエンブレム用音源だけを読み込む', async () => {
     vi.stubGlobal('fetch', vi.fn(() => {
       mockAudio.calls.push('fetch');
       return Promise.resolve({
@@ -34,8 +34,12 @@ describe('起動効果音の読み込み', () => {
     await preloadLaunchSfx();
 
     expect(mockAudio.calls[0]).toBe('resume');
-    expect(mockAudio.calls.slice(1)).toEqual(['fetch', 'fetch', 'fetch']);
-    expect(fetch).toHaveBeenCalledTimes(3);
-    expect(mockAudio.context.decodeAudioData).toHaveBeenCalledTimes(3);
+    expect(mockAudio.calls.slice(1)).toEqual(['fetch']);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(mockAudio.context.decodeAudioData).toHaveBeenCalledTimes(1);
+  });
+
+  it('OP開始時やタイトル表示時にコード音・スウェル音を重ねない', () => {
+    expect(launchCueSchedule(3400)).toEqual([{ name: 'open_shimmer', at: 0 }]);
   });
 });

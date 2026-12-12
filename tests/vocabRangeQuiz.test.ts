@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { applyQuizResult, buildRangeQuiz, clampRange, COUNT_OPTIONS, DEFAULT_PREFS, rangeWords, readQuizPrefs, readQuizRecord, wordNumbers, writeQuizPrefs, type VocabQuizRecord } from '../src/data/vocabQuiz';
-import { launchCueSchedule, SWELL_LEAD_MS } from '../src/battle/audio/launchSfx';
+import { launchCueSchedule } from '../src/battle/audio/launchSfx';
 
 /** e2j しか無い語（熟語レベルと同じ）を混ぜて、向きの指定で語が抜けないことも確かめる */
 const mk = (i: number, level = 'lv1', both = true) => ({
@@ -114,12 +114,8 @@ describe('英単語：出題の設定（範囲・問題数・順番・出す語�
 });
 
 describe('起動の効果音のタイミング', () => {
-  it('きらきら → タイトルの1.3秒前に すーっ → タイトルで ふわっ', () => {
-    expect(launchCueSchedule(3400)).toEqual([
-      { name: 'open_shimmer', at: 0 }, { name: 'title_swell', at: 3400 - SWELL_LEAD_MS }, { name: 'title_bloom', at: 3400 },
-    ]);
-  });
-  it('間が短いとき（動きを減らす設定）は すーっ を省く', () => {
-    expect(launchCueSchedule(1100).map(c => c.name)).toEqual(['open_shimmer', 'title_bloom']);
+  it('エンブレムのきらきらだけを鳴らし、タイトル遷移音はBGMと重ねない', () => {
+    expect(launchCueSchedule(3400)).toEqual([{ name: 'open_shimmer', at: 0 }]);
+    expect(launchCueSchedule(1100)).toEqual([{ name: 'open_shimmer', at: 0 }]);
   });
 });

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
-import { setTitleBgmVolume, unlockTitleBgm } from '../battle/audio/titleMediaAudio';
+import { fadeTitleBgmVolume, setTitleBgmVolume, unlockTitleBgm } from '../battle/audio/titleMediaAudio';
 import { readAudioPreferences, writeAudioPreferences } from '../battle/audio/audioPreferences';
 import { safeGetItem, safeLocalStorage } from '../utils/safeLocalStorage';
 
@@ -101,7 +101,8 @@ export function useLaunchTitleBgm(active: boolean) {
       return 'started';
     }
     try { audio.currentTime = 0; } catch { /* ignore before metadata */ }
-    unlockTitleBgm(audio, vol);
+    unlockTitleBgm(audio, 0);
+    fadeTitleBgmVolume(audio, vol, 140);
     try {
       await audio.play();
       startedFromZeroRef.current = true;

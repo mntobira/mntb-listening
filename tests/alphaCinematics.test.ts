@@ -87,6 +87,10 @@ describe('2026-11-15 モンスト風OPムービー（②横/③縦）＋ ①高�
     expect(launch).toContain('data-launch-op');
     expect(launch).toContain('タップしてスキップ');
     expect(launch).toContain('TitleBgmMuteButton');
+    expect(launch).not.toContain('skipEmblem');
+    expect(launch).not.toContain('data-skip=');
+    expect(launch).not.toContain('onClick={skipEmblem}');
+    expect(launch).toContain('setTimeout(advancepastEmblem, at.next)');
     // ループ属性を持たず1回完結再生し、0.00s同期再生を行うことを保証
     expect(launch).not.toMatch(/<audio[^>]*\bloop\b/);
     expect(launch).toContain('startBgmFromBeginning');

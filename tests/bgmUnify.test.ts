@@ -51,6 +51,17 @@ describe('BGMの音量と1つのスイッチ（2026-10-01）', () => {
     expect(controller).toContain('fadeTitleBgmVolume(audio, 0, TITLE_BGM_TRANSITION_MS)');
     expect(controller).toContain('fadeTitleBgmVolume(audio, targetVolume, TITLE_BGM_TRANSITION_MS)');
   });
+  it('ホームへ戻るたびに誕生を先頭から鳴らし、フェード状態をリセットする', () => {
+    const controller = readFileSync('src/hooks/useTitleBgmController.tsx', 'utf8');
+    const app = readFileSync('src/App.tsx', 'utf8');
+    expect(app).toContain('/tanjou.mp3');
+    expect(controller).toContain("const enteredHome = appState === 'home' && previous !== 'home'");
+    expect(controller).toContain("const leftBattle = previous === 'battle' && appState !== 'battle'");
+    expect(controller).toContain('if (!hasEntered || (!enteredHome && !leftBattle)) return');
+    expect(controller).toContain('resetBgmFade()');
+    expect(controller).toContain('setIsBgmFadedOut(false)');
+    expect(controller).toContain('audio.currentTime = 0');
+  });
   it('設定画面に「対戦BGM」の別スイッチは無い', () => {
     expect(readFileSync('src/components/ProfileModal.tsx', 'utf8')).not.toMatch(/label="対戦BGM"/);
   });
