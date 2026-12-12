@@ -56,8 +56,8 @@ describe('BGMの音量と1つのスイッチ（2026-10-01）', () => {
     const app = readFileSync('src/App.tsx', 'utf8');
     expect(app).toContain('/tanjou.mp3');
     expect(controller).toContain("const enteredHome = appState === 'home' && previous !== 'home'");
-    expect(controller).toContain("const leftBattle = previous === 'battle' && appState !== 'battle'");
-    expect(controller).toContain('if (!hasEntered || (!enteredHome && !leftBattle)) return');
+    expect(controller).toContain('if (!hasEntered || !enteredHome) return');
+    expect(controller).not.toContain('leftBattle');
     expect(controller).toContain('resetBgmFade()');
     expect(controller).toContain('setIsBgmFadedOut(false)');
     expect(controller).toContain('audio.currentTime = 0');
