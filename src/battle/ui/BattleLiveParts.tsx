@@ -363,7 +363,6 @@ const BATTLE_CLIP = ALPHA_CINEMATIC_CLIPS.battleCountdown;
 const COUNTDOWN_ACTION_WINDOW_MS = 3850;
 
 export function CountdownOverlay({ label, preStartMs }: { label: string | null; preStartMs?: number }) {
-  const [clipActive, setClipActive] = useState(false);
   const clipStartRef = useRef<number | null>(null);
   const inActionPhase = label === 'START!' || (label !== null && Number(label) <= 3) || (preStartMs !== undefined && preStartMs <= COUNTDOWN_ACTION_WINDOW_MS);
 
@@ -394,13 +393,11 @@ export function CountdownOverlay({ label, preStartMs }: { label: string | null; 
             fadeInMs={280}
             fadeOutBeforeEndMs={320}
             label="対戦開始のとびら君ジャンプ演出"
-            onActiveChange={setClipActive}
+            showPoster={false}
           />
-          {!clipActive && <img className="battle-ready-fallback-plate" src={BATTLE_CLIP.poster} alt="" width={BATTLE_CLIP.width} height={BATTLE_CLIP.height} draggable={false} />}
         </div>
       ) : (
         <div className="battle-ready-standby">
-          <img className="battle-ready-standby-img" src={BATTLE_CLIP.poster} alt="" width={BATTLE_CLIP.width} height={BATTLE_CLIP.height} draggable={false} />
           <div className="battle-ready-tools"><FileText /><Pencil /></div>
         </div>
       )}

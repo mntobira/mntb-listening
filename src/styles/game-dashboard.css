@@ -608,9 +608,7 @@
 .battle-ready-cinema { position: relative; width: 100%; height: 100%; }
 .battle-ready-cinema .alpha-cinematic video,
 .battle-ready-cinema .alpha-cinematic canvas,
-.battle-ready-cinema .alpha-cinematic img,
-.battle-ready-fallback-plate,
-.battle-ready-standby-img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 96%; pointer-events: none; user-select: none; }
+.battle-ready-cinema .alpha-cinematic img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 96%; pointer-events: none; user-select: none; }
 .battle-ready-standby { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
 .battle-ready-standby .battle-ready-tools { position: absolute; right: -8px; bottom: 0; width: 42px; height: 40px; }
 .battle-ready-standby .battle-ready-tools svg:first-child { width: 34px; height: 34px; }

@@ -20,6 +20,12 @@ const probe = (file: string) => {
 };
 
 describe('2026-11-15 モンスト風OPムービー（②横/③縦）＋ ①高精度切り抜きとびら君 ＋ ④ガチャ演出＆タイトルBGM', () => {
+  it('起動エンブレム／OP中のタップでは本編用ループBGMを再生しない', () => {
+    const appBgm = readFileSync('src/hooks/useTitleBgmController.tsx', 'utf8');
+    expect(appBgm).toContain('bgmStateRef.current = { isBgmEnabled, isAudioValid, appState, hasEntered }');
+    expect(appBgm).toMatch(/if \(hasEntered && audio && isAudioValid && isBgmEnabled/);
+  });
+
   it('①透過WebM・iOS用SBS MP4・ポスター・終了プレートと②③④フル画角ムービーがすべて1MB未満かつ音声トラック無し', () => {
     for (const [name, clip] of Object.entries(ALPHA_CINEMATIC_CLIPS)) {
       for (const rel of [clip.webm, clip.sbsMp4, clip.poster, clip.endPlate]) {
@@ -119,6 +125,14 @@ describe('2026-11-15 モンスト風OPムービー（②横/③縦）＋ ①高�
     const countdown = readFileSync('src/battle/ui/BattleLiveParts.tsx', 'utf8');
     expect(countdown).toContain('ALPHA_CINEMATIC_CLIPS.battleCountdown');
     expect(countdown).toContain("label === 'START!'");
+
+    const cinematic = readFileSync('src/components/AlphaCinematicClip.tsx', 'utf8');
+    const countdownOverlay = countdown.slice(countdown.indexOf('export function CountdownOverlay'));
+    expect(countdownOverlay).toContain('showPoster={false}');
+    expect(countdownOverlay).not.toContain('battle-ready-fallback-plate');
+    expect(countdownOverlay).not.toContain('battle-ready-standby-img');
+    expect(cinematic).toContain('showPoster = true');
+    expect(cinematic).toContain('showPoster && !playing && !held');
 
     const gachaReveal = readFileSync('src/components/GachaReveal.tsx', 'utf8');
     expect(gachaReveal).toContain('FULLFRAME_CINEMATIC_MOVIES.gachaDuoIntro');
