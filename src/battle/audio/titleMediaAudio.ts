@@ -66,10 +66,10 @@ export function setTitleBgmVolume(audio: HTMLMediaElement, volume: number): void
 }
 
 /**
- * Smoothly transition the title track gain. Android WebView uses media-element
- * volume, so update it on animation frames; other platforms use the same short
- * ramp through their existing Web Audio gain node. This avoids a hard edge when
- * the app hands audio between the home and battle tracks.
+ * Smoothly transition the title track gain. On Web Audio platforms schedule one
+ * continuous AudioParam ramp (rather than repeatedly cancelling/restarting a
+ * short target ramp per animation frame); Android WebView uses media-element
+ * volume and updates it on animation frames.
  */
 export function fadeTitleBgmVolume(audio: HTMLMediaElement, volume: number, durationMs = 360): void {
   cancelFade(audio);
@@ -82,6 +82,27 @@ export function fadeTitleBgmVolume(audio: HTMLMediaElement, volume: number, dura
   if (Math.abs(start - target) < 0.001) {
     applyTitleBgmVolume(audio, target, false);
     return;
+  }
+  let route = routes.get(audio);
+  if (!route && !isAndroidAudio()) {
+    applyTitleBgmVolume(audio, start, false);
+    route = routes.get(audio);
+  }
+  if (route) {
+    const param = route.gain.gain;
+    const at = route.context.currentTime;
+    try {
+      if (typeof param.cancelAndHoldAtTime === 'function') {
+        param.cancelAndHoldAtTime(at);
+      } else {
+        param.cancelScheduledValues(at);
+        param.setValueAtTime(start, at);
+      }
+      param.linearRampToValueAtTime(target, at + durationMs / 1000);
+      return;
+    } catch {
+      /* Older AudioParam implementations use the frame-based fallback below. */
+    }
   }
   const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const tick = (now: number) => {

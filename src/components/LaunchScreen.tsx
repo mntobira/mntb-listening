@@ -249,7 +249,6 @@ export function LaunchScreen({ onStart }: {
     });
   };
 
-  const played = useRef(false);
   const [landedReady, setLandedReady] = useState(false);
   // 動画が実際に再生されたか（null = まだ分からない）。再生されなかった端末だけ、静止画で代わりに見せる。
   const [clipPlayed, setClipPlayed] = useState<boolean | null>(null);
@@ -257,22 +256,15 @@ export function LaunchScreen({ onStart }: {
   const hasAccessories = progress && (['hat', 'glasses', 'cheek', 'aura'] as const)
     .some(slot => equippedAccessory(progress, slot));
   const defaultPose = poseSrc === BASIC_POSE && !hasAccessories;
-  // 通常のとびら君は、登場動画の最後のコマをそのまま見せ続ける（静止画には差し替えない）。
-  const videoStays = defaultPose && clipPlayed !== false;
+  // 動画が再生されたら衣装設定に関係なく最終フレームを残す。
+  // ジャンプ後に通常の立ち絵へ切り替わると見た目が跳ね戻るため。
+  const videoStays = clipPlayed !== false;
   // 動画が再生されなかった（動きを減らす設定・低速回線など）ときだけ使う静止画。
   const useCinematicIdle = defaultPose && clipPlayed === false && landedReady;
 
-  useEffect(() => {
-    if (phase !== 'crossfade') return;
-    const t = setTimeout(() => setPhase('done'), 380);
-    return () => clearTimeout(t);
-  }, [phase]);
-
   const finishIntro = () => {
-    // 通常は動画の最後のコマをそのまま残す。きせかえ中だけ専用ポーズへフェードする。
-    const next = !defaultPose && played.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? 'crossfade' : 'done';
-    setPhase(p => (p === 'intro' ? next : p));
+    // 再生後は AlphaCinematicClip の最終フレームをそのまま待機画面に残す。
+    setPhase(p => (p === 'intro' ? 'done' : p));
   };
 
   useEffect(() => {
@@ -399,7 +391,6 @@ export function LaunchScreen({ onStart }: {
                       skippable
                       fadeInMs={280}
                       label="とびら君の登場動画"
-                      onActiveChange={active => { if (active) played.current = true; }}
                       onComplete={didPlay => { setClipPlayed(didPlay); finishIntro(); }}
                     />
                   </div>

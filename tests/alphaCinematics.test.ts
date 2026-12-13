@@ -74,6 +74,8 @@ describe('2026-11-15 モンスト風OPムービー（②横/③縦）＋ ①高�
     expect(launch).toContain('keepLastFrame');
     expect(launch).not.toMatch(/\n\s+hold\n/);
     expect(launch).toContain('clipPlayed === false');
+    expect(launch).toContain('const videoStays = clipPlayed !== false');
+    expect(launch).not.toContain('const next = !defaultPose');
     expect(clipSrc).toContain('held && !keepLastFrame');
     expect(css).not.toMatch(/is-held :is\(\.alpha-cinematic-video, \.alpha-cinematic-canvas\) \{ visibility: hidden/);
   });
