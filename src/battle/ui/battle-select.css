@@ -1,0 +1,100 @@
+/* 対戦の「教科・単元・AIの強さ」の画面（2026-12-11）
+   ・見出し（もどる／説明）は動かさず、中身だけが必要なときに中で動く＝「もどる」が下に消えない
+   ・実機は 画面 − 下ナビ − 広告枠 − 上下の安全領域 で高さが決まるので、画面の高さに合わせて詰める */
+#battle-screen-scroll #battle-shell.battle-select { height: 100%; min-height: 0; }
+#battle-shell.battle-select > main { min-height: 0; }
+#battle-shell.battle-select .notebook-paper { min-height: 0; overflow: hidden; }
+#battle-shell.battle-select .battle-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 2px 2px 6px; margin: -2px; }
+#battle-shell.battle-select .battle-body::-webkit-scrollbar { display: none; }
+
+/* 見出しの左右のボタン（もどる・説明）。タップ44px */
+.battle-title[data-has-actions] { padding-inline: 50px; min-height: 44px; }
+.battle-title-btn { position: absolute; top: 0; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; border: 1.5px solid #e2d6bf; background: var(--mt-bg-card, #fffdf6); color: #5e5040; box-shadow: 0 2px 0 #e4d8c3, inset 0 1px 0 rgba(255, 255, 255, .92); transition: transform .1s ease, box-shadow .15s ease; }
+.battle-title-btn:active { transform: translateY(1.5px); box-shadow: 0 0.5px 0 #e4d8c3; }
+.battle-title-back { left: 0; }
+#battle-shell.battle-select #battle-title > div.battle-info,
+.battle-info { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: block !important; }
+.battle-title-info { right: 0; }
+.battle-title-info[aria-expanded="true"] { background: #fff3c9; border-color: #e5b93c; }
+.battle-info-panel { position: absolute; top: 50px; right: 0; z-index: 30; width: min(300px, calc(100vw - 40px)); padding: 10px 12px; border-radius: 14px; border: 1.5px solid #e6d5b1; background: #fffdf6; box-shadow: 0 8px 24px rgba(60, 45, 20, .18); text-align: left; font-size: 13px; font-weight: 700; line-height: 1.6; color: #3d3222; }
+.battle-info-panel p { margin: 0; }
+.battle-info-panel p + p { margin-top: 4px; }
+
+/* ── 教科カード（絵＋教科名＋収録数＋矢印）。色は教科の配色（--sc） ── */
+.battle-subject-list { display: grid; gap: 8px; }
+.battle-subject-card { --sc: #2c3e50; position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 12px; text-align: left; border-radius: 18px; border: 2px solid color-mix(in srgb, var(--sc) 42%, #fff); background: color-mix(in srgb, var(--sc) 7%, #fffdf6); }
+.battle-subject-card[data-current] { border-color: var(--sc); background: color-mix(in srgb, var(--sc) 12%, #fffdf6); }
+.battle-subject-card[data-current]::after { content: ""; position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 999px; background: var(--sc); }
+.battle-subject-icon { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: var(--sc); color: #fff; box-shadow: 0 2px 0 color-mix(in srgb, var(--sc) 65%, #000); }
+.battle-subject-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.battle-subject-name { font: 800 17px/1.25 var(--mt-font-display, inherit); color: color-mix(in srgb, var(--sc) 78%, #000); }
+.battle-subject-meta { font-size: 12px; font-weight: 700; line-height: 1.4; color: #5e5040; }
+.battle-subject-meta b { font-weight: 900; color: #2c3e50; }
+.battle-subject-note { font-size: 12px; font-weight: 700; line-height: 1.35; color: #9a6a00; }
+.battle-subject-go { flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 999px; background: #fff; border: 2px solid color-mix(in srgb, var(--sc) 55%, #fff); color: color-mix(in srgb, var(--sc) 78%, #000); box-shadow: 0 2px 0 color-mix(in srgb, var(--sc) 30%, #d8ccb4); }
+/* さいきんの対戦があるときは、教科カードを少し低くする */
+.battle-subject-list.is-compact .battle-subject-card { min-height: 56px; padding-block: 6px; }
+.battle-subject-list.is-compact .battle-subject-note { display: none; }
+@media (max-height: 640px) {
+  .battle-subject-card { min-height: 56px; padding-block: 6px; }
+  .battle-subject-note { display: none; }
+}
+
+/* ── AIの強さ（4段のカード）：低い画面では「説明1行＋数値1行」にして1画面に収める ── */
+.battle-ai-list { display: grid; gap: 8px; }
+.battle-ai-card { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 8px 12px; text-align: left; border-radius: 18px; border: 2px solid; background: #fff; }
+.battle-ai-icon { flex: 0 0 auto; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; }
+.battle-ai-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.battle-ai-name { display: flex; align-items: center; gap: 6px; font: 800 16px/1.25 var(--mt-font-display, inherit); color: #2c3e50; }
+.battle-ai-tag { font-size: 12px; font-weight: 700; line-height: 1.35; color: #5e5040; }
+.battle-ai-stats { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; font-weight: 800; line-height: 1.4; }
+.battle-ai-stats span { display: inline-flex; align-items: center; gap: 3px; }
+@media (max-height: 640px) {
+  .battle-ai-card { min-height: 56px; padding-block: 5px; }
+  .battle-ai-icon { width: 34px; height: 34px; }
+  .battle-ai-tag { display: none; }
+}
+
+/* ── 3Dの縁・押した感じ・動き（2026-12-13）：対戦トップ／他の画面のカードと同じ「下に厚みのあるカード」 ──
+   ・動かすのは opacity / translate / scale / rotate だけ（大きさ・レイアウトは変えない）
+   ・入場は1回だけ。「動きを減らす」設定・省電力モードでは止める */
+@keyframes battleSelIn { from { opacity: 0; translate: 0 12px; scale: .97; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes battleSelPick { 0% { scale: .92; } 55% { scale: 1.05; } 100% { scale: 1; } }
+@keyframes battleSelNudge { 0%, 100% { translate: 0 0; } 50% { translate: 3px 0; } }
+#battle-shell.battle-select .battle-subject-card,
+#battle-shell.battle-select .battle-ai-card,
+#battle-shell.battle-select [data-battle-unit] { animation: battleSelIn .4s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: var(--card-delay, 0s); }
+#battle-shell.battle-select .battle-subject-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 3px 0 color-mix(in srgb, var(--sc) 36%, #d8ccb4), 0 7px 12px rgba(80, 60, 30, .07);
+  transition: transform .1s ease, box-shadow .12s ease;
+}
+#battle-shell.battle-select .battle-ai-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 3px 0 var(--ai-edge, #d8ccb4), 0 7px 12px rgba(80, 60, 30, .07);
+  transition: transform .1s ease, box-shadow .12s ease;
+}
+#battle-shell.battle-select .battle-subject-card:active,
+#battle-shell.battle-select .battle-ai-card:active,
+#battle-shell.battle-select [data-battle-unit]:active { transform: translateY(2.5px); box-shadow: 0 .5px 0 rgba(80, 60, 30, .14); }
+.battle-subject-icon, .battle-ai-icon, .battle-subject-go { transition: scale .18s cubic-bezier(.34, 1.56, .64, 1), rotate .18s ease, translate .18s ease; }
+.battle-subject-card:active .battle-subject-icon, .battle-ai-card:active .battle-ai-icon { scale: 1.1; rotate: -6deg; }
+.battle-subject-card:active .battle-subject-go { translate: 3px 0; scale: .94; }
+@media (hover: hover) {
+  #battle-shell.battle-select .battle-subject-card:hover .battle-subject-go { animation: battleSelNudge .7s ease-in-out infinite; }
+  #battle-shell.battle-select .battle-subject-card:hover .battle-subject-icon,
+  #battle-shell.battle-select .battle-ai-card:hover .battle-ai-icon { scale: 1.06; }
+}
+/* 問題数・単元・グループの切り替え：選んだ瞬間にポンと弾む */
+#battle-shell.battle-select [data-question-count] { border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 3px 0 #e2d6bf; }
+#battle-shell.battle-select [data-question-count][aria-checked="true"] { animation: battleSelPick .28s cubic-bezier(.34, 1.56, .64, 1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 3px 0 #e5b93c; }
+#battle-shell.battle-select [data-grammar-part][aria-selected="true"], #battle-shell.battle-select [aria-pressed="true"] { animation: battleSelPick .28s cubic-bezier(.34, 1.56, .64, 1); }
+#battle-shell.battle-select [data-battle-unit], #battle-shell.battle-select [data-grammar-part] { border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 3px 0 #e2d6bf; }
+.battle-title-btn:active svg { translate: -2px 0; }
+.battle-title-btn svg { transition: translate .12s ease; }
+@media (prefers-reduced-motion: reduce) {
+  #battle-shell.battle-select :is(.battle-subject-card, .battle-ai-card, [data-battle-unit], [data-question-count], [data-grammar-part], [aria-pressed]),
+  #battle-shell.battle-select .battle-subject-go { animation: none !important; }
+  .battle-subject-icon, .battle-ai-icon, .battle-subject-go, .battle-title-btn svg { transition: none; }
+  .battle-subject-card:active .battle-subject-icon, .battle-ai-card:active .battle-ai-icon, .battle-subject-card:active .battle-subject-go { scale: 1; rotate: 0deg; translate: 0 0; }
+}
+html[data-perf="lite"] #battle-shell.battle-select :is(.battle-subject-card, .battle-ai-card, [data-battle-unit]) { animation-duration: .2s; }
+#battle-shell.battle-select #battle-title p { text-wrap: balance; }

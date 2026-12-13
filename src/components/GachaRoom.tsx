@@ -3,6 +3,7 @@ import { Gift, Coins, ArrowLeft, PlayCircle, School } from 'lucide-react';
 import { RewardVideo } from './RewardVideo';
 import { rewardedAdAvailable, preloadRewardedAd, showRewardedAd } from '../ads/rewardedAd';
 import { GachaReveal } from './GachaReveal';
+import { GachaRevealGuard } from './GachaRevealGuard';
 import {
   DEFAULT_GACHA_POOL,
   DEFAULT_GACHA_UNIV_ID,
@@ -277,7 +278,9 @@ function GachaRoomContent({
 
       {/* 2026-09-30 確定演出：青→金→虹→大当たり と上がり、引いたレア度で止まる（それより上の色は出さない） */}
       {revealing && bestRarity ? (
-        <GachaReveal key={revealKey} rarity={bestRarity} onDone={() => setRevealing(false)} />
+        <GachaRevealGuard key={revealKey} onFail={() => setRevealing(false)}>
+          <GachaReveal rarity={bestRarity} onDone={() => setRevealing(false)} />
+        </GachaRevealGuard>
       ) : result ? (
         <GachaSingleResult
           result={result}

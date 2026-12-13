@@ -3,6 +3,8 @@ import { sfxEnabled } from '../battle/ui/feedback';
 import { readAudioPreferences } from '../battle/audio/audioPreferences';
 import { sharedAudioContextResumed } from '../battle/audio/sharedAudioContext';
 import type { RevealStage } from './gachaRevealSteps';
+import { isLitePerf } from '../utils/devicePerf';
+import { planRevealCanvas, releaseCanvas } from './gachaRevealSafety';
 
 export type StageSpec = {
   cutin: string;
@@ -126,13 +128,19 @@ export function SummonParticleCanvas({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    let plan = planRevealCanvas({ lite: isLitePerf(), dpr: 1, width: 320, height: 480 });
     const resize = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const w = Math.max(320, window.innerWidth);
-      const h = Math.max(480, window.innerHeight);
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      plan = planRevealCanvas({
+        lite: isLitePerf(),
+        dpr: window.devicePixelRatio || 1,
+        width: window.innerWidth,
+        height: window.innerHeight,
+        deviceMemory: nav.deviceMemory,
+      });
+      canvas.width = plan.pixelWidth;
+      canvas.height = plan.pixelHeight;
+      ctx.setTransform(plan.dpr, 0, 0, plan.dpr, 0, 0);
     };
     resize();
     window.addEventListener('resize', resize);
@@ -161,7 +169,7 @@ export function SummonParticleCanvas({
     };
 
     const initialPalette = STAGE_SPEC[stateRef.current.stage].colors;
-    particlesRef.current = Array.from({ length: 48 }, () => spawnAmbient(true, initialPalette));
+    particlesRef.current = Array.from({ length: Math.round(48 * plan.particleScale) }, () => spawnAmbient(true, initialPalette));
 
     const drawLightningArc = (
       cx: number,
@@ -229,7 +237,7 @@ export function SummonParticleCanvas({
       }
 
       const list = particlesRef.current;
-      const targetCount = curStage === 'lr' ? 78 : curStage === 'ur' ? 70 : curStage === 'rainbow' ? 60 : 48;
+      const targetCount = Math.round((curStage === 'lr' ? 78 : curStage === 'ur' ? 70 : curStage === 'rainbow' ? 60 : 48) * plan.particleScale);
       while (list.length < targetCount) {
         list.push(spawnAmbient(curAct === 'duo', palette));
       }
@@ -291,7 +299,7 @@ export function SummonParticleCanvas({
 
       const arcCount =
         curStage === 'lr' ? 4 : curStage === 'ur' ? 3 : curStage === 'rainbow' || isTease ? 2 : tension > 0.35 ? 2 : 0;
-      if (arcCount > 0 && frame % 2 === 0) {
+      if (plan.arcs && arcCount > 0 && frame % 2 === 0) {
         const orbR = Math.min(w * 0.34, 136);
         for (let a = 0; a < arcCount; a++) {
           const start = Math.random() * Math.PI * 2;
@@ -305,9 +313,25 @@ export function SummonParticleCanvas({
     };
     rafId = requestAnimationFrame(render);
 
+    // 裏に回ったら描画を止める（戻ったら再開）。止めないとバックグラウンドで描画待ちが溜まる
+    const onVisibility = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else if (!rafId) {
+        rafId = requestAnimationFrame(render);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     return () => {
       cancelAnimationFrame(rafId);
+      rafId = 0;
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVisibility);
+      particlesRef.current = [];
+      ringsRef.current = [];
+      releaseCanvas(canvas);
     };
   }, []);
 
@@ -320,15 +344,17 @@ export function SummonParticleCanvas({
     const cx = w * 0.5;
     const cy = h * 0.44;
 
+    if (ringsRef.current.length > 8) ringsRef.current.splice(0, ringsRef.current.length - 8);
     ringsRef.current.push(
       { r: 44, maxR: Math.min(w, h) * 0.54, alpha: 0.92, color: palette[0], width: 6 },
       { r: 28, maxR: Math.min(w, h) * 0.42, alpha: 0.78, color: '#ffffff', width: 3 },
     );
 
-    const burstCount = stage === 'lr' || stage === 'ur' ? 38 : 26;
+    const burstCount = isLitePerf() ? 14 : stage === 'lr' || stage === 'ur' ? 38 : 26;
     for (let k = 0; k < burstCount; k++) {
       const ang = (Math.PI * 2 * k) / burstCount + (Math.random() - 0.5) * 0.18;
       const rad = 40 + Math.random() * 24;
+      if (particlesRef.current.length >= (isLitePerf() ? 90 : 160)) break;
       particlesRef.current.push({
         angle: ang,
         radius: rad,

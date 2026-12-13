@@ -85,12 +85,31 @@
 
 /* プチュン暗転＆ネガ反転（確定逆転フェイクアウトの瞬間！） */
 .gacha-cinema.gacha-reveal[data-gacha-reveal][data-reversal] {
-  animation: gacha-reversal-negative 0.22s steps(2, jump-none);
+  /* 画面全体に filter（invert/contrast）をかけると、全画面ぶんを毎フレーム作り直す。
+     端末のメモリが足りなくなる原因になりうるので、上に重ねた板の opacity だけで「反転した」ように見せる */
+}
+.gacha-cinema.gacha-reveal[data-gacha-reveal][data-reversal]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  background: linear-gradient(135deg, #e0f2fe 0%, #f5d0fe 50%, #fef9c3 100%);
+  animation: gacha-reversal-negative 0.22s steps(2, jump-none) both;
 }
 
 /* 昇格瞬間の一瞬コントラスト・ヒットストップ増幅 */
 .gacha-cinema.gacha-reveal[data-gacha-reveal][data-impact] {
-  animation: gacha-impact-contrast 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  /* 同上：filter ではなく白い板の opacity で一瞬の明滅を作る */
+}
+.gacha-cinema.gacha-reveal[data-gacha-reveal][data-impact]:not([data-reversal])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  background: #ffffff;
+  animation: gacha-impact-contrast 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* 昇格時の重厚カメラシェイク */
@@ -523,7 +542,8 @@
   inset: -8%;
   z-index: 1;
   opacity: 0.24;
-  filter: blur(8px) saturate(1.4) brightness(1.1);
+  /* 動画に blur を重ねると毎フレーム全面を再合成する。第2幕では動画を止めるので、暗めのまま淡く見せるだけにする */
+  filter: saturate(1.3);
   transform: scale(1.12);
   box-shadow: none;
   -webkit-mask-image: radial-gradient(circle, transparent 36%, #000 58%, transparent 76%);
@@ -1038,9 +1058,9 @@
 }
 
 @keyframes gacha-reversal-negative {
-  0% { filter: invert(0.92) hue-rotate(160deg) contrast(1.4); }
-  50% { filter: brightness(0.15) contrast(1.8); }
-  100% { filter: none; }
+  0% { opacity: 0.85; }
+  50% { opacity: 0.3; }
+  100% { opacity: 0; }
 }
 
 @keyframes gacha-reversal-blackout {
@@ -1062,9 +1082,9 @@
 }
 
 @keyframes gacha-impact-contrast {
-  0% { filter: brightness(1.55) contrast(1.25); }
-  35% { filter: brightness(0.92) contrast(1.18); }
-  100% { filter: none; }
+  0% { opacity: 0.38; }
+  35% { opacity: 0.1; }
+  100% { opacity: 0; }
 }
 
 @keyframes gacha-impact-banner-flash {
@@ -1098,8 +1118,8 @@
 }
 
 @keyframes gacha-pull-sheen {
-  0%, 35% { left: -65%; }
-  75%, 100% { left: 135%; }
+  0%, 35% { transform: translateX(-140%) skewX(-20deg); }
+  75%, 100% { transform: translateX(280%) skewX(-20deg); }
 }
 
 @keyframes gacha-rays-spin-rev {
@@ -1239,8 +1259,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gacha-cinema.gacha-reveal[data-gacha-reveal][data-reversal],
-  .gacha-cinema.gacha-reveal[data-gacha-reveal][data-impact],
+  .gacha-cinema.gacha-reveal[data-gacha-reveal][data-reversal]::after,
+  .gacha-cinema.gacha-reveal[data-gacha-reveal][data-impact]::after,
   .gacha-summon-cosmos::before,
   .gacha-summon-speedlines,
   .gacha-summon-meteors > i,

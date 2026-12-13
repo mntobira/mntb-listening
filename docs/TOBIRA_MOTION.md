@@ -38,3 +38,10 @@
 - `WalkAccessories` は動画と同じ 480×480 の座標で描き、再生位置に合わせて `src/battle/core/walkTrack.ts` の `WALK_TRACK`（44コマ分の頭の動き）どおりに動かす。静止画に戻ったときだけ従来の `TobiraAccessories` を使う。
 - **walk 動画（webm / webp）を差し替えたら `walkTrack.ts` の `WALK_TRACK` と `WALK_ANCHOR` を測り直すこと。** 測り方：全コマを OpenCV の ECC（アフィン位置合わせ）で1コマ目の頭まわりに合わせ、取り付け位置は `basic.webp` を1コマ目へ同じ方法で重ねて換算する。差し替えたのに測り直さないと、メガネ・帽子がまたはみ出す。
 
+
+
+## 追記 2026-12-13：装飾（WalkAccessories）が動画とズレる件
+
+- WebP は全コマの合計が 1866ms、webm は 1833ms。`TobiraMotion` の `webpMs`（歩き = 1866）で WebP 側の周期を合わせる（`tests/tobiraMotion.test.ts` が WebP の ANMF 合計と 2ms 以内で一致することを確認）。
+- 動画は `requestVideoFrameCallback` の `mediaTime` で「いま画面に出ているコマ」を基準にする（`currentTime` は先行する）。
+- WebP は blob URL で読み込み直し、次の rAF を 0 コマ目の開始時刻にする。裏から戻る・`pageshow`・`focus` で再開。

@@ -1,5 +1,5 @@
 import { useMountEffect } from '../hooks/useMountEffect';
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { CinematicSequence, GACHA_REVEAL_CLIPS } from './CinematicClip';
 import { FULLFRAME_CINEMATIC_MOVIES } from './AlphaCinematicClip';
 import type { GachaRarity } from '../battle/core/growth';
@@ -16,6 +16,7 @@ import {
   type RevealStage,
 } from './gachaRevealSteps';
 import { STAGE_SPEC, SummonParticleCanvas, playSummonSynth } from './gachaSummonFx';
+import { releaseVideo, revealHardLimitMs } from './gachaRevealSafety';
 import './gacha-summon-theater.css';
 
 const METEOR_COUNT = 6;
@@ -214,6 +215,8 @@ export function GachaReveal({ rarity, onDone }: { rarity: GachaRarity; onDone: (
       return () => timers.forEach(clearTimeout);
     }
     const v = bgVideoRef.current;
+    // 開発時の StrictMode は mount→cleanup→mount と走るので、cleanup で外した src を戻す
+    if (v && !v.getAttribute('src')) v.src = FULLFRAME_CINEMATIC_MOVIES.gachaDuoIntro.mp4;
     if (v) {
       const seekDuoHighlight = () => {
         try {
@@ -291,12 +294,29 @@ export function GachaReveal({ rarity, onDone }: { rarity: GachaRarity; onDone: (
       }, at),
     );
     timers.push(setTimeout(finish, at + REVEAL_BURST_MS));
+    // 保険：タイマーが何かの理由で止まっても、必ず結果画面へ進む
+    timers.push(setTimeout(finish, revealHardLimitMs(at + REVEAL_BURST_MS)));
+
+    // 演出中にアプリが裏へ回ったら、止まった動画・Canvas を抱えたままにせず結果画面へ進む
+    // （抽選と保存は演出の前に済んでいるので、結果は失われない）
+    const onHidden = () => {
+      if (document.hidden) finish();
+    };
+    document.addEventListener('visibilitychange', onHidden);
+
     return () => {
       timers.forEach(clearTimeout);
-      v?.pause();
+      document.removeEventListener('visibilitychange', onHidden);
+      releaseVideo(v);
     };
     // 1回の抽選につき1度だけ流す
   });
+
+  // 第2幕では中央のオーブ動画が再生される。デュオ動画を回したままだと動画が2本同時にデコードされ、
+  // メモリの少ない端末で落ちる原因になりうるので、第2幕に入ったら1本目は止める（最後のコマは背景に残る）
+  useEffect(() => {
+    if (act === 'orb') bgVideoRef.current?.pause();
+  }, [act]);
 
   const step = steps[index];
   const spec = STAGE_SPEC[step.stage];

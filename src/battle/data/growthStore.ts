@@ -96,6 +96,21 @@ export async function awardChapterTitle(chapterId: string) {
   }
   return out ? { progress: out.next, awarded: out.extra } : null;
 }
+/**
+ * 称号（バッジ）を新しく手に入れたお知らせ（タイムラインへ流すのに使う）。
+ * この端末で mutate が書いたときだけ出す（別端末からの同期・読み込みでは出さない＝二重に流れない）。
+ */
+const newBadgeListeners = new Set<(badgeId: string) => void>();
+export function subscribeNewBadges(fn: (badgeId: string) => void): () => void {
+  newBadgeListeners.add(fn);
+  return () => { newBadgeListeners.delete(fn); };
+}
+function announceNewBadges(before: GrowthProgress, after: GrowthProgress) {
+  for (const id of Object.keys(after.badges)) {
+    if (id in before.badges) continue;
+    for (const fn of newBadgeListeners) { try { fn(id); } catch { /* isolate */ } }
+  }
+}
 export function subscribeGrowth(fn: (p: GrowthProgress) => void): () => void {
   const uid = scope();
   const scoped = (p: GrowthProgress) => { if (scope() === uid && p.uid === uid) fn(p); };
@@ -141,6 +156,7 @@ async function mutate<T>(fn: (p: GrowthProgress, today: string, seen: Set<string
         // D10：この端末でマナコインが増えたときだけ演出に知らせる（使ったとき・同期・別タブでは出さない）
         const gained = result.next.coins - current.progress.coins;
         if (gained > 0) announceCoinGain(gained);
+        announceNewBadges(current.progress, result.next);
       }
       return result;
     } catch { return null; } // Do not report a reward if persistence failed, or overwrite corrupt data.

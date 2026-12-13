@@ -79,3 +79,8 @@ html[data-perf=lite] .mission-clear-confetti i:nth-child(even) { display: none; 
  * ==================================================================== */
 .cinematic-clip { contain: layout paint; }
 html[data-perf=lite] .gacha-reveal:has(.cinematic-clip.is-playing) :is(.gacha-reveal-rays, .gacha-reveal-sparks i) { animation-play-state: paused; }
+
+/* ガチャ確定演出（2026-12-13）：低スペックでは巨大な drop-shadow の重ねがけと柱のぼかしを省く */
+html[data-perf=lite] .gacha-reveal .gacha-summon-pillar { filter: none; }
+html[data-perf=lite] .gacha-reveal :is(.gacha-summon-cracks, .gacha-orb-crest, .gacha-orb-fracture, .gacha-summon-seal) { filter: none; }
+html[data-perf=lite] .gacha-reveal .gacha-summon-meteors > i:nth-child(even) { display: none; }

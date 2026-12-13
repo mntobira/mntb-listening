@@ -23,6 +23,12 @@ export type TobiraMotionName = 'walk' | 'greet' | 'cheer' | 'encourage' | 'wakeu
 export interface TobiraMotionDef {
   /** 長さ（ミリ秒）。WebP（Safari）はこの時間で静止画に戻す */
   ms: number;
+  /**
+   * WebP の1周の実際の長さ（ミリ秒）。動画（webm）とコマ数・コマの長さが違うので ms と同じとは限らない。
+   * ホームの飾りは WebP の時間で動かすので、これがずれると 1周ごとに差がたまって飾りが顔から外れていく
+   * （walk は 動画 1833ms／WebP 1866ms。tests/tobiraMotion.test.ts がファイルから測って確かめる）。省略時は ms。
+   */
+  webpMs?: number;
   /** 取り込み済みか（public/tobira-motion に3ファイルある） */
   ready: boolean;
   /** くり返すか（考え中など、待っている間だけ動かすもの） */
@@ -32,13 +38,37 @@ export interface TobiraMotionDef {
 }
 
 export const TOBIRA_MOTIONS: Record<TobiraMotionName, TobiraMotionDef> = {
-  walk: { ms: 1833, ready: true, loop: true, note: 'ホーム：ステージの上で元気に足踏み・おさんぽ（くり返し）' },
+  walk: { ms: 1833, webpMs: 1866, ready: true, loop: true, note: 'ホーム：ステージの上で元気に足踏み・おさんぽ（くり返し）' },
   greet: { ms: 3000, ready: false, note: 'ホーム：その日はじめて開いたとき、手をふってあいさつ' },
   wakeup: { ms: 3500, ready: false, note: 'ホーム：3日以上あいて開いたとき、目をこすって起きて手をふる' },
   cheer: { ms: 2500, ready: false, note: 'ミッション達成・単語/英文の高得点：ジャンプしてバンザイ' },
   encourage: { ms: 3000, ready: false, note: '対戦の負け・惜敗：少ししょんぼり→深呼吸→ガッツポーズでうなずく' },
   think: { ms: 2400, ready: false, loop: true, note: '待ち時間（対戦相手さがし）：あごに手を当てて考える（くり返し）' },
 };
+
+/**
+ * 動画の「いま画面に出ているコマ」の位置（0〜1）。飾りを動画に合わせるための時計。
+ * ・requestVideoFrameCallback が教えてくれた mediaTime は、実際に画面へ出したコマの時刻（currentTime は先に進みがちで1〜2コマ先走る）
+ * ・その知らせが止まっているとき（150ms以上）や使えない環境では currentTime に戻る
+ */
+export function videoPhase(o: { mediaTime: number | null; sampledAt: number; now: number; currentTime: number; duration: number; paused: boolean }): number {
+  if (!(o.duration > 0)) return 0;
+  const useMedia = o.mediaTime != null && !o.paused && o.now - o.sampledAt < 150;
+  const t = useMedia ? (o.mediaTime as number) : o.currentTime;
+  return (((t % o.duration) + o.duration) % o.duration) / o.duration;
+}
+
+/** WebP を毎回「最初のコマから」始めるためのデータ（同じURLだと端末が前回の続きから再生することがある） */
+const webpBlobs = new Map<string, Promise<Blob | null>>();
+function loadWebpBlob(url: string): Promise<Blob | null> {
+  let p = webpBlobs.get(url);
+  if (!p) {
+    p = (typeof fetch === 'function' ? fetch(url).then(r => (r.ok ? r.blob() : null)) : Promise.resolve(null)).catch(() => null);
+    webpBlobs.set(url, p);
+    p.then(b => { if (!b) webpBlobs.delete(url); });
+  }
+  return p;
+}
 
 /** その日まだ再生していなければ true を返し、再生済みとして記録する（ホームのあいさつを1日1回にする） */
 export function claimDailyMotion(key: string, today = new Date().toISOString().slice(0, 10)): boolean {
@@ -114,11 +144,16 @@ export function TobiraMotion({ name, play = true, children, className = '', labe
   const def = TOBIRA_MOTIONS[name];
   const videoRef = useRef<HTMLVideoElement>(null);
   const startRef = useRef(0);
+  const frameRef = useRef<{ mediaTime: number | null; at: number }>({ mediaTime: null, at: 0 });
   const clock = useRef(() => {
     const v = videoRef.current;
-    if (v && v.duration > 0) return v.currentTime / v.duration;
-    // WebP（Safari）は再生位置が取れないので、読み込み完了からの経過時間で1周の長さを割る
-    return startRef.current ? ((performance.now() - startRef.current) % def.ms) / def.ms : 0;
+    if (v && v.duration > 0) {
+      const f = frameRef.current;
+      return videoPhase({ mediaTime: f.mediaTime, sampledAt: f.at, now: performance.now(), currentTime: v.currentTime, duration: v.duration, paused: v.paused });
+    }
+    // WebP（Safari）は再生位置が取れないので、アニメが始まった時刻からの経過時間で WebP の1周の長さを割る
+    const loop = def.webpMs ?? def.ms;
+    return startRef.current ? (((performance.now() - startRef.current) % loop) + loop) % loop / loop : 0;
   }).current;
   // wanted: 動かしてよい状況か／ready: 動画の最初のコマが届いて、差し替えても空白にならないか
   const [wanted, setWanted] = useState(false);
@@ -126,7 +161,46 @@ export function TobiraMotion({ name, play = true, children, className = '', labe
   const active = wanted && ready;
   const setActive = (v: boolean) => { setWanted(v); if (!v) setReady(false); };
   const [webp] = useState(prefersWebp);
+  // WebP は毎回あたらしい blob: URL で読み込み、アニメを必ず最初のコマから始める（時計の起点と合わせるため）
+  const [webpUrl, setWebpUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!webp || !wanted) { setWebpUrl(null); return; }
+    let dead = false;
+    let made: string | null = null;
+    const plain = motionSrc(name, 'webp');
+    loadWebpBlob(plain).then(b => {
+      if (dead) return;
+      if (b && typeof URL !== 'undefined' && URL.createObjectURL) { made = URL.createObjectURL(b); setWebpUrl(made); } else setWebpUrl(plain);
+    });
+    return () => { dead = true; if (made) URL.revokeObjectURL(made); setWebpUrl(null); };
+  }, [webp, wanted, name]);
+  // 動画：画面に出したコマの時刻を毎コマ受け取る（対応していない端末は currentTime のまま）
+  useEffect(() => {
+    const v = videoRef.current;
+    if (webp || !ready || !v || typeof v.requestVideoFrameCallback !== 'function') return;
+    let id = 0; let dead = false;
+    const on = (_now: number, meta: { mediaTime: number }) => {
+      if (dead) return;
+      frameRef.current = { mediaTime: meta.mediaTime, at: performance.now() };
+      id = v.requestVideoFrameCallback(on);
+    };
+    id = v.requestVideoFrameCallback(on);
+    return () => { dead = true; frameRef.current = { mediaTime: null, at: 0 }; try { v.cancelVideoFrameCallback(id); } catch { /* 取り消せなくても害はない */ } };
+  }, [webp, ready]);
   const doneRef = useRef(onDone); doneRef.current = onDone;
+  // 他の画面から戻ったとき・アプリが裏から戻ったとき：止まっていた動画を動かし直す（止まったまま飾りだけ先に動く、を防ぐ）
+  useEffect(() => {
+    if (webp || !ready) return;
+    const resume = () => {
+      const v = videoRef.current;
+      if (!v || document.hidden || !def.loop) return;
+      if (v.paused && !v.ended) void v.play().catch(() => { /* 自動再生が許されないときは静止のまま。飾りも動画の位置に従うので一緒に止まる */ });
+    };
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('pageshow', resume);
+    window.addEventListener('focus', resume);
+    return () => { document.removeEventListener('visibilitychange', resume); window.removeEventListener('pageshow', resume); window.removeEventListener('focus', resume); };
+  }, [webp, ready, def.loop]);
 
   useEffect(() => {
     if (!def.ready || !play || !motionAllowed()) {
@@ -164,14 +238,19 @@ export function TobiraMotion({ name, play = true, children, className = '', labe
   if (!wanted) return <>{children}</>;
   // 動画は最初から（見えない状態で）読み込み始め、最初のコマが届いたら静止画と入れ替える。
   // 以前は「静止画を外して空の動画の箱を出す」だったので、読み込み中にとびら君が一瞬消えていた。
-  const markReady = () => { startRef.current = performance.now(); setReady(true); };
+  // WebP は表示（最初の描画）から動き出すので、時計の起点も「準備できた」時点ではなく次の描画の時刻に置く
+  const markReady = () => {
+    startRef.current = 0;
+    setReady(true);
+    if (webp) requestAnimationFrame(t => { startRef.current = t; });
+  };
   return (
     <>
       {!ready && children}
       <span className={`tobira-motion ${ready ? '' : 'is-loading'} ${className}`} data-tobira-motion={ready ? name : undefined}
         role={ready && label ? 'img' : undefined} aria-label={ready ? label : undefined} aria-hidden={ready && label ? undefined : true}>
         {webp
-          ? <img src={motionSrc(name, 'webp')} alt="" draggable={false} decoding="async"
+          ? webpUrl && <img key={webpUrl} src={webpUrl} alt="" draggable={false} decoding="async"
               onLoad={e => { const im = e.currentTarget; (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(markReady); }}
               onError={() => setWanted(false)} />
           : <video ref={videoRef} src={motionSrc(name, 'webm')} poster={motionSrc(name, 'png')} autoPlay muted playsInline loop={def.loop} preload="auto"

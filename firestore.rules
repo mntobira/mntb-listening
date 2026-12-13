@@ -397,6 +397,7 @@ service cloud.firestore {
     // - 満点（correct == total）のときだけ書ける。1問ごと・途中経過・満点でない結果は書けない（書き込みを減らす）
     // - 同じ回の上書きは 60 秒以上あけた後だけ（連打で書き込みが増えないように）
     // - 自由入力は無い（単元名・回名は端末が決めた短い文字列）。URL・@・7けた以上の数字の形は拒否
+    // - 2026-12-13：満点のほかに「称号を手に入れた」「今日の勉強時間（15分きざみ・毎日リセット）」も流せる（下の validTitleEvent / validStudyEvent）
     // ============================================================
     function validSolveEvent(eventId, d) {
       return d.keys().hasOnly(['uid', 'nickname', 'unit', 'round', 'correct', 'total', 'at'])
@@ -409,13 +410,45 @@ service cloud.firestore {
         && d.correct is int && d.total is int && d.total >= 1 && d.total <= 200 && d.correct == d.total
         && d.at == request.time;
     }
+    // 称号（kind=='title'）：{ uid, nickname, kind, label, at }。1つの称号につき1件（作るだけ・上書き不可）
+    function validTitleEvent(eventId, d) {
+      return d.keys().hasOnly(['uid', 'nickname', 'kind', 'label', 'at'])
+        && d.keys().hasAll(['uid', 'nickname', 'kind', 'label', 'at'])
+        && d.kind == 'title'
+        && d.uid == request.auth.uid
+        && eventId.matches(request.auth.uid + '_t[a-z0-9]{1,19}')
+        && d.nickname is string && d.nickname.size() >= 1 && d.nickname.size() <= 24
+        && d.label is string && d.label.size() >= 1 && d.label.size() <= 30 && postNoContact(d.label)
+        && d.at == request.time;
+    }
+    // 勉強時間（kind=='study'）：{ uid, nickname, kind, day, minutes, at }。1日1件（ID は uid_s+日付）。
+    //   minutes は15分きざみ（15〜720）。同じ日の更新は「前より増えたとき」かつ10分あけたときだけ＝日付が変われば新しい件（毎日リセット）
+    function validStudyEvent(eventId, d) {
+      return d.keys().hasOnly(['uid', 'nickname', 'kind', 'day', 'minutes', 'at'])
+        && d.keys().hasAll(['uid', 'nickname', 'kind', 'day', 'minutes', 'at'])
+        && d.kind == 'study'
+        && d.uid == request.auth.uid
+        && d.day is string && d.day.matches('[0-9]{8}')
+        && eventId == request.auth.uid + '_s' + d.day
+        && d.nickname is string && d.nickname.size() >= 1 && d.nickname.size() <= 24
+        && d.minutes is int && d.minutes >= 15 && d.minutes <= 720 && d.minutes % 15 == 0
+        && d.at == request.time;
+    }
     match /solve_feed/{eventId} {
       allow get, list: if isAuthenticated()
         && (resource.data.uid == request.auth.uid || isMyFriend(resource.data.uid));
-      allow create: if isAuthenticated() && validSolveEvent(eventId, request.resource.data);
+      allow create: if isAuthenticated()
+        && (validSolveEvent(eventId, request.resource.data)
+          || validTitleEvent(eventId, request.resource.data)
+          || validStudyEvent(eventId, request.resource.data));
       allow update: if isAuthenticated() && resource.data.uid == request.auth.uid
-        && validSolveEvent(eventId, request.resource.data)
-        && request.time > resource.data.at + duration.value(60, 's');
+        && ((resource.data.get('kind', 'perfect') == 'perfect'
+              && validSolveEvent(eventId, request.resource.data)
+              && request.time > resource.data.at + duration.value(60, 's'))
+          || (resource.data.get('kind', 'perfect') == 'study'
+              && validStudyEvent(eventId, request.resource.data)
+              && request.resource.data.minutes > resource.data.minutes
+              && request.time > resource.data.at + duration.value(10, 'm')));
       allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
     }
 
