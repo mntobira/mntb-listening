@@ -13,17 +13,17 @@ const ANDROID_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 
 const IOS_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
 
 function setup(ua: string, platform: 'android' | 'ios' | 'web' = /Android/.test(ua) ? 'android' : 'ios') {
-  const options: unknown[] = []; let sources = 0;
+  const options: unknown[] = []; const ramps: Array<{ value: number; at: number }> = []; let sources = 0;
   class Context {
     state = 'running'; destination = {}; currentTime = 0;
     constructor(opt?: unknown) { options.push(opt); }
-    createGain() { return { gain: { value: 1, cancelScheduledValues() {}, setTargetAtTime(v: number) { this.value = v; } }, connect() {} }; }
+    createGain() { return { gain: { value: 1, cancelScheduledValues() {}, setValueAtTime(v: number) { this.value = v; }, setTargetAtTime(v: number) { this.value = v; }, linearRampToValueAtTime(v: number, at: number) { ramps.push({ value: v, at }); this.value = v; } }, connect() {} }; }
     createMediaElementSource() { sources++; return { connect() {} }; }
     resume() { return Promise.resolve(); }
   }
   vi.stubGlobal('navigator', { userAgent: ua });
-  vi.stubGlobal('window', { AudioContext: Context, Capacitor: platform === 'web' ? undefined : { getPlatform: () => platform, isNativePlatform: () => true } });
-  return { options, sources: () => sources };
+  vi.stubGlobal('window', { AudioContext: Context, Capacitor: platform === 'web' ? undefined : { getPlatform: () => platform, isNativePlatform: () => true }, requestAnimationFrame: () => 1, cancelAnimationFrame() {} });
+  return { options, ramps, sources: () => sources };
 }
 
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
@@ -97,6 +97,14 @@ describe('Android の BGM 音割れ対策', () => {
     setTitleBgmVolume(audio, 0.3);
     expect(env.sources()).toBe(1);
     expect(audio.volume).toBe(1);
+  });
+
+  it('iOS：画面切替のBGM音量は連続した1本のAudioParamランプで変える', async () => {
+    const env = setup(IOS_UA);
+    const { fadeTitleBgmVolume } = await import('../src/battle/audio/titleMediaAudio');
+    const audio = { volume: 1 } as HTMLMediaElement;
+    fadeTitleBgmVolume(audio, 0, 360);
+    expect(env.ramps).toEqual([{ value: 0, at: 0.36 }]);
   });
 
   it.skipIf(!existsSync('/usr/bin/ffmpeg'))('BGM ファイルのピークは 0dBFS 未満（ファイル側の音割れではない）', () => {
