@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
-  FEED_LIMIT, IN_CHUNK, MAX_GROUPS, buildPerfectEvent, chunkUids, mergeEvents, parseSolveEvent, roundLabelOf, solveEventId, timeAgoJa, type SolveEvent,
+  FEED_LIMIT, IN_CHUNK, MAX_GROUPS, buildPerfectEvent, buildTitleEvent, chunkUids, dayKeyOf, isFeedEventShown, mergeEvents, minutesLabelJa, parseSolveEvent, roundLabelOf,
+  solveEventId, studyEventId, studyMilestone, timeAgoJa, titleEventId, type SolveEvent,
 } from '../src/features/solvefeed/solveFeedCore';
 
-const ev = (id: string, at: number): SolveEvent => ({ id, uid: id.split('_')[0], nickname: 'n', unit: '第3問', round: '第1回', correct: 6, total: 6, at });
+const ev = (id: string, at: number): SolveEvent => ({ id, uid: id.split('_')[0], nickname: 'n', kind: 'perfect', unit: '第3問', round: '第1回', correct: 6, total: 6, at });
 const read = (f: string) => readFileSync(f, 'utf8');
 
 describe('満点タイムライン：書くのは満点のときだけ', () => {
@@ -113,5 +114,86 @@ describe('満点タイムライン：つなぎ込み（ソース確認）', () =
     expect(rules).toMatch(/solve_feed\/\{eventId\} \{\s*allow get, list: if isAuthenticated\(\)\s*&& \(resource\.data\.uid == request\.auth\.uid \|\| isMyFriend\(resource\.data\.uid\)\)/);
     const idx = JSON.parse(read('firestore.indexes.json')).indexes.find((i: { collectionGroup: string }) => i.collectionGroup === 'solve_feed');
     expect(idx.fields.map((f: { fieldPath: string }) => f.fieldPath)).toEqual(['uid', 'at']);
+  });
+
+  it('質の改善：一覧の中だけスクロール・読み込み失敗は「もう一度」・フレンド0人は追加へ案内', () => {
+    const panel = read('src/features/solvefeed/SolveFeedPanel.tsx');
+    expect(panel).not.toMatch(/scrollIntoView/);
+    expect(panel).toMatch(/el\.scrollTop = el\.scrollHeight/);
+    expect(panel).toMatch(/data-sf-retry/);
+    expect(panel).toMatch(/retryNo/);
+    expect(panel).toMatch(/data-sf-to-friends/);
+    expect(read('src/components/ProfileModal.tsx')).toMatch(/<SolveFeedPanel onOpenFriends=\{\(\) => setTab\('friends'\)\}/);
+    const css = read('src/features/solvefeed/solve-feed.css');
+    expect(css).toMatch(/\.sf-btn \{[^}]*min-height: 44px/);
+  });
+});
+
+describe('タイムライン：称号・勉強時間（2026-12-13）', () => {
+  const ts = { toMillis: () => 5000 };
+  it('勉強時間は15分の区切りごとに1回だけ（流した分より増えたときだけ）', () => {
+    expect(studyMilestone(14 * 60 + 59, 0)).toBeNull();
+    expect(studyMilestone(15 * 60, 0)).toBe(15);
+    expect(studyMilestone(29 * 60, 15)).toBeNull();
+    expect(studyMilestone(31 * 60, 15)).toBe(30);
+    expect(studyMilestone(31 * 60, 30)).toBeNull();
+    expect(studyMilestone(99 * 3600, 0)).toBe(720);
+    expect(studyMilestone(-5, 0)).toBeNull();
+    expect(studyMilestone(Number.NaN, 0)).toBeNull();
+  });
+  it('「〜が勉強を何分しました」の分の言い方', () => {
+    expect(minutesLabelJa(15)).toBe('15分');
+    expect(minutesLabelJa(60)).toBe('1時間');
+    expect(minutesLabelJa(75)).toBe('1時間15分');
+  });
+  it('文書IDはルールの形に合う。日付が変われば別ID＝毎日リセット', () => {
+    expect(titleEventId('u1', 'b_first_win')).toMatch(/^u1_t[a-z0-9]{1,19}$/);
+    expect(titleEventId('u1', 'b_first_win')).toBe(titleEventId('u1', 'b_first_win'));
+    expect(titleEventId('u1', 'b_first_win')).not.toBe(titleEventId('u1', 'b_perfect'));
+    expect(studyEventId('u1', '20261213')).toBe('u1_s20261213');
+    expect(studyEventId('u1', '20261214')).not.toBe(studyEventId('u1', '20261213'));
+    expect(dayKeyOf(new Date(2026, 11, 3, 9).getTime())).toBe('20261203');
+  });
+  it('勉強時間は今日の分だけ出す。満点・称号は日をまたいでも出る', () => {
+    const base = { id: 'a_s1', uid: 'a', nickname: 'n', unit: '', round: '', correct: 0, total: 0, at: 1 };
+    expect(isFeedEventShown({ ...base, kind: 'study', day: '20261213', minutes: 30 }, '20261213')).toBe(true);
+    expect(isFeedEventShown({ ...base, kind: 'study', day: '20261212', minutes: 30 }, '20261213')).toBe(false);
+    expect(isFeedEventShown({ ...base, kind: 'title', label: 'x' }, '20261213')).toBe(true);
+    expect(isFeedEventShown({ ...base, kind: 'perfect' }, '20261213')).toBe(true);
+  });
+  it('称号の中身と読み取り', () => {
+    expect(buildTitleEvent('  初勝利 ')).toEqual({ label: '初勝利' });
+    expect(buildTitleEvent('')).toBeNull();
+    expect(buildTitleEvent('https://x.example')).toBeNull();
+    const t = { uid: 'a', nickname: 'ありす', kind: 'title', label: '初勝利', at: ts };
+    expect(parseSolveEvent('a_t1', t)).toMatchObject({ kind: 'title', label: '初勝利' });
+    expect(parseSolveEvent('a_t1', { ...t, label: '' })).toBeNull();
+    const s = { uid: 'a', nickname: 'ありす', kind: 'study', day: '20261213', minutes: 45, at: ts };
+    expect(parseSolveEvent('a_s1', s)).toMatchObject({ kind: 'study', minutes: 45, day: '20261213' });
+    expect(parseSolveEvent('a_s1', { ...s, minutes: 10 })).toBeNull();
+    expect(parseSolveEvent('a_s1', { ...s, minutes: 721 })).toBeNull();
+    expect(parseSolveEvent('a_s1', { ...s, day: '2026-12-13' })).toBeNull();
+    expect(parseSolveEvent('a_x', { ...s, kind: 'unknown' })).toBeNull();
+    expect(parseSolveEvent('a_x', { uid: 'a', nickname: 'n', unit: '第3問', round: '第1回', correct: 6, total: 6, at: ts })?.kind).toBe('perfect');
+  });
+  it('つなぎ込み（ソース確認）', () => {
+    expect(read('src/App.tsx')).toContain('useTitleFeed();');
+    expect(read('src/battle/data/growthStore.ts')).toMatch(/announceNewBadges\(current\.progress, result\.next\)/);
+    expect(read('src/features/solvefeed/useTitleFeed.ts')).toContain('publishTitle');
+    const tracker = read('src/hooks/useStudyTimeTracker.ts');
+    expect(tracker).toContain('publishStudyTime');
+    expect(tracker).toContain('STUDY_STEP_MIN * 60');
+    const client = read('src/features/solvefeed/solveFeedClient.ts');
+    expect(client).toMatch(/publishStudyTime[\s\S]*!isSharing\(user\.uid\)\) return 'off'/);
+    expect(client).toMatch(/publishTitle[\s\S]*!isSharing\(user\.uid\)\) return 'off'/);
+    const rules = read('firestore.rules');
+    expect(rules).toContain('function validTitleEvent');
+    expect(rules).toContain('function validStudyEvent');
+    expect(rules).toContain('d.minutes % 15 == 0');
+    expect(rules).toContain("duration.value(10, 'm')");
+    const panel = read('src/features/solvefeed/SolveFeedPanel.tsx');
+    expect(panel).toContain('の称号を手に入れました');
+    expect(panel).toContain('勉強しました！');
+    expect(panel).toContain('isFeedEventShown');
   });
 });

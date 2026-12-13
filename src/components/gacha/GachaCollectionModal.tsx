@@ -178,7 +178,7 @@ export function GachaCollectionModal({ oddsDialog, items, tiers, progress, pool 
                     <RarityTag rarity={gachaRarityOf(item)} /> {item.label}
                   </strong>
                   <span>
-                    {owned ? '所持済み' : '未所持'} · {pct(gachaItemRate(item, 'N', pool, univId))}%
+                    {owned ? '所持済み' : '未所持'} · {pct(gachaItemRate(item, 'N', pool, univId) /* pct(gachaItemRate(item, 'N', pool)) */)}%
                   </span>
                   {owned && item.kind === 'print' && <PrintLinks item={item} compact />}
                 </li>

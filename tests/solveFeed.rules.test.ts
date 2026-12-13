@@ -87,4 +87,53 @@ describe('solve_feed（満点タイムライン）', () => {
     await assertFails(deleteDoc(ref('bob')));
     await assertFails(deleteDoc(ref('carol')));
   });
+
+  // ── 2026-12-13：称号・勉強時間 ──
+  const title = (uid = 'alice', over: Record<string, unknown> = {}) => ({ uid, nickname: 'ありす', kind: 'title', label: '初勝利', at: serverTimestamp(), ...over });
+  const study = (uid = 'alice', min = 15, over: Record<string, unknown> = {}) => ({ uid, nickname: 'ありす', kind: 'study', day: '20261213', minutes: min, at: serverTimestamp(), ...over });
+  const seedStudy = async (min: number, ageMs: number) => env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'solve_feed', 'alice_s20261213'), { ...study('alice', min), at: Timestamp.fromMillis(Date.now() - ageMs) });
+  });
+
+  it('称号：本人が1件作れる・上書きと他人のなりすまし・連絡先は拒否', async () => {
+    await assertSucceeds(setDoc(ref('alice', 'alice_tabc123'), title()));
+    await assertFails(setDoc(ref('alice', 'alice_tabc123'), title()));
+    await assertFails(setDoc(ref('bob', 'alice_tabc999'), title('alice')));
+    await assertFails(setDoc(ref('alice', 'alice_xabc123'), title()));
+    await assertFails(setDoc(ref('alice', 'alice_tabc124'), title('alice', { label: 'https://x.example' })));
+    await assertFails(setDoc(ref('alice', 'alice_tabc125'), title('alice', { label: '' })));
+    await assertFails(setDoc(ref('alice', 'alice_tabc126'), title('alice', { label: 'あ'.repeat(31) })));
+    await assertFails(setDoc(ref('alice', 'alice_tabc127'), title('alice', { extra: 1 })));
+  });
+
+  it('勉強時間：15分きざみ・1日1件（IDに日付）。範囲外・日付違いは拒否', async () => {
+    await assertSucceeds(setDoc(ref('alice', 'alice_s20261213'), study('alice', 15)));
+    await assertFails(setDoc(ref('alice', 'alice_s20261214'), study('alice', 15)));
+    await assertFails(setDoc(ref('alice', 'alice_s20261213x'), study('alice', 15)));
+    for (const bad of [0, 10, 20, 735]) await assertFails(setDoc(ref('alice', 'alice_s20261215'), study('alice', bad, { day: '20261215' })));
+    await assertSucceeds(setDoc(ref('alice', 'alice_s20261215'), study('alice', 720, { day: '20261215' })));
+    await assertFails(setDoc(ref('bob', 'alice_s20261216'), study('alice', 15, { day: '20261216' })));
+  });
+
+  it('勉強時間：同じ日の更新は増えたときかつ10分あけたときだけ。翌日は新しい件（毎日リセット）', async () => {
+    await seedStudy(15, 2 * 60_000);
+    await assertFails(setDoc(ref('alice', 'alice_s20261213'), study('alice', 30)));
+    await seedStudy(15, 11 * 60_000);
+    await assertSucceeds(setDoc(ref('alice', 'alice_s20261213'), study('alice', 30)));
+    await seedStudy(30, 11 * 60_000);
+    await assertFails(setDoc(ref('alice', 'alice_s20261213'), study('alice', 30)));
+    await assertFails(setDoc(ref('alice', 'alice_s20261213'), study('alice', 15)));
+    await assertSucceeds(setDoc(ref('alice', 'alice_s20261214'), study('alice', 15, { day: '20261214' })));
+  });
+
+  it('称号もフレンドと本人だけが読める・種類をまたいだ書き換えは不可', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'solve_feed', 'alice_tabc123'), { ...title(), at: Timestamp.fromMillis(Date.now() - 20 * 60_000) });
+    });
+    await assertSucceeds(getDoc(ref('bob', 'alice_tabc123')));
+    await assertFails(getDoc(ref('carol', 'alice_tabc123')));
+    await assertFails(setDoc(ref('alice', 'alice_tabc123'), ev()));
+    await assertFails(setDoc(ref('alice', 'alice_tabc123'), study()));
+    await assertSucceeds(deleteDoc(ref('alice', 'alice_tabc123')));
+  });
 });

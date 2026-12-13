@@ -112,7 +112,7 @@ export function ProfileModal({ onClose, initialTab, isBgmEnabled, setIsBgmEnable
           {tab === 'friends' && auth.currentUser ? (
             <FriendPanel />
           ) : tab === 'timeline' && auth.currentUser ? (
-            <SolveFeedPanel />
+            <SolveFeedPanel onOpenFriends={() => setTab('friends')} />
           ) : (
             <div className="h-full min-h-0 flex flex-col gap-2">
             <div className="profile-workspace flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-3 overflow-y-auto md:overflow-hidden no-scrollbar pb-10 sm:pb-4">

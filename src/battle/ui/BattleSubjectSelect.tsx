@@ -27,10 +27,11 @@ import type { BattleQuestion } from '../core/types';
  * ★画面に出す数は必ず「そのルールで出せる数」でなければならない。★
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { getChapterIndexOfSubject } from '../../data/chapterIndex.generated';
 import { externalChapterTitleOf, externalSubjectOf } from '../../data/externalSubjects';
-import { ArrowLeft, Info, History as HistoryIcon, RotateCcw } from 'lucide-react';
+import { BookOpen, BookOpenCheck, ChevronRight, Headphones, History as HistoryIcon, Languages, RotateCcw } from 'lucide-react';
+import type { ComponentType } from 'react';
 import { loadLocalBattleLog, type LocalBattleLogItem } from '../data/localBattleLog';
 import { auth } from '../../firebase';
 import { subjectTheme } from '../../data/subjectTheme';
@@ -39,6 +40,13 @@ import { POOL_FORMAT_COUNTS, poolCountOf, loadPool } from '../data/battlePool';
 import { effectiveRule } from '../data/battle';
 import { VOCABULARY_COUNT } from '../../data/listeningVocabularyMeta.generated';
 import { AMBER, BattleButton, BattleShell, BattleTitle, INK, INK_SUB, LINE } from './BattleParts';
+
+/** 教科カードの絵（登録のない教科は本）。色は教科の配色を使う */
+const SUBJECT_ICON: Record<string, ComponentType<{ size?: number; 'aria-hidden'?: boolean | 'true' | 'false' }>> = {
+  english_listening: Headphones,
+  english_grammar: BookOpenCheck,
+  english_vocab: Languages,
+};
 import type { BattleAnswerFormat, BattleRule } from '../core/types';
 
 /** 英文法の3部（一人で学ぶの単元画面と同じ分け方・章IDの接頭辞で判定） */
@@ -206,8 +214,9 @@ export function BattleSubjectSelect({
       if (unitSubject === 'english_vocab' && !book) setBook(id);
       else onPick(unitSubject, questionCount, id);
     };
-    return <BattleShell footer={<BattleButton variant="ghost" onClick={() => { if (book) setBook(null); else setUnitSubject(null); }} icon={<ArrowLeft size={18} />}>{book ? '教材選択にもどる' : '科目選択にもどる'}</BattleButton>}>
-      <BattleTitle subtitle={`${theme.label} ／ 単元をえらぶ`} />
+    return <BattleShell className="battle-select">
+      <BattleTitle subtitle={`${theme.label} ／ 単元`} onBack={() => { if (book) setBook(null); else setUnitSubject(null); }} backLabel={book ? '教材選択にもどる' : '科目選択にもどる'} />
+      <div className="battle-body" data-battle-body>
       {/* 説明は1行に。「少ない単元は収録数だけ」は各カードの「今回 N問」で分かる */}
       <p className="mb-2 text-sm font-bold" style={{ color: INK }}>出題範囲を選ぶ（最大{questionCount}問）</p>
       {unitSubject === 'english_vocab' && <p className="mb-2 text-xs">共通テスト目標・2次試験は学習範囲の目安です。得点や志望校の出題を保証しません。</p>}
@@ -227,28 +236,29 @@ export function BattleSubjectSelect({
             className="col-span-2 min-h-[52px] rounded-2xl border-2 px-4 py-2 text-left font-black" style={{ borderColor: theme.accent, color: INK, background: theme.surface }}>
             {book ? 'この教材すべて' : '全単元から出題'}<span className="ml-2 text-xs">{Math.min(questionCount, units.filter(u => !book || u.id === book).reduce((n, u) => n + u.count, 0))}問</span>
           </button>}
-          {shownUnits?.map(unit => <button key={unit.id} type="button" data-battle-unit={unit.id}
+          {shownUnits?.map((unit, unitIndex) => <button key={unit.id} type="button" data-battle-unit={unit.id}
             onClick={() => pickUnit(unit.id)}
-            className="min-h-[52px] min-w-0 rounded-2xl border-2 bg-white px-3 py-2 text-left" style={{ borderColor: LINE, color: INK }}
+            className="min-h-[52px] min-w-0 rounded-2xl border-2 bg-white px-3 py-2 text-left" style={{ borderColor: LINE, color: INK, '--card-delay': `${Math.min(unitIndex, 10) * 0.03}s` } as CSSProperties}
             aria-label={`${unit.title}（収録 ${unit.count}問・今回 ${Math.min(questionCount, unit.count)}問）`}>
             <span className="block truncate text-sm font-black">{unit.title}</span>
             <span className="mt-0.5 block text-xs" style={{ color: INK_SUB }}>今回 {Math.min(questionCount, unit.count)}問<span className="opacity-70">／{unit.count}</span></span>
           </button>)}
         </div>}
+      </div>
     </BattleShell>;
   }
 
   return (
-    <BattleShell
-      footer={
-        <BattleButton variant="ghost" onClick={onBack} icon={<ArrowLeft size={18} />}>
-          もどる
-        </BattleButton>
-      }
-    >
-      <BattleTitle subtitle={title} />
-      {/* 説明の1行は省く：科目カードを押せば次へ進むことはカードの形で分かる（1画面に収める） */}
-
+    <BattleShell className="battle-select">
+      <BattleTitle
+        subtitle={title}
+        onBack={onBack}
+        info={<>
+          <p>制限時間：選択式は通常25〜55秒、五十音入力は文字数に応じて47〜55秒です。</p>
+          <p>答え方は「えらぶ」と「五十音を おす」の2つ。文字を打ちこむ（へんかんする）ことはありません。</p>
+        </>}
+      />
+      <div className="battle-body" data-battle-body>
       {allowQuestionCount && (
         <section
           className="mb-2 rounded-2xl border-2 px-3 py-2"
@@ -287,26 +297,6 @@ export function BattleSubjectSelect({
         </section>
       )}
 
-      {/* ★「キーボード入力はありません」と書けなくなった★
-          五十音キーボードで1文字ずつ押す形式を入れたので、
-          「えらぶだけ」ではなくなっている。
-          ただし手打ち入力（IMEの変換）は今も1つも無いので、
-          そこを取り違えないように書き分けている。 */}
-      {/* 制限時間と答え方の説明は「押したら開く」（ふだんは1行だけ） */}
-      <details
-        className="mb-2 text-xs font-bold leading-relaxed"
-        style={{ color: INK_SUB }}
-      >
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5"><Info size={14} className="shrink-0" aria-hidden="true" />制限時間と答え方</summary>
-        <span className="block pb-1 pl-5">
-          選択式は通常25〜55秒、五十音入力は文字数に応じて47〜55秒です。
-          <br />
-          答え方は「えらぶ」と「五十音を おす」の2つ。
-          <br />
-          文字を打ちこむ（へんかんする）ことはありません。
-        </span>
-      </details>
-
       {!allowQuestionCount && <p className="mb-3 text-xs font-bold" style={{ color: INK_SUB }}>全国対戦は全単元から出題します。単元を指定したいときはAI・フレンド対戦を選んでください。</p>}
       {visibleRecent.length > 0 && (
         <section className="battle-recent mb-2" aria-label="さいきんの対戦" data-battle-recent data-has-recent>
@@ -337,7 +327,7 @@ export function BattleSubjectSelect({
         </section>
       )}
       <div className={`grid gap-2.5 battle-subject-list${visibleRecent.length > 0 ? ' is-compact' : ''}`}>
-        {entries.map(({ subject, count, kanaCount, rule }) => {
+        {entries.map(({ subject, count, kanaCount, rule }, cardIndex) => {
           const theme = subjectTheme(subject as SubjectKey);
           const note = formatNote(rule, count);
           // ★かな入力が混ざる教科だけに出す★
@@ -347,60 +337,32 @@ export function BattleSubjectSelect({
               ? Math.min(Math.round(rule.questionCount * rule.kanaShare), kanaCount)
               : 0;
 
+          const Icon = SUBJECT_ICON[subject] ?? BookOpen;
+          const current = subject === currentSubject;
           return (
             <button
               key={subject}
               type="button"
               id={`battle-subject-${subject}`}
               onClick={() => allowQuestionCount ? (setBook(null), setUnitSubject(subject)) : onPick(subject)}
-              className="w-full rounded-2xl px-4 py-2.5 text-left transition active:scale-[0.99]"
-              style={{
-                border: `${subject === currentSubject ? 3 : 2}px solid ${subject === currentSubject ? theme.accent : `${theme.accent}66`}`,
-                background: `${theme.accent}14`,
-              }}
+              className="battle-subject-card"
+              data-current={current || undefined}
+              style={{ '--sc': theme.accent, '--card-delay': `${0.06 * cardIndex}s` } as CSSProperties}
+              aria-current={current ? 'true' : undefined}
             >
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-base font-black" style={{ color: theme.accent }} aria-current={subject === currentSubject ? 'true' : undefined}>
-                  {theme.label}
+              <span className="battle-subject-icon" aria-hidden="true"><Icon size={24} aria-hidden="true" /></span>
+              <span className="battle-subject-main">
+                <span className="battle-subject-name">{theme.label}</span>
+                <span className="battle-subject-meta">
+                  {/* 英単語・英熟語は1語から「英→日」「日→英」の2問を作るので、問題数（9541）ではなく語数を出す */}
+                  収録 <b className="tabular-nums">{(subject === 'english_vocab' ? VOCABULARY_COUNT : count).toLocaleString()}</b>{subject === 'english_vocab' ? '語' : '問'}
+                  {/* 問題数を上で選べるときは「N問しょうぶ」は重複なので出さない（全国対戦だけ出す） */}
+                  {!allowQuestionCount && <> ・ {rule.questionCount}問しょうぶ</>}
+                  {kanaPerMatch > 0 && <> ・ <b style={{ color: AMBER }}>{kanaPerMatch}問は五十音</b></>}
                 </span>
-                {/* 問題数を上で選べるときは「N問しょうぶ」は重複なので出さない（全国対戦だけ出す） */}
-                {!allowQuestionCount && <span
-                  className="shrink-0 rounded-full px-2 py-0.5 text-xs font-black tabular-nums"
-                  // ★アイボリー地に白文字は読めない★
-                  //   もとは color: '#FFFFFF' だったが、この画面は
-                  //   紙の色（#FDFBF7）の上なので、白だとほぼ見えない。
-                  style={{ background: `${theme.accent}2E`, color: INK }}
-                >
-                  {rule.questionCount}問しょうぶ
-                </span>}
-              </div>
-
-              <p className="mt-1 text-xs font-bold" style={{ color: INK_SUB }}>
-                {/* 英単語・英熟語は1語から「英→日」「日→英」の2問を作るので、問題数（9541）ではなく語数を出す */}
-                収録{' '}
-                <span className="tabular-nums font-black" style={{ color: INK }}>
-                  {(subject === 'english_vocab' ? VOCABULARY_COUNT : count).toLocaleString()}
-                </span>{' '}
-                {subject === 'english_vocab' ? '語' : '問'}
-                {kanaPerMatch > 0 && (
-                  <>
-                    <span style={{ color: LINE }}> ｜ </span>
-                    <span className="tabular-nums font-black" style={{ color: AMBER }}>
-                      {kanaPerMatch}
-                    </span>
-                    <span style={{ color: AMBER }}> 問は 五十音で かく</span>
-                  </>
-                )}
-              </p>
-
-              {note && (
-                // ★金（#F4D03F）は文字色に使えない★
-                //   アイボリー地の上ではコントラストが1.5程度しかなく読めない。
-                //   注意書きは読めることが目的なので AMBER を使う。
-                <p className="mt-1 text-xs font-bold leading-snug" style={{ color: AMBER }}>
-                  {note}
-                </p>
-              )}
+                {note && <span className="battle-subject-note">{note}</span>}
+              </span>
+              <span className="battle-subject-go" aria-hidden="true"><ChevronRight size={18} /></span>
             </button>
           );
         })}
@@ -411,6 +373,7 @@ export function BattleSubjectSelect({
           いま対戦できる教科がありません。
         </p>
       )}
+      </div>
     </BattleShell>
   );
 }

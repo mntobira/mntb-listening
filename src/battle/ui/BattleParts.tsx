@@ -32,8 +32,9 @@
  * ＝ ModeSelection・ChapterSelection と同じ材料しか使っていない。
  */
 
-import type { ReactNode } from 'react';
-import { Crown, Loader2, Swords, Timer, Trophy, UserRound } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowLeft, Crown, Info, Loader2, Swords, Timer, Trophy, UserRound } from 'lucide-react';
+import './battle-select.css';
 
 import { maskNickname } from '../../utils/nicknamePrivacy';
 import { ratingTitle } from '../data/battleRanking';
@@ -294,9 +295,25 @@ export function BattleShell({
  * 既存の見出しと同じ font-handwriting（Yomogi）＋濃紺。
  * 金はアイコンと下線だけに使う（ライト地では文字色に使うと読みにくい）。
  */
-export function BattleTitle({ subtitle }: { subtitle?: string }) {
+export function BattleTitle({ subtitle, onBack, backLabel = 'もどる', info }: {
+  subtitle?: string;
+  /**
+   * 渡すと見出しの左に「もどる」の丸ボタンを出す（2026-12-11）。
+   * 画面の下に大きな「もどる」を置くと、中身が長い端末で下に押し出されて見えなくなる。
+   * 見出しに置けば、中身がどれだけ長くても（中だけが動くので）いつも見える。
+   */
+  onBack?: () => void;
+  backLabel?: string;
+  /** 渡すと見出しの右に「ⓘ」を出し、押すと説明を重ねて出す（画面の高さを使わない） */
+  info?: ReactNode;
+}) {
   return (
-    <header id="battle-title" className="mb-4 text-center">
+    <header id="battle-title" className="battle-title relative mb-4 text-center" data-has-actions={onBack || info ? '' : undefined}>
+      {onBack && (
+        <button type="button" className="battle-title-btn battle-title-back" onClick={onBack} aria-label={backLabel} data-battle-back>
+          <ArrowLeft size={20} aria-hidden="true" />
+        </button>
+      )}
       <h1
         className="inline-flex items-center gap-2 font-handwriting text-2xl font-black"
         style={{ color: INK }}
@@ -314,7 +331,30 @@ export function BattleTitle({ subtitle }: { subtitle?: string }) {
           {subtitle}
         </p>
       )}
+      {info && <BattleInfo>{info}</BattleInfo>}
     </header>
+  );
+}
+
+/** 見出し右の「ⓘ」：押すと説明を重ねて出す。外を押す・Escで閉じる */
+function BattleInfo({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: PointerEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', down);
+    document.addEventListener('keydown', key);
+    return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', key); };
+  }, [open]);
+  return (
+    <div ref={box} className="battle-info">
+      <button type="button" className="battle-title-btn battle-title-info" aria-expanded={open} aria-label="説明を見る" onClick={() => setOpen((v) => !v)} data-battle-info>
+        <Info size={20} aria-hidden="true" />
+      </button>
+      {open && <div className="battle-info-panel" role="note">{children}</div>}
+    </div>
   );
 }
 

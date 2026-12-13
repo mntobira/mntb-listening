@@ -16,7 +16,8 @@ import { fetchFriends } from '../../utils/friends';
 import { resolveNickname } from '../../utils/leaderboard';
 import { safeLocalStorage } from '../../utils/safeLocalStorage';
 import {
-  FEED_LIMIT, SOLVE_FEED, buildPerfectEvent, chunkUids, mergeEvents, parseSolveEvent, solveEventId, type SolveEvent,
+  FEED_LIMIT, SOLVE_FEED, buildPerfectEvent, buildTitleEvent, chunkUids, dayKeyOf, mergeEvents, parseSolveEvent, solveEventId, studyEventId,
+  studyMilestone, titleEventId, type SolveEvent,
 } from './solveFeedCore';
 
 const SHARE_KEY = 'solve_feed_share_v1_';
@@ -58,6 +59,61 @@ export async function publishPerfect(i: PublishInput, now = Date.now()): Promise
     return 'posted';
   } catch {
     lastWrite.delete(id); // 失敗したら次回はすぐ試せる。ルール更新前の permission-denied でも学習は止めない
+    return 'failed';
+  }
+}
+
+/**
+ * 称号を手に入れたとき1件だけ書く（共有オンの人だけ。同じ称号は二度書かない＝文書が既にあれば create が拒否される）。
+ * ゲスト・共有オフなら何もしない。失敗しても学習は止めない。
+ */
+export async function publishTitle(badgeId: string, label: string): Promise<'posted' | 'off' | 'invalid' | 'failed'> {
+  const user = auth.currentUser;
+  if (!user || user.isAnonymous || !isSharing(user.uid)) return 'off';
+  const ev = buildTitleEvent(label);
+  if (!ev || !badgeId) return 'invalid';
+  const id = titleEventId(user.uid, badgeId);
+  if (lastWrite.has(id)) return 'failed';
+  lastWrite.set(id, Date.now());
+  try {
+    await setDoc(doc(db, SOLVE_FEED, id), { uid: user.uid, nickname: resolveNickname(), kind: 'title', ...ev, at: serverTimestamp() });
+    return 'posted';
+  } catch {
+    lastWrite.delete(id);
+    return 'failed';
+  }
+}
+
+const STUDY_KEY = 'solve_feed_study_v1_';
+/** この端末がこの日に流した分数（"YYYYMMDD:分"）。日付が変わると読み捨てる＝毎日リセット */
+function readPostedStudy(uid: string, day: string): number {
+  try {
+    const [d, m] = (safeLocalStorage()?.getItem(STUDY_KEY + uid) ?? '').split(':');
+    return d === day ? Math.max(0, Number(m) || 0) : 0;
+  } catch { return 0; }
+}
+function writePostedStudy(uid: string, day: string, min: number): void {
+  try { safeLocalStorage()?.setItem(STUDY_KEY + uid, `${day}:${min}`); } catch { /* 保存できなくても次回また試すだけ */ }
+}
+
+/**
+ * 今日の勉強時間が15分の区切り（15・30・45…分）を越えたら1件書く。1日1件を上書きし、日付が変わると新しい件＝毎日リセット。
+ * todaySeconds は今日の学習時間（秒）。共有オフ・ゲストなら何もしない。
+ */
+export async function publishStudyTime(todaySeconds: number, now = Date.now()): Promise<'posted' | 'off' | 'none' | 'failed'> {
+  const user = auth.currentUser;
+  if (!user || user.isAnonymous || !isSharing(user.uid)) return 'off';
+  const day = dayKeyOf(now);
+  const min = studyMilestone(todaySeconds, readPostedStudy(user.uid, day));
+  if (min === null) return 'none';
+  // 先に記録して二重送信を防ぐ（失敗したら戻して次の区切りまで待たずに再試行できるようにする）
+  const before = readPostedStudy(user.uid, day);
+  writePostedStudy(user.uid, day, min);
+  try {
+    await setDoc(doc(db, SOLVE_FEED, studyEventId(user.uid, day)), { uid: user.uid, nickname: resolveNickname(), kind: 'study', day, minutes: min, at: serverTimestamp() });
+    return 'posted';
+  } catch {
+    writePostedStudy(user.uid, day, before);
     return 'failed';
   }
 }

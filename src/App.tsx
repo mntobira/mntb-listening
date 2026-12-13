@@ -76,6 +76,7 @@ import { StudyHub, type StudyHubView } from './components/StudyHub';
 import { ScreenLoading, ScreenUnavailable } from './components/ScreenStatus';
 import { studyEntry } from './utils/studyNavigation';
 import { useStudyTimeTracker } from './hooks/useStudyTimeTracker';
+import { useTitleFeed } from './features/solvefeed/useTitleFeed';
 import type { ChapterRunState } from './utils/quizRunState';
 import type { StudyNote } from './types/studyNote';
 import { Onboarding } from './components/Onboarding';
@@ -206,6 +207,8 @@ export default function App() {
   };
   // 学習時間の計測（演習・解説の画面にいる間だけ）。中身は hooks/useStudyTimeTracker.ts
   useStudyTimeTracker(appState === 'quiz' || appState === 'explanation', appState);
+  // 称号を取ったらタイムラインへ（共有オンの人だけ・称号1つにつき1回）。中身は features/solvefeed/useTitleFeed.ts
+  useTitleFeed();
   // ユーザーエージェントによるモバイル端末判定（初回のみ・不変）。
   // 画面幅の判定は共有フック useIsMobile に一元化する（C2）。
   const isMobileUserAgent = useRef(

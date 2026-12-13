@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { auth } from '../firebase';
-import { activeStudySeconds, addStudySeconds } from '../utils/studyTime';
+import { activeStudySeconds, addStudySeconds, readStudyTime } from '../utils/studyTime';
+import { STUDY_STEP_MIN } from '../features/solvefeed/solveFeedCore';
+import { logRejection } from '../utils/reportError';
 import { toDateKey } from '../utils/studySummary';
 
 /** 学習時間を足す間隔（ms） */
@@ -39,7 +41,13 @@ export function useStudyTimeTracker(active: boolean, screenKey: string): void {
       const now = Date.now();
       if (isStudyMediaPlaying()) lastActive = now;
       if (document.visibilityState === 'visible') {
-        addStudySeconds(auth.currentUser?.uid || 'guest', activeStudySeconds(last, now, lastActive), toDateKey(now));
+        const uid = auth.currentUser?.uid || 'guest';
+        addStudySeconds(uid, activeStudySeconds(last, now, lastActive), toDateKey(now));
+        // タイムラインへ：今日の勉強が15分の区切りを越えていたら（共有オンの人だけ）1件流す。Firebase は区切りのときしか触らない
+        if (uid !== 'guest' && (readStudyTime(uid).days[toDateKey(now)] ?? 0) >= STUDY_STEP_MIN * 60) {
+          const today = readStudyTime(uid).days[toDateKey(now)] ?? 0;
+          void import('../features/solvefeed/solveFeedClient').then((m) => m.publishStudyTime(today, now)).catch(logRejection('solveFeed.study'));
+        }
       }
       last = now;
     };
