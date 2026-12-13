@@ -153,10 +153,10 @@ export function useTitleBgmController({ appState, hasEntered }: { appState: stri
     return () => { engine.releaseBgmOwner(token); window.removeEventListener('pointerdown', resume); document.removeEventListener('visibilitychange', resume); };
   }, [appState, isBgmEnabled]);
 
-  const bgmStateRef = useRef({ isBgmEnabled, isAudioValid, appState });
+  const bgmStateRef = useRef({ isBgmEnabled, isAudioValid, appState, hasEntered });
   useEffect(() => {
-    bgmStateRef.current = { isBgmEnabled, isAudioValid, appState };
-  }, [isBgmEnabled, isAudioValid, appState]);
+    bgmStateRef.current = { isBgmEnabled, isAudioValid, appState, hasEntered };
+  }, [isBgmEnabled, isAudioValid, appState, hasEntered]);
 
   /*
     ===== ONのままでも90秒で自然に消える（フェードアウト） =====
@@ -219,9 +219,10 @@ export function useTitleBgmController({ appState, hasEntered }: { appState: stri
       
       // Attempt to play immediately on interaction to satisfy strict browser policies
       const audio = audioRef.current;
-      const { isBgmEnabled, isAudioValid, appState } = bgmStateRef.current;
+      const { isBgmEnabled, isAudioValid, appState, hasEntered } = bgmStateRef.current;
       
-      if (audio && isAudioValid && isBgmEnabled && !BGM_SILENT_STATES.includes(appState)) {
+      // タイトル前のエンブレム／OPでは専用BGMを使う。本編用のループ曲は開始後だけ解錠する。
+      if (hasEntered && audio && isAudioValid && isBgmEnabled && !BGM_SILENT_STATES.includes(appState)) {
         unlockTitleBgm(audio, appBgmVolume(bgmVolumeRef.current));
         const playPromise = audio.play();
         if (playPromise !== undefined) {

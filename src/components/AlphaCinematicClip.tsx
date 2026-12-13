@@ -96,6 +96,8 @@ export interface AlphaCinematicClipProps {
   playbackRate?: number;
   /** 最後のフレームを保持して親の静止画プレートへシームレスに引き継ぐ */
   hold?: boolean;
+  /** 再生開始前のポスター画像を表示するか（既定では表示） */
+  showPoster?: boolean;
   /**
    * 動画の最後のコマをそのまま見せ続ける（静止画プレートへ差し替えない）。
    * スキップ・アプリが裏に回ったときも、最後のコマまで飛んでから止める。
@@ -126,6 +128,7 @@ function AlphaPlayback({
   playbackRate = 1,
   hold = false,
   keepLastFrame = false,
+  showPoster = true,
   eager = false,
   skippable = false,
   skipLabel = '演出をスキップ',
@@ -352,7 +355,7 @@ function AlphaPlayback({
       data-fade-in={fadeInMs}
       data-fade-out={fadeOutBeforeEndMs}
     >
-      {!playing && !held && (
+      {showPoster && !playing && !held && (
         <img className="alpha-cinematic-poster" src={clip.poster} alt="" width={clip.width} height={clip.height} draggable={false} aria-hidden="true" />
       )}
       <video
