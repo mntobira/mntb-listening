@@ -355,6 +355,8 @@ export function LaunchScreen({ onStart }: {
         <PhilosophyPage onBack={() => setGate('title')} />
       ) : (
         <main className="launch-screen" aria-label="マナトビ タイトル画面" data-launch-screen data-orientation={isLandscape ? 'landscape' : 'portrait'}>
+          {/* 背景の空気（2026-12-14 タイトル大改訂）：ゆっくり漂う光の粒。transform だけで動かし、タップは受けない */}
+          <div className="launch-atmos" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></div>
           <TitleBgmMuteButton muted={titleBgmMuted} onToggle={toggleTitleBgm} />
           <div className="launch-content">
             <h1 className="launch-brand"><img src="/brand/manatobi-logo.webp" width={1008} height={321} alt="マナトビ" fetchPriority="high" /></h1>
@@ -396,19 +398,21 @@ export function LaunchScreen({ onStart }: {
                   </div>
                 )}
               </div>
+              {/* 背景の円のまわりに浮かぶ「できること」カード。読むだけ（タップ不可）。とびら君の後ろに回る */}
+              <ul className="launch-floaters" aria-label="できること">
+                <li data-float="practice"><span className="launch-fl-ico"><PenLine size={18} aria-hidden="true" /></span><span className="launch-fl-txt"><b>演習</b><small>第1問〜第6問を本番どおりに</small></span></li>
+                <li data-float="exam" aria-label={`共通テストまで${getDaysUntilExam()}日`}><span className="launch-fl-ico"><Headphones size={18} aria-hidden="true" /></span><span className="launch-fl-txt"><small className="launch-fl-pre">共通テストまで</small><strong>{getDaysUntilExam()}<em>日</em></strong><small className="launch-fl-date">{EXAM_DATE_LABEL}</small></span></li>
+                <li data-float="battle"><span className="launch-fl-ico"><Swords size={18} aria-hidden="true" /></span><span className="launch-fl-txt"><b><span className="launch-fl-pre">オンライン</span>対戦</b><small>友だち・全国・AI と</small></span></li>
+                <li data-float="review"><span className="launch-fl-ico"><Repeat2 size={18} aria-hidden="true" /></span><span className="launch-fl-txt"><b>復習</b><small>読んでいる単語が光る</small></span></li>
+              </ul>
             </div>
+            <p className="launch-eyebrow">共通テスト 英語リスニング</p>
             <p className="launch-copy">聞いて、解いて、<br className="launch-copy-break" />競って、<em>これ1本</em>で。</p>
             <p className="launch-lead">共通テスト英語リスニングの第1問〜第6問を、本番と同じ音源で。<br />解いたその場でスクリプト・読み方・解説まで確かめられます。</p>
-            <ul className="launch-chips" aria-label="できること">
-              <li><PenLine size={16} aria-hidden="true" /><span><b>演習</b><small>第1問〜第6問を本番どおりに</small></span></li>
-              <li><Repeat2 size={16} aria-hidden="true" /><span><b>復習</b><small>読んでいる単語が光る</small></span></li>
-              <li><Swords size={16} aria-hidden="true" /><span><b>オンライン対戦</b><small>友だち・全国・AI と</small></span></li>
-            </ul>
             <div className="launch-actions">
-              <p className="launch-countdown-mini" aria-label={`共通テストまで${getDaysUntilExam()}日`}><Headphones size={16} aria-hidden="true" />共通テストまで <strong>{getDaysUntilExam()}</strong>日<small>{EXAM_DATE_LABEL}</small></p>
               <button type="button" className="launch-start mt-btn mt-btn-accent" onClick={() => { fadeOutLaunchSfx(); enter(); }}><Headphones size={20} aria-hidden="true" />はじめる<ArrowRight size={20} aria-hidden="true" /></button>
               <p className="launch-note">{auth.currentUser ? '学習のつづきから始まります' : 'Google か Apple でログインして始めます'}</p>
-              <button type="button" className="launch-philosophy" data-open-philosophy onClick={() => setGate('philosophy')}><BookHeart size={16} aria-hidden="true" />学びの扉 ～私達に出来ることを～</button>
+              <button type="button" className="launch-philosophy" data-open-philosophy onClick={() => setGate('philosophy')}><BookHeart size={16} aria-hidden="true" /><span>学びの扉</span><span className="launch-philosophy-sub"> ～私達に出来ることを～</span></button>
               <p className="launch-trademark-disclaimer" data-toeic-disclaimer>{TOEIC_DISCLAIMER}</p>
               <p className="launch-kbd" aria-hidden="true"><kbd>Enter</kbd> ではじめる</p>
             </div>
