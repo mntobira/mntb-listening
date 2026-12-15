@@ -434,14 +434,21 @@ service cloud.firestore {
         && d.minutes is int && d.minutes >= 15 && d.minutes <= 720 && d.minutes % 15 == 0
         && d.at == request.time;
     }
+    // 非公開化後に、古い端末がローカル設定を持っていても投稿・閲覧させない。
+    function hasPublicStudyProfile(uid) {
+      let profilePath = /databases/$(database)/documents/public_study_profiles/$(uid);
+      return exists(profilePath) && get(profilePath).data.get('public', false) == true;
+    }
     match /solve_feed/{eventId} {
       allow get, list: if isAuthenticated()
-        && (resource.data.uid == request.auth.uid || isMyFriend(resource.data.uid));
-      allow create: if isAuthenticated()
+        && (resource.data.uid == request.auth.uid
+          || (hasPublicStudyProfile(resource.data.uid) && isMyFriend(resource.data.uid)));
+      allow create: if isAuthenticated() && hasPublicStudyProfile(request.auth.uid)
         && (validSolveEvent(eventId, request.resource.data)
           || validTitleEvent(eventId, request.resource.data)
           || validStudyEvent(eventId, request.resource.data));
-      allow update: if isAuthenticated() && resource.data.uid == request.auth.uid
+      allow update: if isAuthenticated() && hasPublicStudyProfile(request.auth.uid)
+        && resource.data.uid == request.auth.uid
         && ((resource.data.get('kind', 'perfect') == 'perfect'
               && validSolveEvent(eventId, request.resource.data)
               && request.time > resource.data.at + duration.value(60, 's'))

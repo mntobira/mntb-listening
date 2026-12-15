@@ -21,10 +21,10 @@
 export const SOLVE_FEED = 'solve_feed';
 /** 1つのクエリで読む件数（画面に出すのもこの件数まで） */
 export const FEED_LIMIT = 20;
-/** Firestore の `in` は30件まで。フレンドが多い人は組に分ける */
-export const IN_CHUNK = 30;
-/** 組の上限（読み取りが際限なく増えないように。30×3＝90人ぶん） */
-export const MAX_GROUPS = 3;
+/** 1投稿者につき友人文書と公開プロフィールを検査するため、ルールのアクセス呼び出し上限内に収める */
+export const IN_CHUNK = 4;
+/** 友人90人＋自分1人を購読できる上限（4×23＝92 UID） */
+export const MAX_GROUPS = 23;
 export const UNIT_MAX = 40;
 export const ROUND_MAX = 24;
 export const NAME_MAX = 24;
@@ -169,7 +169,7 @@ export function mergeEvents(groups: readonly (readonly SolveEvent[])[], limit = 
   return [...by.values()].sort((a, b) => b.at - a.at || (a.id < b.id ? -1 : 1)).slice(0, limit);
 }
 
-/** uid を30人ずつの組に（重複・空は除く。組の数は MAX_GROUPS まで） */
+/** uid をFirestoreルールの参照上限を守る小組に（重複・空は除く。組の数は MAX_GROUPS まで） */
 export function chunkUids(uids: readonly string[]): string[][] {
   const ids = [...new Set(uids)].filter(Boolean);
   const out: string[][] = [];

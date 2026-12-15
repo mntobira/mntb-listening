@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { applyQuizResult, buildRangeQuiz, clampRange, COUNT_OPTIONS, DEFAULT_PREFS, rangeWords, readQuizPrefs, readQuizRecord, wordNumbers, writeQuizPrefs, type VocabQuizRecord } from '../src/data/vocabQuiz';
+import { applyQuizResult, buildRangeQuiz, checkedWordsInRange, clampRange, COUNT_OPTIONS, DEFAULT_PREFS, rangeWords, readQuizPrefs, readQuizRecord, wordNumbers, writeQuizPrefs, writeQuizRecord, type VocabQuizRecord } from '../src/data/vocabQuiz';
 import { launchCueSchedule } from '../src/battle/audio/launchSfx';
 
 /** e2j しか無い語（熟語レベルと同じ）を混ぜて、向きの指定で語が抜けないことも確かめる */
@@ -63,6 +64,21 @@ describe('英単語：出題の設定（範囲・問題数・順番・出す語�
     expect(all.items.map(x => x.wordId)).toEqual(Array.from({ length: 100 }, (_, i) => `lv1:${i + 1}`));
   });
 
+  it('単語帳でチェックした語だけ：選択中の範囲と交差し、0語なら空、問題数・順序・向きを保つ', () => {
+    const selectedRange = rangeWords(words, 'lv1', 11, 30);
+    const checked = new Set([...Array.from({ length: 15 }, (_, i) => `lv1:${i + 11}`), 'lv1:9', 'lv1:31']);
+    const selected = checkedWordsInRange(selectedRange, checked);
+    expect(selected.map(w => w.id)).toEqual(Array.from({ length: 15 }, (_, i) => `lv1:${i + 11}`));
+    expect(checkedWordsInRange(selectedRange, new Set(['lv1:9', 'lv1:31']))).toEqual([]);
+
+    const quiz = buildRangeQuiz(selected, { count: 10, order: 'number', only: 'all' }, {
+      dir: 'e2j', seed: 41, numbers: wordNumbers(words),
+    });
+    expect(quiz.items.map(item => item.wordId)).toEqual(Array.from({ length: 10 }, (_, i) => `lv1:${i + 11}`));
+    expect(quiz.items.every(item => item.dir === 'e2j')).toBe(true);
+    expect(quiz.items.map(item => item.no)).toEqual(Array.from({ length: 10 }, (_, i) => i + 11));
+  });
+
   it('間違えた語は ✓ が外れて、次の番号順でまた先頭に出る', () => {
     // applyQuizResult は VocabQuizRecord（mastered は省略可）を返すので、受ける変数もその型にする
     let rec: VocabQuizRecord = { version: 1 as const, missed: [] as string[], best: {}, mastered: [] as string[] };
@@ -117,5 +133,29 @@ describe('起動の効果音のタイミング', () => {
   it('エンブレムのきらきらだけを鳴らし、タイトル遷移音はBGMと重ねない', () => {
     expect(launchCueSchedule(3400)).toEqual([{ name: 'open_shimmer', at: 0 }]);
     expect(launchCueSchedule(1100)).toEqual([{ name: 'open_shimmer', at: 0 }]);
+  });
+});
+
+describe('2026-12-15：チェックした語だけ解く／単語を選ぶ画面を4択の設定画面に寄せる／勝利動画の静止画を残さない', () => {
+  it('4択の設定に「✓をつけた語だけ」の開始ボタンがある（単語帳の ✓ ＝ known を使う）', () => {
+    const q = readFileSync('src/components/VocabQuiz.tsx', 'utf8');
+    expect(q).toContain('data-vocab-start-checked');
+    expect(q).toContain('checkedWordsInRange(list, known)');
+    expect(q).toContain('disabled={checkedList.length === 0}');
+    expect(q).toContain("{ count: prefs.count, order: prefs.order, only: 'all' }");
+  });
+  it('単語を選ぶ画面は4択の設定画面と同じ部品（レベルのタブ・100語の範囲・青い開始ボタン）。演習（book）画面は残る', () => {
+    const w = readFileSync('src/components/FoundationWords.tsx', 'utf8');
+    expect(w).toContain('vq-pick vq-setup');
+    expect(w).toContain('className="fd-levels" role="tablist"');
+    expect(w).toContain('vq-range-presets');
+    expect(w).toContain('vq-next vq-start');
+    expect(w).toContain('data-fd-book');
+  });
+  it('勝ちの動画も流し終わったら枠ごと外す（hold しない・ポスター背景を残さない）', () => {
+    const b = readFileSync('src/battle/ui/BattleResult.tsx', 'utf8');
+    expect(b).toContain('winClipDone');
+    expect(b).toContain('data-win-cinema');
+    expect(b).not.toMatch(/label="とびら君の勝利動画" hold/);
   });
 });

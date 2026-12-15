@@ -22,6 +22,52 @@ import './gacha-summon-theater.css';
 const METEOR_COUNT = 6;
 const SHARD_COUNT = 16;
 
+function useModalFocusTrap(dialogRef: { current: HTMLDivElement | null }, onEscape: () => void): void {
+  const onEscapeRef = useRef(onEscape);
+  onEscapeRef.current = onEscape;
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const inerted: HTMLElement[] = [];
+    let branch: HTMLElement = dialog;
+    while (branch.parentElement) {
+      const parent = branch.parentElement;
+      for (const sibling of Array.from(parent.children)) {
+        if (sibling !== branch && sibling instanceof HTMLElement && !sibling.hasAttribute('inert')) {
+          sibling.setAttribute('inert', '');
+          inerted.push(sibling);
+        }
+      }
+      branch = parent;
+    }
+    const focusable = (): HTMLElement[] => Array.from(dialog.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    )) as HTMLElement[];
+    focusable()[0]?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.preventDefault(); onEscapeRef.current(); return; }
+      if (event.key !== 'Tab') return;
+      const controls = focusable();
+      if (!controls.length) { event.preventDefault(); dialog.focus(); return; }
+      const first = controls[0]!;
+      const last = controls[controls.length - 1]!;
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !dialog.contains(active))) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
+        event.preventDefault(); first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      inerted.forEach(element => element.removeAttribute('inert'));
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
+  }, [dialogRef]);
+}
+
 /** 三重逆回転・古代星辰召喚魔法陣（パズドラの召喚陣 × モンストのストライクゲート幾何学） */
 function ArcaneSummonCircles() {
   return (
@@ -171,8 +217,9 @@ function DimensionalCracks() {
  * - 物理ベクトル連動スリングショット（指で実際に引っ張って角度・テンション操作可能＋STRIKE SHOT解放！）
  * - SR / UR / LR 最終段突入時の「プチュン暗転＆ネガ反転 → キュイーン確定逆転カットイン（REVERSAL AWAKENING）」
  * - 5本パワーゲージ（REVEAL_ORDER.map）・「結果を見る」即スキップ・prefers-reduced-motion 完全対応
+ * ※ここは2段目（既存の確定演出そのもの）。1段目の「ボタンを押せ！」は下の GachaReveal が受け持つ。
  */
-export function GachaReveal({ rarity, onDone }: { rarity: GachaRarity; onDone: () => void; key?: number }) {
+function GachaRevealRun({ rarity, onDone }: { rarity: GachaRarity; onDone: () => void }) {
   const steps = revealSteps(rarity);
   const [act, setAct] = useState<'duo' | 'orb'>('duo');
   const [index, setIndex] = useState(0);
@@ -200,6 +247,8 @@ export function GachaReveal({ rarity, onDone }: { rarity: GachaRarity; onDone: (
     finished.current = true;
     doneRef.current();
   };
+  const revealDialogRef = useRef<HTMLDivElement>(null);
+  useModalFocusTrap(revealDialogRef, finish);
 
   const totalSec = Math.max(2.6, revealTotalMs(rarity) / 1000);
   const duoRate = Math.min(2.0, Math.max(1.15, (FULLFRAME_CINEMATIC_MOVIES.gachaDuoIntro.durationSec - 2.2) / totalSec));
@@ -413,6 +462,11 @@ export function GachaReveal({ rarity, onDone }: { rarity: GachaRarity; onDone: (
       data-burst={burst || undefined}
       data-tease={tease || undefined}
       data-gacha-reveal
+      ref={revealDialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="ガチャの演出"
+      tabIndex={-1}
     >
       <div className="gacha-summon-cosmos" aria-hidden="true" />
       <div className="gacha-summon-pillar" aria-hidden="true" />
@@ -549,6 +603,38 @@ export function GachaReveal({ rarity, onDone }: { rarity: GachaRarity; onDone: (
       </button>
     </div>
   );
+}
+
+/**
+ * ★2段階演出（2026-12-15）★
+ *   1段目：「ボタンを押せ！」…タップ待ちの画面。レア度は一切出さない（色も出さない）。押すまで動画・音・タイマーは動かない。
+ *   2段目：押したら、これまでの確定演出（GachaRevealRun）が始まる。
+ * 抽選と保存は演出の前に済んでいるので、1段目で閉じられても結果は失われない。
+ * 押した操作が「ユーザー操作」になるので、2段目の動画・音も自動再生制限に引っかからない。
+ */
+function GachaRevealGate({ onPress, onSkip }: { onPress: () => void; onSkip: () => void }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalFocusTrap(dialogRef, onSkip);
+
+  return (
+    <div ref={dialogRef} className="gacha-reveal-gate" data-gacha-gate role="dialog" aria-modal="true" aria-label="ガチャの演出を始める" tabIndex={-1}>
+      <div className="gacha-gate-glow" aria-hidden="true" />
+      <p className="gacha-gate-lead" aria-hidden="true">STAGE 1</p>
+      <p className="gacha-gate-title">ボタンを押せ！</p>
+      <button type="button" className="gacha-gate-push" onClick={onPress} data-gacha-gate-push aria-label="ボタンを押して演出を始める">
+        <span aria-hidden="true">PUSH</span>
+      </button>
+      <p className="gacha-gate-sub">押すとマナが解放されるよ</p>
+      <button type="button" className="gacha-gate-skip" onClick={onSkip} data-gacha-gate-skip>結果を見る</button>
+    </div>
+  );
+}
+
+/** ガチャの確定演出（2段階）：① ボタンを押せ！（タップ待ち）→ ② 既存の確定演出 */
+export function GachaReveal({ rarity, onDone }: { rarity: GachaRarity; onDone: () => void; key?: number }) {
+  const [armed, setArmed] = useState(false);
+  if (armed) return <GachaRevealRun rarity={rarity} onDone={onDone} />;
+  return <GachaRevealGate onPress={() => setArmed(true)} onSkip={onDone} />;
 }
 
 /** 結果画面の星（レア度ぶん順番に光る） */
