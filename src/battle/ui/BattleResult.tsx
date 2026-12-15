@@ -287,6 +287,7 @@ export function BattleResult({
   const [growth, setGrowth] = useState<GrowthReward | null>(null);
   /** 負けの動画を流し終えたか（終わったら枠ごと外して、とびら君のひとことだけにする） */
   const [loseClipDone, setLoseClipDone] = useState(false);
+  const [winClipDone, setWinClipDone] = useState(false);
   const wrongIds = result.me.perQuestion.filter((q) => !q.correct).map((q) => questions[q.index]?.id).filter((id): id is string => !!id);
   // 部屋（対戦前の画面）の「さいきんの対戦」に出すため、端末内に1件残す
   useEffect(() => {
@@ -489,7 +490,8 @@ export function BattleResult({
       <OutcomeHero outcome={result.outcome} byForfeit={byForfeit} />
       {/* 勝ったときはとびら君の動画、それ以外はとびら君のひとことを大きく */}
       {result.outcome === 'win'
-        ? <div className="victory-cinema result-summary-stage" style={{ backgroundImage: `url(${CINEMATIC_CLIPS.victory.poster})` }}><CinematicClip src={CINEMATIC_CLIPS.victory.src} poster={CINEMATIC_CLIPS.victory.poster} label="とびら君の勝利動画" hold /></div>
+        // ★勝ちの動画も、流し終わったら枠ごと外す★（以前は hold＝最後のコマ＋背景ポスターが止まったまま残っていた）
+        ? !winClipDone && <div className="victory-cinema result-summary-stage win-cinema" data-win-cinema><CinematicClip src={CINEMATIC_CLIPS.victory.src} poster={CINEMATIC_CLIPS.victory.poster} label="とびら君の勝利動画" onComplete={() => setWinClipDone(true)} /></div>
         : result.outcome === 'lose'
           // ★E2（2026-11-03）負けの動画は流し終わったら枠ごと外す★
           //   以前は hold（最後のコマを残す）＋背景にポスター画像だったので、終わるとぼやけた絵が止まったまま残っていた。

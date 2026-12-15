@@ -140,8 +140,8 @@
   .result-summary .battle-card-in .text-4xl, .result-summary .battle-card-in [class*="text-3xl"] { font-size: 26px !important; line-height: 1.1; }
 }
 @media (min-width: 1024px) { .result-summary[data-outcome=win] .result-summary-buddy .tb-body { display: block; } }
-/* 勝利動画：再生後は最後のコマを残し、再生できない環境でもポスター絵を出して空白にしない */
-.result-summary .result-summary-stage { display: block !important; background: center 30% / cover no-repeat; border-radius: 18px; overflow: hidden; }
+/* 勝ち・負けの動画：流し終わったら枠ごと外す（静止画は残さない。外す処理は BattleResult.tsx の winClipDone / loseClipDone） */
+.result-summary .result-summary-stage { display: block !important; border-radius: 18px; overflow: hidden; }
 /* とびら君のセリフは大きく読みやすく */
 .result-summary .result-summary-buddy .tb-bubble { font-size: 15px; line-height: 1.4; }
 @media (max-height: 700px) { .result-summary .result-summary-buddy .tb-bubble { font-size: 14px; } }

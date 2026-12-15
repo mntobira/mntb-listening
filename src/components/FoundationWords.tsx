@@ -188,50 +188,65 @@ export function FoundationWords({ known, onMark, onPractice }: FoundationWordsPr
        ② 学ぶ画面 … 単語だけ。上は「‹ 絞り込む」と今の範囲の1行、下は100語ずつめくるだけ
      絞り込みを単語帳の上に積むと単語が1〜2語しか見えなくなるので、同じ画面に置かない。 */
   if (stage === 'range') {
-    /* ★2026-10-05 ご指摘「ボタン多すぎてわかんない・飽きる」★
-         ① 目標は小さな4つの切り替え（1行〜2行）
-         ② その目標のレベルが「押したらすぐ覚え始める」大きな行で並ぶ（開始ボタンを別に置かない）
-         ③ 条件・検索・注意書きは「条件をつける」の中に畳む */
-    const go = (id?: string) => { stopSpeech(); if (id) pickLevel(id); setStage('book'); };
+    /* ★2026-12-15 ご要望「単語を選ぶ画面を、英単語・英熟語の4択の設定画面に近づけて」★
+         4択の「出題の設定」（VocabQuiz）と同じ並びにそろえた：
+         ① 上：レベルのタブ（fd-levels）  ② 真ん中：目標の切り替え＋100語ごとの範囲（✓の進み具合つき）＋条件（畳む）
+         ③ 下：開始ボタン（青）と「続きから」。演習する画面（単語帳）は今のまま。 */
+    const go = () => { stopSpeech(); setStage('book'); };
     const condCount = [listenOnly, unlearned, !!chapter].filter(Boolean).length;
-    return <section className="fd-panel fd-words fd-range fd-range-simple" aria-label="覚える単語を選ぶ" data-fd-range>
-      <div className="fd-range-scroll">
-        <div className="fd-goal-seg" role="radiogroup" aria-label="目標" data-fd-goals>
-          {PRESETS.map(p => <button key={p.id} type="button" role="radio" aria-checked={prefs.preset === p.id} data-fd-range-pick={p.id}
-            onClick={() => { setPrefs(v => ({ ...v, preset: p.id })); setLevel(''); resetList(); }}>{p.label}</button>)}
-        </div>
-        <p className="fd-goal-now"><strong>{presetNow.full}</strong><span>{(countByPreset[presetNow.id] ?? 0).toLocaleString()}語{prefs.preset === 'custom' ? '・覚えたいレベルを選んでね' : ''}</span></p>
-        {searching
-          ? <button type="button" className="fd-level-go is-search" data-fd-start disabled={base.length === 0} onClick={() => go()}>
-              <Search size={20} aria-hidden="true" /><span><strong>「{query.trim()}」の検索結果</strong><small>{base.length.toLocaleString()}語</small></span><ChevronRight size={20} aria-hidden="true" />
-            </button>
-          : levelList.length === 0
-            ? <p className="fd-empty" role="status">条件に合う語がありません。「条件をつける」を見直してください。</p>
-            : <ul className="fd-level-list" aria-label="押すと覚え始める" data-fd-levels>
-              {levelList.map(l => {
-                const pct = Math.round(l.learned / l.ids.length * 100);
-                const [kind, name] = l.label.split('・');
-                return <li key={l.id}><button type="button" className="fd-level-go" data-fd-start={l.id} data-current={curLevel?.id === l.id || undefined} onClick={() => go(l.id)}>
-                  <span className="fd-level-kind" data-kind={kind === '熟語' ? 'idiom' : 'word'}>{kind}</span>
-                  <span className="fd-level-body"><strong>{name ?? l.label}</strong>
-                    <small>{l.ids.length.toLocaleString()}語・覚えた {pct}%</small>
-                    <i aria-hidden="true"><b style={{ width: `${pct}%` }} /></i></span>
-                  <Play size={18} aria-hidden="true" />
-                </button></li>;
-              })}
-            </ul>}
-        <details className="fd-cond-more" data-fd-conds>
-          <summary><SlidersHorizontal size={16} aria-hidden="true" />条件をつける・さがす{condCount + (searching ? 1 : 0) > 0 && <b>{condCount + (searching ? 1 : 0)}</b>}<ChevronDown size={16} aria-hidden="true" /></summary>
-          <div className="fd-range-conds">
-            <label className="fd-search"><Search size={17} aria-hidden="true" /><input type="search" aria-label="英語・日本語で検索" placeholder="単語をさがす（英語・日本語）" value={query} onChange={e => { setQuery(e.target.value); resetList(); }} /></label>
-            <label className="fd-check"><input type="checkbox" checked={listenOnly} onChange={e => { setListenOnly(e.target.checked); resetList(); }} /><Headphones size={15} aria-hidden="true" />リスニングに出る語だけ</label>
-            <label className="fd-check"><input type="checkbox" checked={unlearned} onChange={e => { setUnlearned(e.target.checked); resetList(); }} />まだ覚えていない語だけ</label>
-            <label className="fd-select">大問で探す<span><select aria-label="対応するリスニング大問" value={chapter} onChange={e => { setChapter(e.target.value); resetList(); }}>
-              <option value="">すべての大問</option>{data.chapters.map(c => <option key={c.id} value={c.id}>{c.title}に登場</option>)}
-            </select><ChevronDown size={16} aria-hidden="true" /></span></label>
-            <p className="fd-goal-guide">目標は目安です。得点や志望校の出題範囲を保証するものではありません。</p>
-          </div>
-        </details>
+    const startChapter = (index: number) => { if (curLevel) setPos(v => ({ ...v, [curLevel.id]: index })); };
+    const goalRow = <div className="vq-set-row"><span className="vq-set-label">目標</span>
+      <div className="vq-seg" role="radiogroup" aria-label="目標" data-fd-goals>
+        {PRESETS.map(p => <button key={p.id} type="button" role="radio" aria-checked={prefs.preset === p.id} data-fd-range-pick={p.id}
+          onClick={() => { setPrefs(v => ({ ...v, preset: p.id })); setLevel(''); resetList(); }}>{p.label}</button>)}
+      </div>
+      <small className="fd-goal-now">{presetNow.full}・{(countByPreset[presetNow.id] ?? 0).toLocaleString()}語{prefs.preset === 'custom' ? '（上のタブで覚えたいレベルを選ぶ）' : ''}</small>
+    </div>;
+    const rangeRow = !curLevel ? null : <div className="vq-set-row vq-range">
+      <span className="vq-set-label">範囲（{WORDBOOK_PAGE}語ずつ）</span>
+      <div className="vq-range-presets" aria-label="覚える範囲をえらぶ" data-fd-ranges>{chapters.map(c => {
+        const clear = c.learned === c.ids.length;
+        return <button key={c.index} type="button" aria-pressed={c.index === chapterIndex} onClick={() => startChapter(c.index)} data-fd-range-chapter={c.index}
+          data-state={clear ? 'clear' : c.learned > 0 ? 'part' : undefined}>
+          <b>{c.from}〜{c.to}</b><small>{clear ? 'ぜんぶ ✓' : `✓ ${c.learned}`}</small><i aria-hidden="true"><em style={{ width: `${c.learned / c.ids.length * 100}%` }} /></i>
+        </button>;
+      })}</div>
+    </div>;
+    const condRow = <details className="fd-cond-more" data-fd-conds>
+      <summary><SlidersHorizontal size={16} aria-hidden="true" />条件をつける・さがす{condCount + (searching ? 1 : 0) > 0 && <b>{condCount + (searching ? 1 : 0)}</b>}<ChevronDown size={16} aria-hidden="true" /></summary>
+      <div className="fd-range-conds">
+        <label className="fd-search"><Search size={17} aria-hidden="true" /><input type="search" aria-label="英語・日本語で検索" placeholder="単語をさがす（英語・日本語）" value={query} onChange={e => { setQuery(e.target.value); resetList(); }} /></label>
+        <label className="fd-check"><input type="checkbox" checked={listenOnly} onChange={e => { setListenOnly(e.target.checked); resetList(); }} /><Headphones size={15} aria-hidden="true" />リスニングに出る語だけ</label>
+        <label className="fd-check"><input type="checkbox" checked={unlearned} onChange={e => { setUnlearned(e.target.checked); resetList(); }} />まだ覚えていない語だけ</label>
+        <label className="fd-select">大問で探す<span><select aria-label="対応するリスニング大問" value={chapter} onChange={e => { setChapter(e.target.value); resetList(); }}>
+          <option value="">すべての大問</option>{data.chapters.map(c => <option key={c.id} value={c.id}>{c.title}に登場</option>)}
+        </select><ChevronDown size={16} aria-hidden="true" /></span></label>
+        <p className="fd-goal-guide">目標は目安です。得点や志望校の出題範囲を保証するものではありません。</p>
+      </div>
+    </details>;
+    const canStart = searching ? base.length > 0 : !!curChapter;
+    const startText = searching ? `「${query.trim()}」の検索結果 ${base.length.toLocaleString()}語を見る` : curChapter ? `${curChapter.from}〜${curChapter.to}語を覚える` : '範囲をえらんでください';
+    const showResume = !searching && !!curLevel && chapters.length > 1 && resume !== chapterIndex;
+    return <section className="fd-panel fd-words fd-range vq-pick vq-setup" aria-label="覚える単語を選ぶ" data-fd-range>
+      <div className="fd-levels" role="tablist" aria-label="レベル" data-fd-levels>{levelList.map(l => {
+        const [kind, name] = l.label.split('・');
+        return <button key={l.id} type="button" role="tab" aria-selected={curLevel?.id === l.id} data-fd-level={l.id} onClick={() => pickLevel(l.id)}>
+          <span>{kind === '熟語' ? `熟語・${name ?? ''}` : (name ?? l.label)}</span><small>{l.ids.length.toLocaleString()}語</small></button>;
+      })}</div>
+      <div className="vq-set-scroll">
+        {goalRow}
+        {levelList.length === 0
+          ? <p className="fd-empty" role="status">条件に合う語がありません。「条件をつける」を見直してください。</p>
+          : searching ? <p className="fd-goal-now" role="status">「{query.trim()}」でレベルをまたいで探します（{base.length.toLocaleString()}語）。</p> : rangeRow}
+        {condRow}
+      </div>
+      <div className="vq-start-box">
+        {curLevel && !searching && <p className="vq-start-sum" aria-live="polite">{curLevel.label}　覚えた ✓ <b>{curLevel.learned.toLocaleString()}</b>/{curLevel.ids.length.toLocaleString()}語</p>}
+        <button type="button" className="vq-next vq-start" onClick={go} disabled={!canStart} data-fd-start><Play size={18} aria-hidden="true" />{startText}</button>
+        {showResume && <div className="vq-start-sub">
+          <button type="button" className="fd-secondary" data-fd-resume onClick={() => { startChapter(resume); go(); }}>
+            <Play size={15} aria-hidden="true" />続きから（{chapters[resume]?.from ?? 1}語目〜）</button>
+        </div>}
       </div>
     </section>;
   }

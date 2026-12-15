@@ -19,6 +19,7 @@ beforeEach(async () => {
     const f = ctx.firestore();
     await setDoc(doc(f, 'friends', 'alice', 'items', 'bob'), { uid: 'bob', nickname: 'ぼぶ', photoURL: '', addedAt: new Date() });
     await setDoc(doc(f, 'friends', 'bob', 'items', 'alice'), { uid: 'alice', nickname: 'ありす', photoURL: '', addedAt: new Date() });
+    await setDoc(doc(f, 'public_study_profiles', 'alice'), { public: true });
   });
 });
 
@@ -73,6 +74,30 @@ describe('solve_feed（満点タイムライン）', () => {
     const q = (uids: string[]) => query(collection(as('bob'), 'solve_feed'), where('uid', 'in', uids), orderBy('at', 'desc'));
     await assertSucceeds(getDocs(q(['alice', 'bob'])));
     await assertFails(getDocs(q(['alice', 'carol'])));
+  });
+
+  it('異なる友人投稿者4人のクエリはプロフィール・友人文書の検査上限内で読める', async () => {
+    const authors = ['friend1', 'friend2', 'friend3', 'friend4'];
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const f = ctx.firestore();
+      for (const uid of authors) {
+        await setDoc(doc(f, 'friends', 'bob', 'items', uid), { uid, nickname: uid, photoURL: '', addedAt: new Date() });
+        await setDoc(doc(f, 'public_study_profiles', uid), { public: true });
+        await setDoc(doc(f, 'solve_feed', `${uid}_event`), { ...ev(uid), at: Timestamp.fromMillis(Date.now() - 5 * 60_000) });
+      }
+    });
+    const q = query(collection(as('bob'), 'solve_feed'), where('uid', 'in', authors), orderBy('at', 'desc'));
+    await assertSucceeds(getDocs(q));
+  });
+
+  it('公開プロフィールを削除したら、別端末からの投稿と友人による既存記録の閲覧を拒否する', async () => {
+    await seed();
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await deleteDoc(doc(ctx.firestore(), 'public_study_profiles', 'alice'));
+    });
+    await assertFails(setDoc(ref('alice', 'alice_newevent'), ev('alice')));
+    await assertFails(getDoc(ref('bob')));
+    await assertSucceeds(getDoc(ref('alice')));
   });
 
   it('同じ回の上書きは60秒あける', async () => {

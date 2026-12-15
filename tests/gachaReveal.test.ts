@@ -39,3 +39,30 @@ describe('E1：ゲージで結果が先に分からない（2026-10-30）', () =
     expect(hasTease('N')).toBe(true); expect(hasTease('UR')).toBe(true); expect(hasTease('LR')).toBe(false);
   });
 });
+
+describe('ガチャ演出の2段階（2026-12-15）：ボタンを押せ！ → 確定演出', () => {
+  const src = readFileSync('src/components/GachaReveal.tsx', 'utf8');
+  it('1段目はタップ待ち。押すまで2段目（動画・音・タイマー）を始めない', () => {
+    expect(src).toContain('GachaRevealGate');
+    expect(src).toContain('ボタンを押せ！');
+    expect(src).toMatch(/const \[armed, setArmed\] = useState\(false\)/);
+    expect(src).toMatch(/if \(armed\) return <GachaRevealRun/);
+  });
+  it('1段目にレア度を出さない・結果を見るで飛ばせる', () => {
+    const gate = src.slice(src.indexOf('function GachaRevealGate'), src.indexOf('export function GachaReveal('));
+    expect(gate).not.toContain('rarity');
+    expect(gate).toContain('結果を見る');
+    expect(gate).toContain('aria-modal="true"');
+    expect(src).toContain('function useModalFocusTrap');
+    expect(src).toContain("event.key !== 'Tab'");
+    expect(src).toContain("event.key === 'Escape'");
+    expect(src).toContain("sibling.setAttribute('inert', '')");
+    expect(src).toContain('while (branch.parentElement)');
+    expect(src).toContain('inerted.forEach(element => element.removeAttribute(\'inert\'))');
+    expect(src).toContain('aria-label="ガチャの演出"');
+  });
+  it('2段目は今までの確定演出のまま（ゲージ5本・結果を見る）', () => {
+    expect(src).toContain('REVEAL_ORDER.map(');
+    expect(readFileSync('src/components/gacha-summon-theater.css', 'utf8')).toContain('.gacha-reveal-gate');
+  });
+});

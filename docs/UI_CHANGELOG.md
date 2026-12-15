@@ -1759,3 +1759,15 @@
 | PDF の棚 | 群馬大の予想問題は「2次 関東・中部」の棚に並ぶ | `src/battle/core/printShelves.ts` |
 
 **戻し方**：`growthItems.ts` の `GUNMA_MOCK_PRINTS`（import・ITEMS・printOf の3か所）と `gachaPools.ts` の import・`UNIV_MOCK_PRINT_IDS` から外し、`nijiMockPrints.ts` の `OTHER_MOCK_UNIVERSITIES`・`growth.ts` の旧ID正規化・`printShelves.ts` の `UNIV_REGION`・`tests/mockPrintPairs.test.ts` から gunma を消す。`gunmaMockPrints.ts`・`public/prints/*gunma*`・`tests/gunmaMockPrints.test.ts` を消して `build-previews.py` を流し直す。
+
+### 2026-12-15 単語帳の選択画面・タイムライン共有・ガチャ2段階・勝利動画
+
+| 場所 | 変更 | ファイル |
+|---|---|---|
+| 単語帳（選ぶ画面） | 4択の「出題の設定」と同じ並びに変更（上＝レベルのタブ／中＝目標・100語ごとの範囲（✓の進み具合つき）・条件／下＝青い開始ボタンと「続きから」）。演習する画面（単語帳）は変更なし | `src/components/FoundationWords.tsx` `foundation.css` |
+| 英単語の4択 | 設定に「✓をつけた語だけ」ボタンを追加（単語帳で ✓ をつけた語・いま選んでいる範囲の中・問題数／順番／向きは設定どおり） | `src/components/VocabQuiz.tsx` |
+| タイムライン | 「共有中／共有オフ」ボタンを廃止。マイページの「プロフィールを公開」がオンなら自分の満点・称号・勉強時間が自動で流れる。非公開に保存したら流した分も消える | `solveFeedClient.ts` `SolveFeedPanel.tsx` `solve-feed.css` `MyProfileCard.tsx` |
+| ガチャ | 演出を2段階に。1段目「ボタンを押せ！」（タップ待ち・レア度は出さない）→ 押すと従来の確定演出。1段目にも「結果を見る」 | `src/components/GachaReveal.tsx` `gacha-summon-theater.css` |
+| 対戦の結果 | 勝ちの動画も流し終わったら枠ごと外す（最後のコマ・ポスター画像を残さない） | `src/battle/ui/BattleResult.tsx` `battle-result-review.css` |
+
+**戻し方**：各ファイルを `git revert`。旧タイムラインの端末内の共有フラグ（`solve_feed_share_v1_*`）は使わなくなっただけで、残っていても害はない。

@@ -4,15 +4,16 @@
  *
  * ■ Firebase を使いすぎない
  *   ・読む … この画面を開いている間だけ、新しい順の20件を購読（アプリが裏に回ったら止める）。フレンド一覧は開いたとき1回。
- *   ・書く … 満点で解き終えたときだけ（quizNavigationActions から）。この画面では「共有のオン・オフ」しか書かない。
- * ■ 共有は初期オフ。オフのあいだは赤いボタンで知らせる（満点が流れない）。オフにすると流した分を消す。
+ *   ・書く … 満点・称号・15分ごとの勉強時間のときだけ（各 publish*）。この画面では何も書かない。
+ * ■ 自分の分が流れるかどうかは、マイページの「プロフィールを公開」に連動（オンなら自動で流れる・専用のオン／オフボタンは廃止）。
+ *   非公開にしたときに流した分を消すのは MyProfileCard 側。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Clock, Info, MessagesSquare, Medal, Trophy } from 'lucide-react';
 import { auth } from '../../firebase';
 import { displaySafeNickname } from '../safety/nicknameFilter';
 import { useWithoutBlocked } from '../safety/useBlockedFilter';
-import { deleteMyFeed, isSharing, loadFeedFriends, setSharing, subscribeSolveFeed } from './solveFeedClient';
+import { isSharing, loadFeedFriends, subscribeSolveFeed } from './solveFeedClient';
 import { dayKeyOf, isFeedEventShown, minutesLabelJa, timeAgoJa, type SolveEvent } from './solveFeedCore';
 import './solve-feed.css';
 
@@ -20,8 +21,8 @@ const TICK_MS = 30_000;
 
 export function SolveFeedPanel({ onOpenFriends }: { onOpenFriends?: () => void } = {}) {
   const uid = auth.currentUser?.uid ?? '';
-  const [sharing, setShare] = useState(() => isSharing(uid));
-  const [busy, setBusy] = useState(false);
+  /** マイページの「プロフィールを公開」がオフなら、自分の分は流れない（見るだけ）ことを小さく知らせる */
+  const sharing = isSharing(uid);
   const [events, setEvents] = useState<SolveEvent[] | null>(null);
   const [friendUids, setFriendUids] = useState<string[] | null>(null);
   const [error, setError] = useState('');
@@ -70,30 +71,9 @@ export function SolveFeedPanel({ onOpenFriends }: { onOpenFriends?: () => void }
   // 一覧の中だけを下へ（要素を画面内に出す API は設定画面全体まで動かすことがあるので使わない）
   useEffect(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; }, [ordered.length]);
 
-  const toggle = async () => {
-    if (!uid || busy) return;
-    const next = !sharing;
-    setBusy(true);
-    setSharing(uid, next);
-    setShare(next);
-    try {
-      // オフにしたら、流した分も消す（フレンドから見えなくなる）
-      if (!next) await deleteMyFeed(uid);
-      setError('');
-    } catch { setError('流した分を消せませんでした。通信のよい所でもう一度オフにしてください。'); }
-    finally { setBusy(false); }
-  };
-
   return <section className="sf-panel" aria-label="タイムライン" data-solve-feed>
     <header className="sf-head">
       <span className="sf-title"><MessagesSquare size={18} aria-hidden="true" />フレンドのタイムライン</span>
-      {sharing
-        ? <button type="button" role="switch" aria-checked="true" className="sf-share-on" onClick={toggle} disabled={busy} data-sf-share>
-            <span>共有中（満点・称号・勉強時間）</span><i aria-hidden="true">オフにする</i>
-          </button>
-        : <button type="button" role="switch" aria-checked="false" className="sf-share-off" onClick={toggle} disabled={busy} data-sf-share-off>
-            共有オフ：流れません ▶ オンにする
-          </button>}
     </header>
 
     <ol ref={listRef} className="sf-list" aria-live="polite" aria-relevant="additions" aria-label="フレンドの流れ">
@@ -135,7 +115,8 @@ export function SolveFeedPanel({ onOpenFriends }: { onOpenFriends?: () => void }
       <button type="button" className="sf-btn" onClick={() => { setError(''); setEvents(null); setRetryNo((n) => n + 1); }} data-sf-retry>もう一度読み込む</button>
     </div>}
     <p className="sf-foot"><Info size={13} aria-hidden="true" />
-      <span>見えるのは自分とフレンドだけ。流れるのは名前・満点の回・称号・今日の勉強時間だけです（勉強時間は毎日リセット）。</span>
+      <span>見えるのは自分とフレンドだけ。流れるのは名前・満点の回・称号・今日の勉強時間だけです（勉強時間は毎日リセット）。
+        {sharing ? 'マイページの「プロフィールを公開」がオンなので、あなたの分も自動で流れます。' : 'あなたの分も流すには、マイページで「プロフィールを公開」をオンにしてください。'}</span>
     </p>
   </section>;
 }

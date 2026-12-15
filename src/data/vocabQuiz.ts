@@ -99,6 +99,10 @@ export function rangeWords(words: readonly ListeningWord[], level: string, from:
   const [a, b] = clampRange(from, to, lv.length);
   return lv.slice(a - 1, b);
 }
+/** 現在の範囲に含まれる、単語帳でチェック済みの語だけを選ぶ。 */
+export function checkedWordsInRange(list: readonly ListeningWord[], checked: ReadonlySet<string>): ListeningWord[] {
+  return list.filter(w => checked.has(w.id));
+}
 /** 範囲を 1〜max に収め、逆なら入れ替える */
 export function clampRange(from: number, to: number, max: number): [number, number] {
   const f = (n: number) => Math.max(1, Math.min(max, Math.round(Number.isFinite(n) ? n : 1)));
