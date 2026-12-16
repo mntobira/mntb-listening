@@ -92,7 +92,7 @@ export const STUDY_CATALOG: readonly StudySubject[] = [
       },
       {
         // 2026-10-21：英文解釈。1画面に収まる英文を読んで、内容一致の4択（Lv1基礎〜Lv5東大・京大）
-        id: 'english_reading', title: '英文解釈', icon: 'book', badge: 'NEW',
+        id: 'english_reading', title: '英文解釈', icon: 'book',
         description: '段落ごとに読んで4択。解説に出題傾向つき',
         meta: `${READING_PASSAGE_COUNT}題・Lv1〜5（共通テスト〜東大・京大）`,
         action: { kind: 'reading' },

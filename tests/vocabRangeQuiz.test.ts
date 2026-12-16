@@ -56,7 +56,7 @@ describe('英単語：出題の設定（範囲・問題数・順番・出す語�
     expect(done.items).toHaveLength(10);
   });
 
-  it('「この範囲を全部」：✓ 済みの語も含めて No.1〜100 を全部、番号順に出す（青いボタンが「まだの語」だけのときの逃げ道）', () => {
+  it('「すべて」：✓ 済みの語も含めて No.1〜100 を全部、番号順に出す', () => {
     const mastered = new Set(Array.from({ length: 60 }, (_, i) => `lv1:${i + 1}`));
     const unlearned = buildRangeQuiz(block, { count: 'all', order: 'number', only: 'unlearned' }, { mastered });
     expect(unlearned.items).toHaveLength(40);
@@ -71,8 +71,8 @@ describe('英単語：出題の設定（範囲・問題数・順番・出す語�
     expect(selected.map(w => w.id)).toEqual(Array.from({ length: 15 }, (_, i) => `lv1:${i + 11}`));
     expect(checkedWordsInRange(selectedRange, new Set(['lv1:9', 'lv1:31']))).toEqual([]);
 
-    const quiz = buildRangeQuiz(selected, { count: 10, order: 'number', only: 'all' }, {
-      dir: 'e2j', seed: 41, numbers: wordNumbers(words),
+    const quiz = buildRangeQuiz(selectedRange, { count: 10, order: 'number', only: 'checked' }, {
+      checked, dir: 'e2j', seed: 41, numbers: wordNumbers(words),
     });
     expect(quiz.items.map(item => item.wordId)).toEqual(Array.from({ length: 10 }, (_, i) => `lv1:${i + 11}`));
     expect(quiz.items.every(item => item.dir === 'e2j')).toBe(true);
@@ -136,13 +136,20 @@ describe('起動の効果音のタイミング', () => {
   });
 });
 
-describe('2026-12-15：チェックした語だけ解く／単語を選ぶ画面を4択の設定画面に寄せる／勝利動画の静止画を残さない', () => {
-  it('4択の設定に「✓をつけた語だけ」の開始ボタンがある（単語帳の ✓ ＝ known を使う）', () => {
+describe('英単語の設定UI／単語を選ぶ画面／勝利動画', () => {
+  it('出す語の3択にチェック済み語があり、別立ての開始ボタンはない', () => {
     const q = readFileSync('src/components/VocabQuiz.tsx', 'utf8');
-    expect(q).toContain('data-vocab-start-checked');
-    expect(q).toContain('checkedWordsInRange(list, known)');
-    expect(q).toContain('disabled={checkedList.length === 0}');
-    expect(q).toContain("{ count: prefs.count, order: prefs.order, only: 'all' }");
+    const css = readFileSync('src/components/foundation.css', 'utf8');
+    expect(q).toContain("['checked', '✓ がある語']");
+    expect(q).toContain('checked: known');
+    expect(q).not.toContain('data-vocab-start-checked');
+    expect(q).not.toContain('data-vocab-start-all');
+    expect(q).not.toContain('data-vocab-missed');
+    expect(css).toContain('.vq-seg[data-vocab-set=only] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }');
+  });
+  it('英文解釈にはNEWバッジを付けない', () => {
+    const catalog = readFileSync('src/data/studyCatalog.ts', 'utf8');
+    expect(catalog).toMatch(/id: 'english_reading', title: '英文解釈', icon: 'book',\s*\n\s*description:/);
   });
   it('単語を選ぶ画面は4択の設定画面と同じ部品（レベルのタブ・100語の範囲・青い開始ボタン）。演習（book）画面は残る', () => {
     const w = readFileSync('src/components/FoundationWords.tsx', 'utf8');

@@ -116,12 +116,12 @@ describe('英文解釈：記録', () => {
 });
 
 describe('英文解釈：アプリへの組み込み', () => {
-  it('学習カタログで「英単語・英熟語」のすぐ下に NEW つきで並ぶ', () => {
+  it('学習カタログで「英単語・英熟語」のすぐ下に並び、NEWは付かない', () => {
     const en = STUDY_CATALOG.find(s => s.id === 'english')!;
     const practice = en.contents.filter(c => c.section !== 'memorize').map(c => c.id);
     expect(practice.indexOf('english_reading')).toBe(practice.indexOf('english_vocab_quiz') + 1);
     const c = en.contents.find(x => x.id === 'english_reading')!;
-    expect(c.badge).toBe('NEW');
+    expect(c.badge).toBeUndefined();
     expect(c.action).toEqual({ kind: 'reading' });
   });
 

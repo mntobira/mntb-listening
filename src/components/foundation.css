@@ -312,6 +312,8 @@
 .vq-set-label { font-size: 12px; font-weight: 800; color: var(--fd-ink-2); letter-spacing: .04em; }
 .vq-seg { display: flex; flex-wrap: wrap; gap: 6px; }
 .vq-seg > button { flex: 1 0 auto; min-width: 56px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--fd-line); background: #fff; color: var(--fd-ink); font: 700 14px/1 var(--mt-font-body); }
+.vq-seg[data-vocab-set=only] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vq-seg[data-vocab-set=only] > button { min-width: 0; padding-inline: 4px; white-space: nowrap; font-size: clamp(11px, 3.2vw, 14px); }
 .vq-seg > button[aria-checked=true] { border-color: var(--mt-brand); background: var(--mt-brand-soft); color: #14315f; box-shadow: inset 0 0 0 1px var(--mt-brand); }
 .vq-range-inputs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .vq-range-inputs label { display: inline-flex; align-items: center; gap: 4px; font: 800 14px/1 var(--mt-font-display); color: var(--fd-ink); }
@@ -332,13 +334,6 @@
 .vq-start-sum b { color: #2f7a52; }
 .vq-start { width: 100%; min-height: 52px; font-size: 16px; gap: 8px; }
 .vq-start:disabled { opacity: .5; }
-.vq-missed-btn { width: 100%; justify-content: center; }
-/* 2026-10-28 青いボタンの下：範囲を全部（✓ 済みも含む）・間違えた語。両方あるときは横に並べて高さを増やさない */
-.vq-start-sub { display: grid; grid-template-columns: 1fr; gap: 6px; }
-.vq-start-sub[data-two] { grid-template-columns: 1fr 1fr; }
-.vq-start-sub > .fd-secondary:disabled { opacity: .5; }
-.vq-start-sub > .fd-secondary { width: 100%; min-height: 44px; justify-content: center; padding: 4px 8px; font-size: 13px; line-height: 1.25; text-align: center; white-space: normal; }
-.vq-start-sub > .fd-secondary svg { flex-shrink: 0; }
 .vq-bar { flex: 1; position: relative; height: 10px; border-radius: 99px; background: #eee4d2; }
 .vq-bar i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: #f6b93b; }
 .vq-bar small { position: absolute; right: 0; top: 14px; font-size: 12px; font-weight: 700; color: #2f7a52; }
