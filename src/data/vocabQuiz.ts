@@ -7,7 +7,7 @@
  *   以前は「100語の中からランダムに10問」固定で、何回やっても出ない語が残り、問題数も選べなかった。
  *   市販の単語アプリと同じく、出題を自分で決められるようにする：
  *     - 語にはレベルごとに 1 からの番号（No.）を振る（データの並び＝頻度順のまま。単語帳と同じ番号）
- *     - 範囲（No.◯〜◯）・問題数（10／20／30／50／100／全部）・順番（番号順／ランダム）・出す語（まだの語だけ／すべて）
+ *     - 範囲（No.◯〜◯）・問題数（10／20／30／50／100／全部）・順番（番号順／ランダム）・出す語（未チェック／チェック済み／すべて）
  *     - 正解した語は「覚えた（✓）」。間違えたら ✓ を外して「単語の復習」へ
  *     - 既定は「番号順 × まだの語だけ」。解くたびに No.1 から順に、抜けなく進む
  *
@@ -84,13 +84,13 @@ export function wordNumbers(words: readonly ListeningWord[]): Map<string, number
  *   from / to … 番号の範囲（レベル内の No.・両端を含む）
  *   count     … 問題数（'all' は範囲の語を全部）
  *   order     … 'number' 番号順／'random' ランダム
- *   only      … 'unlearned' まだ ✓ が付いていない語だけ／'all' 範囲の語すべて
+ *   only      … 'unlearned' まだ ✓ が付いていない語だけ／'checked' 単語帳で ✓ を付けた語だけ／'all' 範囲の語すべて
  * 番号順 × まだの語だけ にしておけば、解くたびに No.1 から順に抜けなく進む。
  */
 export const COUNT_OPTIONS = [10, 20, 30, 50, 100, 'all'] as const;
 export type QuizCount = (typeof COUNT_OPTIONS)[number];
 export type QuizOrder = 'number' | 'random';
-export type QuizOnly = 'unlearned' | 'all';
+export type QuizOnly = 'unlearned' | 'checked' | 'all';
 export interface RangeSettings { from: number; to: number; count: QuizCount; order: QuizOrder; only: QuizOnly }
 
 /** 範囲の語（番号順）を取り出す。範囲はレベルの語数に収める */
@@ -117,9 +117,14 @@ export function clampRange(from: number, to: number, max: number): [number, numb
  *   - order='random' は範囲からランダムに count 語（復習待ちの語を先に）
  *   - 向きを指定してその向きの問題が無い語は、もう一方の向きで出す（＝語を飛ばさない）
  */
-export function buildRangeQuiz(list: readonly ListeningWord[], set: Pick<RangeSettings, 'count' | 'order' | 'only'>, opts: { mastered?: ReadonlySet<string>; missed?: readonly string[]; dir?: QuizDirection; seed?: number; numbers?: ReadonlyMap<string, number> } = {}): { items: QuizItem[]; allLearned: boolean } {
+export function buildRangeQuiz(list: readonly ListeningWord[], set: Pick<RangeSettings, 'count' | 'order' | 'only'>, opts: { mastered?: ReadonlySet<string>; checked?: ReadonlySet<string>; missed?: readonly string[]; dir?: QuizDirection; seed?: number; numbers?: ReadonlyMap<string, number> } = {}): { items: QuizItem[]; allLearned: boolean } {
   const mastered = opts.mastered ?? new Set<string>();
-  const pool0 = set.only === 'unlearned' ? list.filter(w => !mastered.has(w.id)) : list.slice();
+  const checked = opts.checked ?? new Set<string>();
+  const pool0 = set.only === 'unlearned'
+    ? list.filter(w => !mastered.has(w.id))
+    : set.only === 'checked'
+      ? list.filter(w => checked.has(w.id))
+      : list.slice();
   const allLearned = set.only === 'unlearned' && pool0.length === 0;
   const pool = allLearned ? list.slice() : pool0;
   const n = set.count === 'all' ? pool.length : Math.min(set.count, pool.length);
@@ -149,7 +154,7 @@ export function readQuizPrefs(uid: string): QuizPrefs {
     if (!v || typeof v !== 'object') return { ...DEFAULT_PREFS, ranges: {} };
     const count = (COUNT_OPTIONS as readonly unknown[]).includes(v.count) ? v.count as QuizCount : DEFAULT_PREFS.count;
     const order: QuizOrder = v.order === 'random' ? 'random' : 'number';
-    const only: QuizOnly = v.only === 'all' ? 'all' : 'unlearned';
+    const only: QuizOnly = v.only === 'all' || v.only === 'checked' ? v.only : 'unlearned';
     const ranges: Record<string, [number, number]> = {};
     if (v.ranges && typeof v.ranges === 'object') for (const [k, r] of Object.entries(v.ranges)) {
       if (Array.isArray(r) && r.length === 2 && r.every(n => Number.isInteger(n) && n > 0)) ranges[k] = [r[0], r[1]];
