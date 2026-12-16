@@ -77,6 +77,13 @@ describe('英単語：出題の設定（範囲・問題数・順番・出す語�
     expect(quiz.items.map(item => item.wordId)).toEqual(Array.from({ length: 10 }, (_, i) => `lv1:${i + 11}`));
     expect(quiz.items.every(item => item.dir === 'e2j')).toBe(true);
     expect(quiz.items.map(item => item.no)).toEqual(Array.from({ length: 10 }, (_, i) => i + 11));
+
+    // UIと同じく単語帳の✓IDで候補を先に絞ってから出題を組み立てても、開始できる。
+    const wiredQuiz = buildRangeQuiz(selected, { count: 10, order: 'number', only: 'all' }, {
+      dir: 'e2j', seed: 41, numbers: wordNumbers(words),
+    });
+    expect(wiredQuiz.items.map(item => item.wordId)).toEqual(Array.from({ length: 10 }, (_, i) => `lv1:${i + 11}`));
+    expect(wiredQuiz.items.every(item => item.dir === 'e2j')).toBe(true);
   });
 
   it('間違えた語は ✓ が外れて、次の番号順でまた先頭に出る', () => {
