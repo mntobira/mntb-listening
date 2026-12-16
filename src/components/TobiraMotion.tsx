@@ -80,12 +80,15 @@ export function claimDailyMotion(key: string, today = new Date().toISOString().s
 
 export const motionSrc = (name: TobiraMotionName, ext: 'webm' | 'webp' | 'png') => `/tobira-motion/${name}.${ext}`;
 
-/** 透過 WebM を正しく出せない環境（Safari / iOS の WebView）か */
+/**
+ * 歩行モーションは全端末でアニメーションWebPを使う。
+ * 以前はPCを透過WebM、iPhoneをWebPに分けていたが、PC環境では
+ * WebMの透過・自動再生・動画フレーム準備の組み合わせによって、
+ * 静止画へ戻ることがあった。歩行素材にはWebPも用意済みなので、
+ * 端末差のない同じ再生経路にする。
+ */
 function prefersWebp(): boolean {
-  if (typeof navigator === 'undefined') return true;
-  const apple = /Apple/.test(navigator.vendor || '') || /iPad|iPhone|iPod/.test(navigator.userAgent);
-  if (apple) return true;
-  try { return !document.createElement('video').canPlayType('video/webm; codecs="vp9"'); } catch { return true; }
+  return true;
 }
 
 /** いま動かしてよいか（動きを減らす・データセーバー・低スペック・裏に回っている は不可） */
