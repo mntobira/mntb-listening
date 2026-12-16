@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CorrectBurst } from './fx/CorrectBurst';
 import { BookOpen, Check, ChevronRight, Play, RotateCcw, Volume2, X } from 'lucide-react';
 import { VOCAB_LEVELS, type VocabularyData } from '../data/listeningSupport';
-import { applyQuizResult, buildQuiz, buildRangeQuiz, clampRange, COUNT_OPTIONS, QUIZ_SIZE, quizComment, rangeKey, rangeWords, readQuizPrefs, readQuizRecord, wordNumbers, writeQuizPrefs, writeQuizRecord, type QuizCount, type QuizDirection, type QuizItem, type QuizPrefs } from '../data/vocabQuiz';
+import { applyQuizResult, buildQuiz, buildRangeQuiz, checkedWordsInRange, clampRange, COUNT_OPTIONS, QUIZ_SIZE, quizComment, rangeKey, rangeWords, readQuizPrefs, readQuizRecord, wordNumbers, writeQuizPrefs, writeQuizRecord, type QuizCount, type QuizDirection, type QuizItem, type QuizPrefs } from '../data/vocabQuiz';
 import { play, primeAudio } from '../battle/ui/feedback';
 import { recordVocabActivity } from '../battle/data/growthStore';
 import { isSpeechSupported, stopSpeech } from '../utils/listeningSpeech';
@@ -66,8 +66,9 @@ export function VocabQuiz({ uid, known, onMark, onWordbook }: { uid: string; kno
   const [from, to] = clampRange(saved[0], saved[1], lvCount);
   const setRange = (a: number, b: number) => { setDraft(null); setPrefs(p => ({ ...p, ranges: { ...p.ranges, [level]: clampRange(a, b, lvCount) } })); };
   const list = rangeWords(data.words, level, from, to);
+  const checkedList = checkedWordsInRange(list, known);
   const learnedInRange = list.reduce((n, w) => n + (mastered.has(w.id) ? 1 : 0), 0);
-  const checkedInRange = list.filter(w => known.has(w.id)).length;
+  const checkedInRange = checkedList.length;
   const pool = prefs.only === 'unlearned' ? list.length - learnedInRange : prefs.only === 'checked' ? checkedInRange : list.length;
 
   const save = (results: { wordId: string; correct: boolean }[], scope: Scope) => {
@@ -93,7 +94,10 @@ export function VocabQuiz({ uid, known, onMark, onWordbook }: { uid: string; kno
   /** 設定どおりに出題する */
   const startRange = () => {
     primeAudio();
-    const { items } = buildRangeQuiz(list, prefs, { mastered, checked: known, missed: rec.missed, dir, seed: Date.now(), numbers });
+    // 単語帳でチェックされたIDを範囲内の候補に直接交差させ、選択数と出題対象を同じ集合にする。
+    const source = prefs.only === 'checked' ? checkedList : list;
+    const settings = prefs.only === 'checked' ? { ...prefs, only: 'all' as const } : prefs;
+    const { items } = buildRangeQuiz(source, settings, { mastered, checked: known, missed: rec.missed, dir, seed: Date.now(), numbers });
     trackEvent('vocab_quiz_start');
     begin(items, { kind: 'range', level, from, to });
   };
@@ -249,6 +253,7 @@ export function VocabQuiz({ uid, known, onMark, onWordbook }: { uid: string; kno
       <p className="vq-start-sum" aria-live="polite">No.{from}〜{to}（{list.length}語）の ✓ <b>{learnedInRange}</b>/{list.length}
         {prefs.order === 'number' && prefs.only === 'unlearned' && firstUnlearned && <>　・No.{numbers.get(firstUnlearned.id)} から</>}</p>
       <button type="button" className="vq-next vq-start" onClick={startRange} disabled={pool === 0} data-vocab-start><Play size={18} aria-hidden="true" />{startLabel}</button>
+      {prefs.only === 'checked' && checkedInRange === 0 && <p className="vq-start-hint" role="status">この範囲に単語帳でチェックした語はありません。範囲を変えるか、<button type="button" onClick={onWordbook}>単語帳でチェックする</button></p>}
     </div>
   </section>;
 }

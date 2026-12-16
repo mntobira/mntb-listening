@@ -529,6 +529,8 @@
 .desktop-study-summary { display: none; }
 @media (min-width: 1100px) {
   .app-shell { --app-nav-h: 0px !important; padding-left: 176px; }
+  /* FoundationPage uses percentage heights internally; give its stack a definite desktop height. */
+  .app-shell[data-app-state="foundation"] > .app-screen-stack { height: 100%; }
   .app-shell[data-app-state="mode_selection"] { padding-left: 176px; }
   .app-shell[data-app-state="mode_selection"] > .app-screen-stack { max-width: 1200px; }
   .app-bottom-nav { top: 0; bottom: 0; right: auto; width: 176px; padding: 32px 12px; border-top: 0; border-right: 1px solid #dfd7ca; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 8px; background: #faf6ee; }
