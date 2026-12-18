@@ -48,6 +48,11 @@ export function ToeicListeningAudioBar({ info, scored, pageKey }: ToeicListening
     setFailed(false);
   }, [pageKey]);
 
+  // PC（1024px以上）は左に音声カードが固定で出て余白があるので、採点したらスクリプト・全訳を最初から開く（2026-12-18）
+  useEffect(() => {
+    if (scored && typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1024px)').matches) setScriptOpen(true);
+  }, [scored, pageKey]);
+
   const toggleTrack = (track: ToeicListeningAudioCardItem) => {
     if (playingId === track.trackId) {
       stopToeicListeningAudio();

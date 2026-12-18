@@ -23,6 +23,8 @@
 /* 問題の一覧（ここだけ縦にスクロール。スマホは6問を縦に読む） */
 .tp-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 .tp-list { display: grid; gap: 10px; padding: 12px 12px 16px; }
+/* PC の左右2列用の箱。スマホ（1024px未満）では間隔を親と同じにして、今までと同じ1列の並びに見せる */
+.tp-col { display: grid; gap: inherit; min-width: 0; }
 
 .tp-item { border: 1px solid #e5ddd0; border-radius: 14px; background: #ffffff; padding: 12px 12px 10px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 2px 0 #eae1d2, 0 5px 14px rgba(52, 42, 24, .045); transition: border-color .15s ease, box-shadow .15s ease; }
 .tp-item { border-left-width: 4px; border-left-color: #dcd3c4; }
@@ -105,14 +107,22 @@
   .tp-btn-sub { width: 48px; padding: 0; }
 }
 
-/* 広い画面：1ページを2列（3問ずつ）にして、全問を見渡せるようにする */
+/* 広い画面：1ページを左右2列（3問ずつ）にして、全問を見渡せるようにする。
+   採点後も2列のまま（2026-12-18）：列ごとに縦へ積む（.tp-col）ので、解説の長さが違っても行ごとの空白ができない。
+   幅は画面に合わせて広げる（--tp-w：1600px 以上の画面では 1480px）。英文法の答え合わせ（.gp-list）と同じ考え方。 */
+.tp-root { --tp-w: 1280px; }
 @media (min-width: 1024px) {
-  .tp-head { padding: 12px 24px; gap: 12px; }
+  .tp-head { padding: 8px 24px; gap: 12px; }
   .tp-title { font-size: 18px; }
-  .tp-list { grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(3, auto); align-items: start; gap: 12px 16px; max-width: 1280px; margin: 0 auto; padding: 16px 24px 24px; }
-  /* 採点後は1列（全幅）に並べ直す：長さの違う解説を2列に置くと、短い側の下に大きな空白ができるため */
-  .tp-list.is-scored { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; grid-template-rows: none; max-width: 880px; }
-  .tp-foot { padding: 10px 24px; }
+  .tp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px 16px; max-width: var(--tp-w); margin: 0 auto; padding: 14px 24px 24px; }
+  .tp-col { display: grid; min-width: 0; align-content: start; gap: 12px; }
+  /* 1問だけのとき（復習の解き直しなど）は左半分に寄らないよう1列 */
+  .tp-list:not(.is-split) { grid-template-columns: minmax(0, 1fr); max-width: 880px; }
+  .tp-foot { padding: 8px 24px; }
+  .tp-btn { min-height: 44px; }
+}
+@media (min-width: 1600px) {
+  .tp-root { --tp-w: 1480px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -238,9 +248,16 @@
 .tp-ex-vocab-chip b { font-family: var(--font-modern); font-weight: 800; color: #0f3d3e; }
 .tp-ex-vocab-chip span { color: #334155; font-weight: 600; }
 
-/* 広い画面：結果の帯を問題の列（最大832px）と同じ幅で中央に置く（上の基本の指定より後ろに書く） */
+/* 広い画面：結果の帯を問題の列と同じ幅いっぱいに、横長の1段にする（上の基本の指定より後ろに書く）
+   左＝点数・時間・分野別、右＝○×の印（押すとその問題へ）。縦に3〜4段積まないので、問題がその分だけ上に来る（2026-12-18） */
 @media (min-width: 1024px) {
-  .tp-result { max-width: 832px; margin: 16px auto 0; }
+  .tp-result { width: min(calc(var(--tp-w) - 48px), calc(100% - 48px)); margin: 12px auto 0; padding: 8px 14px; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "score marks" "time marks" "skills marks"; align-items: center; column-gap: 24px; row-gap: 2px; }
+  .tp-result-score { grid-area: score; }
+  .tp-result-time { grid-area: time; }
+  .tp-result-skills { grid-area: skills; }
+  .tp-result-marks { grid-area: marks; width: 440px; max-width: 100%; }
+  .tp-result-marks[data-count="1"], .tp-result-marks[data-count="2"], .tp-result-marks[data-count="3"], .tp-result-marks[data-count="4"] { width: 300px; }
+  .tp-result-marks[data-count="5"] { width: 370px; }
 }
 
 /* ───────── Part 6（長文穴埋め）：1ページ＝文書1つ＋その4問（2026-10-31）。Part 5 のクラスは変えない ───────── */
@@ -260,10 +277,10 @@
 .tp-doc-no { margin-right: 4px; font-size: 13px; font-weight: 800; color: #1f3566; }
 .tp-p6 .tp-sentence { font-size: 15px; }
 @media (min-width: 1024px) {
-  .tp-p6 { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; gap: 16px; max-width: 1280px; margin: 0 auto; padding: 0 24px; }
-  .tp-p6 .tp-doc { position: sticky; top: 16px; margin: 16px 0 24px; }
+  .tp-p6 { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; gap: 16px; max-width: var(--tp-w); margin: 0 auto; padding: 0 24px; }
+  .tp-p6 .tp-doc { position: sticky; top: 12px; max-height: calc(100vh - 200px); overflow-y: auto; margin: 14px 0 24px; }
   .tp-p6 .tp-list,
-  .tp-p6 .tp-list.is-scored { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; grid-template-rows: none; max-width: none; margin: 0; padding: 16px 0 24px; }
+  .tp-p6 .tp-list.is-scored { grid-template-columns: minmax(0, 1fr); max-width: none; margin: 0; padding: 14px 0 24px; }
 }
 
 /* TOEIC Part 5：1ページの予算だけを簡潔に表示。timer本体の計時・時間切れは変更しない */
@@ -319,8 +336,10 @@
 }
 @media (min-width: 1024px) {
   .tp-budget { padding-right: 24px; padding-left: 24px; }
-  .tp-time-row .tp-timer-text { padding-right: 16px; padding-left: 24px; }
+  .tp-time-row .tp-timer-text { min-height: 32px; padding-right: 16px; padding-left: 24px; }
   .tp-budget-settings { margin-right: 16px; }
+  /* 上の時間バーを少し低くして、そのぶん問題を広く見せる（2026-12-18） */
+  .tp-budget-track { height: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tp-budget-pages li { transition: none; }
@@ -358,12 +377,12 @@
 .tp-result-marks[data-count="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .tp-p7 .tp-sentence { font-size: 15px; }
 @media (min-width: 1024px) {
-  .tp-p7 { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 16px; max-width: 1280px; margin: 0 auto; padding: 0 24px; }
-  .tp-p7 .tp7-docs { position: sticky; top: 16px; max-height: calc(100vh - 220px); overflow-y: auto; margin: 16px 0 24px; padding-right: 4px; }
+  .tp-p7 { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 16px; max-width: var(--tp-w); margin: 0 auto; padding: 0 24px; }
+  .tp-p7 .tp7-docs { position: sticky; top: 12px; max-height: calc(100vh - 200px); overflow-y: auto; margin: 16px 0 24px; padding-right: 4px; }
   .tp-p7 .tp7-tabs { display: none; }
   .tp-p7 .tp7-panel:not([data-active]) { display: block; }
   .tp-p7 .tp-list,
-  .tp-p7 .tp-list.is-scored { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; grid-template-rows: none; max-width: none; margin: 0; padding: 16px 0 24px; }
+  .tp-p7 .tp-list.is-scored { grid-template-columns: minmax(0, 1fr); max-width: none; margin: 0; padding: 14px 0 24px; }
 }
 
 /* ───────── Part 6・7 のスマホ：「文書」と「設問・選択肢」を切り替えて1つずつ見せる（2026-11-03） ─────────
@@ -458,11 +477,15 @@
   .tpl-audio-card { margin: 10px 8px 0; padding: 10px; }
   .tpl-track-grid { grid-template-columns: 1fr; }
 }
+/* 広い画面：左に音声カード（スクロールしても付いてくる）、右に設問3問（2026-12-18）。
+   採点後は左のカードにスクリプト・全訳が開き、右の解説と見比べながら読める。縦に積まないのでスクロールが大きく減る */
 @media (min-width: 1024px) {
-  .tp-listening { max-width: 960px; margin: 0 auto; padding: 0 24px; }
-  .tp-listening .tpl-audio-card { margin: 16px 0 0; }
+  .tp-listening { grid-template-columns: minmax(360px, 0.8fr) minmax(0, 1.4fr); align-items: start; gap: 16px; max-width: var(--tp-w); margin: 0 auto; padding: 0 24px; }
+  .tp-listening .tpl-audio-card { position: sticky; top: 12px; max-height: calc(100vh - 200px); overflow-y: auto; margin: 14px 0 24px; }
+  .tp-listening .tpl-track-grid { grid-template-columns: minmax(0, 1fr); }
+  .tp-listening .tpl-track-grid.is-single { grid-template-columns: minmax(0, 1fr); }
   .tp-listening .tp-list,
-  .tp-listening .tp-list.is-scored { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; grid-template-rows: none; max-width: none; margin: 0; padding: 14px 0 24px; }
+  .tp-listening .tp-list.is-scored { grid-template-columns: minmax(0, 1fr); max-width: none; margin: 0; padding: 14px 0 24px; }
 }
 
 /* ───────── 問題一体型コンパクト解説・インライン空所比較（2026-11-15） ───────── */

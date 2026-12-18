@@ -433,9 +433,9 @@ export function ToeicPageQuiz({
       <span>設問・選択肢へ進む</span><ChevronRight size={18} aria-hidden="true" />
     </button>
   );
-  const listEl = (
-  <div className={`tp-list${pageScored ? ' is-scored' : ''}`} data-toeic-page={safePage + 1}>
-    {page.map((sq, idx) => {
+  // PC（1024px以上）の Part 5 は左右2列。列ごとに縦に積むので、解説の長さが違っても行ごとの空白ができない（2026-12-18）
+  const splitCols = !isP6 && !isP7 && !isListening && page.length > 1;
+  const cards = page.map((sq, idx) => {
       const no = questionNumber(sq, subs.indexOf(sq) + 1);
       const chosen = answers[sq.id] || '';
       const texts = isListening ? toeicListeningChoiceTexts(sq, pageScored) : (sq.optionTexts || []);
@@ -534,7 +534,16 @@ export function ToeicPageQuiz({
           )}
         </article>
       );
-    })}
+  });
+  const colHalf = Math.ceil(page.length / 2);
+  const listEl = (
+  <div className={`tp-list${pageScored ? ' is-scored' : ''}${splitCols ? ' is-split' : ''}`} data-toeic-page={safePage + 1}>
+    {splitCols ? (
+      <>
+        <div className="tp-col">{cards.slice(0, colHalf)}</div>
+        <div className="tp-col">{cards.slice(colHalf)}</div>
+      </>
+    ) : cards}
   </div>
   );
 
