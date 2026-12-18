@@ -80,21 +80,12 @@ export function MyProfileCard() {
     try {
       // 公開設定の保存に失敗しても、名前・学年などは保存する
       let publishFailed: string | null = null;
-      let feedCleanupFailed = false;
       if (auth.currentUser && (profilePublic || wasPublic)) {
         try {
           await savePublicStudyProfile(profilePublic, { targetSchool, motto, nickname: name.trim(), grade: publicGrade, bio });
-          // 公開→非公開では投稿を止め、進行中の書き込み完了後に履歴をすべて削除する。
-          if (wasPublic && !profilePublic) {
-            try {
-              const { disableMyFeedAndDelete } = await import('../features/solvefeed/solveFeedClient');
-              await disableMyFeedAndDelete(uid);
-              setWasPublic(false);
-            } catch (error) {
-              console.error('非公開化時のフィード削除エラー:', error);
-              feedCleanupFailed = true;
-            }
-          } else setWasPublic(profilePublic);
+          // 公開→非公開にしたら、タイムラインに流した分も消す（公開オンのあいだだけ自動で流れる仕様）
+          if (wasPublic && !profilePublic) void import('../features/solvefeed/solveFeedClient').then(m => m.deleteMyFeed(uid)).catch(logRejection('solvefeed.deleteOnPrivate'));
+          setWasPublic(profilePublic);
         }
         catch (e) {
           const code = (e as { code?: string })?.code || '';
@@ -116,16 +107,7 @@ export function MyProfileCard() {
         void syncRankingNickname().catch(logRejection('ranking.syncNickname'));
         void ensureFriendProfile().catch(logRejection('friends.ensureProfile'));
       }
-      if (auth.currentUser && profilePublic && !publishFailed) {
-        const { allowMyFeedWrites } = await import('../features/solvefeed/solveFeedClient');
-        allowMyFeedWrites(uid);
-      }
       if (publishFailed) { setProfilePublic(wasPublic); setMessage({ text: publishFailed, error: true }); return; }
-      if (feedCleanupFailed) {
-        setDirty(true);
-        setMessage({ text: 'プロフィールは非公開になりましたが、タイムラインの投稿をすべて削除できませんでした。通信を確認して、もう一度保存してください。', error: true });
-        return;
-      }
       setDirty(false);
       setMessage({ text: '保存しました' });
     } catch (error) {

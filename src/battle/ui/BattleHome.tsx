@@ -88,7 +88,7 @@ import {
   BattleNotice,
   BattleShell,
 } from './BattleParts';
-import { fetchMyRankingRow, ratingProgress, ratingTitle } from '../data/battleRanking';
+import { fetchMyRankingRow, peekMyRankingRow, ratingProgress, ratingTitle } from '../data/battleRanking';
 import type { BattleRankingRow } from '../data/battleRanking';
 import { logRejection } from '../../utils/reportError';
 import { KineticText } from '../../motion';
@@ -134,7 +134,7 @@ export function BattleHome({onChoose,onExit,onRanking,onRequireLogin,notice}: {
  onChoose:(choice:BattleHomeChoice)=>void;onExit:()=>void;onRanking?:()=>void;onRequireLogin?:()=>void;notice?:string|null;
 }) {
  const user=auth.currentUser;const {progress}=useGrowthProgress();
- const [row,setRow]=useState<BattleRankingRow|null>(null);
+ const [row,setRow]=useState<BattleRankingRow|null>(()=>user?peekMyRankingRow():null);
  useEffect(()=>{let active=true;if(user)void fetchMyRankingRow().then(r=>{if(active)setRow(r);}).catch(logRejection('battle.home.fetchRanking'));return()=>{active=false;};},[user]);
  return <BattleShell className="arena-menu">
    {/* 2026-10-29 B5：ランキング画面と同じ部品・同じ位置の切替（ガチャの「装飾ガチャ／ショップ」と同じ形）。右はBGM */}

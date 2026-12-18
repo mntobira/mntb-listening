@@ -1,3 +1,48 @@
+## 2026-12-17 マッチング画面・文法の結果画面を1画面に収める／ElevenLabs v4 用の台本PDF
+
+| 場所 | 変更 | ファイル |
+|---|---|---|
+| 文法の結果画面（「N/5問正解」） | 小さめの端末（360×640・375×667・390×844）で内容が縦にあふれてスクロールが出ていた。画面の高さに応じて5段階で詰める：①900px以下＝棒グラフを畳み、リング84px・余白を縮小 ②700px以下＝リング72px・「番号を押すと…」の補足を省く ③720px以下＝とびら君の絵を省き吹き出しと獲得報酬だけ残す ④600px以下（320×568）＝副文・見出しを省く。`.gp-result-summary-body` 配下に限定したので、解説・TOEIC・ガチャの結果カードは変わらない。ボタンは44px以上・文字は12px以上のまま | `src/components/grammar/grammar-page.css` |
+| マッチング待ち・成立画面 | 360×640 でレーダー画面が約9pxあふれ、320×568 では成立画面が約70pxあふれていた。高さ820／700／600px以下で、レーダー・見出し下の余白・2人の絵の帯・成立アイコンを段階的に縮小。成立画面に `.arena-found-content` を付与 | `src/styles/game-dashboard.css` `src/battle/ui/BattleMatching.tsx` |
+| 全国対戦・開始準備画面 | 相手カードに志望校・学習時間・ひとことが付くと375×667以下であふれていた。カードの余白・アイコンを縮め、ひとことは2行（700px以下は1行）に。700px以下は上の2人の絵の帯を省略（同じ情報が相手カードにあるため）。`.arena-ready` を付与 | `src/battle/ui/opponent-card.css` `BattleAiRoomScreen.tsx` `BattleRoomScreen.tsx` |
+| ElevenLabs v4 用の台本PDF | v4 は SSML の `<break>` を読まないため、間を `[pause]`／`[long pause]` に置き換えた台本を新規作成。話者は 男1・女1（Part 2・Part 3）／男2・女2（Part 4）で指定。全120本・32ページ | `scripts/toeic-listening-audio/export-manifest-v4.mts` `build_elevenlabs_v4_pdf.py` |
+
+## 2026-12-16 TOEIC リスニングの再生ボタンが無反応に見える問題の対策
+
+| 場所 | 変更 | ファイル |
+|---|---|---|
+| TOEIC リスニング再生 | 収録MP3は120本中1本（第1回Part3）のみ。他は端末の読み上げ（Web Speech API）で再生する作りで、読み上げが鳴らない端末では何も起きず無反応に見えていた。依頼後4秒たっても鳴り始めない／鳴らずにエラー終了／読み上げ非対応のときは再生状態を戻し、赤い帯で「この端末では音声を再生できませんでした」と理由を出す。古い再生の遅れた通知は世代番号で無視 | `src/utils/toeicListeningAudio.ts` `src/utils/listeningSpeech.ts` `src/components/toeic/ToeicListeningAudioBar.tsx` `toeic-page.css` |
+| テスト | 鳴らない端末／即エラー／正常／トラック切替時の失敗通知を確認する5件を追加（偽の speechSynthesis。実機の音声合成は未検証） | `tests/toeicListeningAudioFail.test.ts` |
+
+## 2026-12-15（続き） ランキング表示の高速化・お知らせ追加・整理
+
+| 場所 | 変更 | ファイル |
+|---|---|---|
+| ランキング（全国／フレンド） | 前回の表を先に出して裏で最新に差し替え（初回だけ骨組み）。自分の登録確認(ensure)を表の読み込みと並行にした（以前は先に待っていた）。表と自分の戦績も同時に読む。再読み込みボタンは15秒以内の再取得も強制的に読み直す | `src/components/Leaderboard.tsx` `src/battle/data/battleRanking.ts` |
+| ランキング（学習時間） | 前回の表を先に出す。自分の学習時間の書き込み(refresh)を表の読み込みと並行にし、自分の行だけ端末の最新値にそろえる | `src/components/Leaderboard.tsx` |
+| フレンド順位 | 10人ずつの問い合わせを1組ずつ順番に待っていたのを同時に投げるよう変更。一部失敗しても読めた分で表示（従来どおり） | `battleRanking.ts` |
+| 先読み・共有 | 対戦画面を開いた時点で全国の表と自分の戦績を先読み。自分の戦績／フレンドuidの同時読み取りは1回にまとめる。対戦ホーム・対戦プロフィールは前回のレートを初期表示に使う | `BattleMode.tsx` `BattleHome.tsx` `BattleProfile.tsx` `src/utils/friends.ts` |
+| 共通部品 | 前回の結果を出すための小さなキャッシュ（メモリ＋localStorage・24時間で失効・同時読み込みの合流）を新設 | `src/utils/swrCache.ts` |
+| お知らせ | 11-21〜12-15 の更新を利用者向けの言い方で12件追加（ガチャ演出／リスニング全数見直し／根拠ジャンプ／ホーム歩行／広告バナー余白／タイムライン／タイトル改訂／単語帳／ランキング高速化 ほか）。書式テストを追加 | `src/data/updateNotices.ts` `tests/updateNotices.test.ts` |
+| 品質の見直し（同日・続き） | ①対戦でレートが動いた直後（対人・ボット戦とも）は、前回の表・戦績を捨てて必ず読み直す（試合前のレートが出ない）。②ログアウト時にキャッシュを全消去（別アカウントにフレンド順位が残らない）。③使っていなかった `peekFriendUids` 等を削除。④お知らせの文面を、コードで裏が取れた表現に修正（根拠ハイライトは「再生に合わせて」ではなく「押さえたい表現のタップで」） | `battleRanking.ts` `ghostRating.ts` `googleAuth.ts` `swrCache.ts` `friends.ts` `updateNotices.ts` |
+| 整理 | 単語帳の選択画面の刷新で使われなくなった `.fd-range-*` CSS 27行を削除。VocabQuiz の冒頭コメントに✓だけ開始を追記 | `foundation.css` `VocabQuiz.tsx` |
+
+**戻し方**：各ファイルを `git revert`。キャッシュは localStorage の `swr_v1:*` に入る。消しても次の取得で作り直される。
+
+**正直な注意**：実機・本番のFirestoreでの体感時間は未計測（テストは Firestore をモックして「同時に投げているか」「通信が減るか」を確認）。キャッシュを先に出すので、他人の順位が一瞬だけ古い値で出て、数百ミリ秒〜数秒後に差し替わることがある。
+
+## 2026-12-15 単語帳の選択画面・タイムライン共有・ガチャ2段階・勝利動画
+
+| 場所 | 変更 | ファイル |
+|---|---|---|
+| 単語帳（選ぶ画面） | 4択の「出題の設定」と同じ並びに変更（上＝レベルのタブ／中＝目標・100語ごとの範囲（✓の進み具合つき）・条件／下＝青い開始ボタンと「続きから」）。演習する画面（単語帳）は変更なし | `src/components/FoundationWords.tsx` `foundation.css` |
+| 英単語の4択 | 設定に「✓をつけた語だけ」ボタンを追加（単語帳で ✓ をつけた語・いま選んでいる範囲の中・問題数／順番／向きは設定どおり） | `src/components/VocabQuiz.tsx` |
+| タイムライン | 「共有中／共有オフ」ボタンを廃止。マイページの「プロフィールを公開」がオンなら自分の満点・称号・勉強時間が自動で流れる。非公開に保存したら流した分も消える | `solveFeedClient.ts` `SolveFeedPanel.tsx` `solve-feed.css` `MyProfileCard.tsx` |
+| ガチャ | 演出を2段階に。1段目「ボタンを押せ！」（タップ待ち・レア度は出さない）→ 押すと従来の確定演出。1段目にも「結果を見る」 | `src/components/GachaReveal.tsx` `gacha-summon-theater.css` |
+| 対戦の結果 | 勝ちの動画も流し終わったら枠ごと外す（最後のコマ・ポスター画像を残さない） | `src/battle/ui/BattleResult.tsx` `battle-result-review.css` |
+
+**戻し方**：各ファイルを `git revert`。旧タイムラインの端末内の共有フラグ（`solve_feed_share_v1_*`）は使わなくなっただけで、残っていても害はない。
+
 ## 2026-12-14 タイトル画面の大改訂：アイテムのカードが背景に浮かぶ（オレンジのボタンととびら君の動画は変更なし）
 
 - **変えなかったもの**：オレンジの「はじめる」ボタン（マークアップ・CSS・サイズ・影・光る動き）と、とびら君の動画（`AlphaCinematicClip`／`.launch-box`／丸い背景プレート）。`tests/titleScreenOverhaul.test.ts` が「`.launch-start` の CSS 行が改訂前と同一」「動画まわりの props が同じ」を確かめる。
@@ -1759,15 +1804,3 @@
 | PDF の棚 | 群馬大の予想問題は「2次 関東・中部」の棚に並ぶ | `src/battle/core/printShelves.ts` |
 
 **戻し方**：`growthItems.ts` の `GUNMA_MOCK_PRINTS`（import・ITEMS・printOf の3か所）と `gachaPools.ts` の import・`UNIV_MOCK_PRINT_IDS` から外し、`nijiMockPrints.ts` の `OTHER_MOCK_UNIVERSITIES`・`growth.ts` の旧ID正規化・`printShelves.ts` の `UNIV_REGION`・`tests/mockPrintPairs.test.ts` から gunma を消す。`gunmaMockPrints.ts`・`public/prints/*gunma*`・`tests/gunmaMockPrints.test.ts` を消して `build-previews.py` を流し直す。
-
-### 2026-12-15 単語帳の選択画面・タイムライン共有・ガチャ2段階・勝利動画
-
-| 場所 | 変更 | ファイル |
-|---|---|---|
-| 単語帳（選ぶ画面） | 4択の「出題の設定」と同じ並びに変更（上＝レベルのタブ／中＝目標・100語ごとの範囲（✓の進み具合つき）・条件／下＝青い開始ボタンと「続きから」）。演習する画面（単語帳）は変更なし | `src/components/FoundationWords.tsx` `foundation.css` |
-| 英単語の4択 | 設定に「✓をつけた語だけ」ボタンを追加（単語帳で ✓ をつけた語・いま選んでいる範囲の中・問題数／順番／向きは設定どおり） | `src/components/VocabQuiz.tsx` |
-| タイムライン | 「共有中／共有オフ」ボタンを廃止。マイページの「プロフィールを公開」がオンなら自分の満点・称号・勉強時間が自動で流れる。非公開に保存したら流した分も消える | `solveFeedClient.ts` `SolveFeedPanel.tsx` `solve-feed.css` `MyProfileCard.tsx` |
-| ガチャ | 演出を2段階に。1段目「ボタンを押せ！」（タップ待ち・レア度は出さない）→ 押すと従来の確定演出。1段目にも「結果を見る」 | `src/components/GachaReveal.tsx` `gacha-summon-theater.css` |
-| 対戦の結果 | 勝ちの動画も流し終わったら枠ごと外す（最後のコマ・ポスター画像を残さない） | `src/battle/ui/BattleResult.tsx` `battle-result-review.css` |
-
-**戻し方**：各ファイルを `git revert`。旧タイムラインの端末内の共有フラグ（`solve_feed_share_v1_*`）は使わなくなっただけで、残っていても害はない。

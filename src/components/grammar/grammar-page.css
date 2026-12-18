@@ -1549,3 +1549,205 @@
     font-size: 13px;
   }
 }
+
+/* =========================================================
+   結果画面（summary）を「1画面・スクロールなし」に収める（2026-12-17）
+   画面の高さに応じて 3段階で詰める。他画面（解説・TOEIC・ガチャ）の
+   ResultInsight / ResultStage には影響しないよう .gp-result-summary-body 配下に限定。
+   文字は12px以上・押せる所は44px以上を保つ。
+   ========================================================= */
+.gp-result-summary-body .practice-report-link {
+  min-height: 44px;
+}
+
+/* 段階1：高さ 900px 以下（一般的なスマホ）— 棒グラフを畳み、リング・余白を小さく */
+@media (max-height: 900px) {
+  .gp-result-summary-body {
+    gap: 6px;
+    padding: 8px 10px 8px;
+  }
+
+  .gp-result-summary-body .ri {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .gp-result-summary-body .ri-rounds {
+    display: none;
+  }
+
+  .gp-result-summary-body .ri-ring {
+    width: 84px;
+    height: 84px;
+  }
+
+  .gp-result-summary-body .ri-ring > svg {
+    width: 84px;
+    height: 84px;
+  }
+
+  .gp-result-summary-body .ri-ring-label b {
+    font-size: 28px;
+  }
+
+  .gp-result-summary-body .ri-chip {
+    padding: 6px 4px;
+  }
+
+  .gp-result-summary-body .ri-goal-dots {
+    padding: 2px 0;
+  }
+
+  .gp-result-summary-body .gp-result-qcard {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .gp-result-summary-body .practice-stage.is-row {
+    padding: 4px 4px 0;
+    row-gap: 4px;
+  }
+
+  .gp-result-summary-body .practice-stage.is-row .practice-stage-tobira,
+  .gp-result-summary-body .practice-stage.is-row .practice-stage-cinema {
+    width: 72px;
+  }
+
+  .gp-result-summary-body .practice-stage.is-row .practice-stage-cinema {
+    height: 72px;
+  }
+
+  .gp-result-summary-body .practice-stage.is-row .practice-stage-bubble {
+    font-size: 14px;
+    padding: 6px 10px;
+  }
+
+  .gp-result-summary-body .practice-stage.is-row .practice-stage-reward {
+    padding: 4px 12px;
+  }
+
+  .gp-result-summary-body .practice-stage.is-row .practice-stage-reward b {
+    font-size: 20px;
+  }
+
+  .gp-summary-foot {
+    gap: 6px;
+    padding-top: 8px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .gp-summary-foot-inner {
+    gap: 6px;
+  }
+
+  .gp-btn-detail {
+    min-height: 44px;
+  }
+}
+
+/* 段階2：高さ 700px 以下（小さめのスマホ）— 「番号を押すと…」の補足と前回比の副文を省く */
+@media (max-height: 700px) {
+  .gp-result-summary-body .gp-result-qcard-hint {
+    display: none;
+  }
+
+  .gp-result-summary-body .ri-hero {
+    gap: 10px;
+  }
+
+  .gp-result-summary-body .ri-ring,
+  .gp-result-summary-body .ri-ring > svg {
+    width: 72px;
+    height: 72px;
+  }
+
+  .gp-result-summary-body .ri-ring-label b {
+    font-size: 24px;
+  }
+
+  .gp-result-summary-body .ri-chip-v {
+    font-size: 17px;
+  }
+
+  .gp-result-summary-body .practice-stage.is-row .practice-stage-tobira,
+  .gp-result-summary-body .practice-stage.is-row .practice-stage-cinema {
+    width: 56px;
+  }
+
+  .gp-result-summary-body .practice-stage.is-row .practice-stage-cinema {
+    height: 56px;
+  }
+}
+
+/* 段階3：高さ 720px 以下（小さめ〜標準的なスマホ）— とびら君のイラストを省き、吹き出しと獲得報酬だけ残す */
+@media (max-height: 720px) {
+  .gp-result-summary-body .practice-stage.is-row {
+    grid-template-columns: 1fr;
+    grid-template-areas: "bubble" "reward";
+    justify-items: center;
+  }
+
+  .gp-result-summary-body .practice-stage.is-row .practice-stage-tobira,
+  .gp-result-summary-body .practice-stage.is-row .practice-stage-cinema {
+    display: none;
+  }
+
+  .gp-result-summary-body .practice-stage.is-row .practice-stage-bubble,
+  .gp-result-summary-body .practice-stage.is-row .practice-stage-reward {
+    justify-self: center;
+  }
+
+  .gp-result-summary-body .practice-stage.is-row .practice-stage-bubble::after {
+    display: none;
+  }
+}
+
+/* 段階4：高さ 600px 以下（320×568 などの極小端末）— 補足の小さな文を省いて本体（点数・正誤・ボタン）を優先する */
+@media (max-height: 600px) {
+  .gp-result-summary-body {
+    gap: 4px;
+    padding: 6px 10px 4px;
+  }
+
+  .gp-result-summary-body .ri {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .gp-result-summary-body .ri-ring,
+  .gp-result-summary-body .ri-ring > svg {
+    width: 60px;
+    height: 60px;
+  }
+
+  .gp-result-summary-body .ri-ring-label b {
+    font-size: 20px;
+  }
+
+  .gp-result-summary-body .ri-chip-sub,
+  .gp-result-summary-body .ri-goal-dots {
+    display: none;
+  }
+
+  .gp-result-summary-body .gp-result-qcard-head {
+    display: none;
+  }
+
+  .gp-result-summary-body .practice-stage-reward small {
+    display: none;
+  }
+
+  .gp-result-summary-body .practice-stage.is-row .practice-stage-bubble {
+    font-size: 13px;
+    padding: 4px 10px;
+  }
+
+  .gp-result-summary-body .practice-stage.is-row .practice-stage-reward {
+    padding: 3px 10px;
+    font-size: 12px;
+  }
+
+  .gp-result-summary-body .practice-report-link {
+    min-height: 44px;
+  }
+}

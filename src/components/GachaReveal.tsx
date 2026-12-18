@@ -22,52 +22,6 @@ import './gacha-summon-theater.css';
 const METEOR_COUNT = 6;
 const SHARD_COUNT = 16;
 
-function useModalFocusTrap(dialogRef: { current: HTMLDivElement | null }, onEscape: () => void): void {
-  const onEscapeRef = useRef(onEscape);
-  onEscapeRef.current = onEscape;
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const inerted: HTMLElement[] = [];
-    let branch: HTMLElement = dialog;
-    while (branch.parentElement) {
-      const parent = branch.parentElement;
-      for (const sibling of Array.from(parent.children)) {
-        if (sibling !== branch && sibling instanceof HTMLElement && !sibling.hasAttribute('inert')) {
-          sibling.setAttribute('inert', '');
-          inerted.push(sibling);
-        }
-      }
-      branch = parent;
-    }
-    const focusable = (): HTMLElement[] => Array.from(dialog.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    )) as HTMLElement[];
-    focusable()[0]?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { event.preventDefault(); onEscapeRef.current(); return; }
-      if (event.key !== 'Tab') return;
-      const controls = focusable();
-      if (!controls.length) { event.preventDefault(); dialog.focus(); return; }
-      const first = controls[0]!;
-      const last = controls[controls.length - 1]!;
-      const active = document.activeElement;
-      if (event.shiftKey && (active === first || !dialog.contains(active))) {
-        event.preventDefault(); last.focus();
-      } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
-        event.preventDefault(); first.focus();
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      inerted.forEach(element => element.removeAttribute('inert'));
-      if (previousFocus?.isConnected) previousFocus.focus();
-    };
-  }, [dialogRef]);
-}
-
 /** 三重逆回転・古代星辰召喚魔法陣（パズドラの召喚陣 × モンストのストライクゲート幾何学） */
 function ArcaneSummonCircles() {
   return (
@@ -247,8 +201,6 @@ function GachaRevealRun({ rarity, onDone }: { rarity: GachaRarity; onDone: () =>
     finished.current = true;
     doneRef.current();
   };
-  const revealDialogRef = useRef<HTMLDivElement>(null);
-  useModalFocusTrap(revealDialogRef, finish);
 
   const totalSec = Math.max(2.6, revealTotalMs(rarity) / 1000);
   const duoRate = Math.min(2.0, Math.max(1.15, (FULLFRAME_CINEMATIC_MOVIES.gachaDuoIntro.durationSec - 2.2) / totalSec));
@@ -462,11 +414,6 @@ function GachaRevealRun({ rarity, onDone }: { rarity: GachaRarity; onDone: () =>
       data-burst={burst || undefined}
       data-tease={tease || undefined}
       data-gacha-reveal
-      ref={revealDialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label="ガチャの演出"
-      tabIndex={-1}
     >
       <div className="gacha-summon-cosmos" aria-hidden="true" />
       <div className="gacha-summon-pillar" aria-hidden="true" />
@@ -613,15 +560,12 @@ function GachaRevealRun({ rarity, onDone }: { rarity: GachaRarity; onDone: () =>
  * 押した操作が「ユーザー操作」になるので、2段目の動画・音も自動再生制限に引っかからない。
  */
 function GachaRevealGate({ onPress, onSkip }: { onPress: () => void; onSkip: () => void }) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  useModalFocusTrap(dialogRef, onSkip);
-
   return (
-    <div ref={dialogRef} className="gacha-reveal-gate" data-gacha-gate role="dialog" aria-modal="true" aria-label="ガチャの演出を始める" tabIndex={-1}>
+    <div className="gacha-reveal-gate" data-gacha-gate role="dialog" aria-modal="true" aria-label="ガチャの演出を始める">
       <div className="gacha-gate-glow" aria-hidden="true" />
       <p className="gacha-gate-lead" aria-hidden="true">STAGE 1</p>
       <p className="gacha-gate-title">ボタンを押せ！</p>
-      <button type="button" className="gacha-gate-push" onClick={onPress} data-gacha-gate-push aria-label="ボタンを押して演出を始める">
+      <button type="button" className="gacha-gate-push" onClick={onPress} data-gacha-gate-push autoFocus aria-label="ボタンを押して演出を始める">
         <span aria-hidden="true">PUSH</span>
       </button>
       <p className="gacha-gate-sub">押すとマナが解放されるよ</p>

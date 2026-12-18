@@ -48,6 +48,7 @@ import { auth, db } from '../firebase';
 import { resolveNickname } from './leaderboard';
 import { isPermissionDenied, toFriendlyFirestoreError, type FirestoreErrorMessages } from './firestoreErrors';
 import { reportError } from './reportError';
+import { dedupe } from './swrCache';
 
 export interface FriendProfile {
   uid: string;
@@ -542,11 +543,14 @@ export async function removeFriend(friendUid: string) {
   }
 }
 
+const friendUidsKey = (uid: string) => `friend_uids:${uid}:load`;
+
 export async function fetchFriendUids(includeMe = true): Promise<string[]> {
   const user = auth.currentUser;
   if (!user) return [];
-  const friends = await fetchFriends();
-  return [...new Set([...(includeMe ? [user.uid] : []), ...friends.map((friend) => friend.uid)])];
+  // 順位表・学習時間表・プロフィールが同時に開いても、フレンド一覧の読み取りは1回にまとめる
+  const uids = await dedupe(friendUidsKey(user.uid), async () => (await fetchFriends()).map((friend) => friend.uid));
+  return [...new Set([...(includeMe ? [user.uid] : []), ...uids])];
 }
 
 export interface FriendCompetitionEntry {

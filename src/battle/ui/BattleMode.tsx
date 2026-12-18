@@ -28,7 +28,7 @@ import {
   createFriendRoom,
   loadBattleRuleOverrides,
 } from '../data/battle';
-import { ensureBattleRankingEntry } from '../data/battleRanking';
+import { ensureBattleRankingEntry, prefetchBattleBoards } from '../data/battleRanking';
 import { battleAudio } from '../audio/battleAudio';
 import { useBattleAudioSettings } from '../hooks/useBattleAudio';
 import { auth } from '../../firebase';
@@ -219,6 +219,8 @@ export function BattleMode({
     // どちらも失敗しても対戦は成立する（既定値で動く）ので待たない
     void loadBattleRuleOverrides();
     void ensureBattleRankingEntry();
+    // ランキングを開いたときすぐ表が出るよう、全国の表と自分の戦績を先に読んでおく
+    prefetchBattleBoards();
   }, []);
 
   // ------------------------------------------------------------

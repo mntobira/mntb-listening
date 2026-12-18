@@ -1,11 +1,12 @@
 import './ranking.css';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, Trophy, RefreshCw, Swords, Shield, Gift, Clock } from 'lucide-react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { FIREBASE_CONFIGURED, USE_EMULATORS, auth } from '../firebase';
 import { LEAGUES, leagueOf, leagueProgress, seasonAt, SEASON_REWARDS, type LeagueId } from '../battle/core/leagues';
-import { fetchBattleRanking, fetchFriendBattleRanking, fetchMyRankingRow, ensureBattleRankingEntry, type BattleRankingRow } from '../battle/data/battleRanking';
+import { fetchFriendBattleRanking, fetchMyRankingRow, ensureBattleRankingEntry, loadBattleBoard, peekBattleBoard, peekMyRankingRow, type BattleBoardRange, type BattleRankingRow } from '../battle/data/battleRanking';
 import { fetchFriendUids } from '../utils/friends';
+import { peekCache, putCache } from '../utils/swrCache';
 import { displayNicknameForNational } from '../utils/nicknamePrivacy';
 import { displaySafeNickname, displaySafePublicText } from '../features/safety/nicknameFilter';
 import { useWithoutBlocked } from '../features/safety/useBlockedFilter';
@@ -39,18 +40,35 @@ export function Leaderboard({ onBack, onBattle, onGacha, initialTab = 'national'
   useEffect(() => onAuthStateChanged(auth, u => { setUid(u?.uid ?? ''); setMe(null); }), []);
   // ★ゲスト・未設定の環境ではサーバーを呼ばない★（通信エラーをコンソールに出さない・無駄な通信をしない）
   useEffect(() => { if (!uid || (!FIREBASE_CONFIGURED && !USE_EMULATORS)) { setSeasonReady(false); return; } clanCall<{ ready: boolean }>('status').then(r => setSeasonReady(r.ready)).catch(() => setSeasonReady(false)); }, [uid]);
+  // 「再読み込み」ボタンを押したときだけ、最近読んだ表があっても読み直す
+  const forceNext = useRef(false);
+  const reload = () => { forceNext.current = true; setRetry(n => n + 1); };
+  // ★2026-12-15 表示を速くした★
+  //   ① 前回の表があれば、通信を待たずにすぐ出して、裏で最新に差し替える（待つのは初回だけ）
+  //   ② 自分の登録確認（ensure）は表の読み込みと同時に走らせる（以前は先に終わるのを待っていた）
+  //   ③ 全国／フレンドの表と自分の戦績も同時に読む
   useEffect(() => {
     if (tab === 'clan' || metric === 'time') return;
-    let alive = true; setLoading(true); setError(''); setRows([]);
+    let alive = true; setError('');
+    const force = forceNext.current; forceNext.current = false;
+    const range = LEAGUES.find(l => l.id === filter); const next = range && LEAGUES[LEAGUES.indexOf(range) + 1];
+    const boardRange: BattleBoardRange | undefined = range ? { min: range.min, max: next?.min } : undefined;
+    const keep = (list: BattleRankingRow[]) => list.filter(r => filter === 'all' || leagueOf(r.rating).id === filter);
+    const cached = uid ? (tab === 'friend' ? peekBattleBoard('friend') : peekBattleBoard('national', boardRange)) : undefined;
+    if (cached) { setRows(keep(cached)); setMe(peekMyRankingRow()); setLoading(false); } else { setRows([]); setLoading(true); }
+    const readBoard = async () => tab === 'friend'
+      ? loadBattleBoard('friend', undefined, await fetchFriendUids(true), force)
+      : loadBattleBoard('national', boardRange, [], force);
     (async () => {
-      if (uid) await ensureBattleRankingEntry();
-      const range = LEAGUES.find(l => l.id === filter); const next = range && LEAGUES[LEAGUES.indexOf(range) + 1];
-      const [list, own] = await Promise.all([
-        tab === 'friend' ? fetchFriendBattleRanking(await fetchFriendUids(true)) : fetchBattleRanking(100, range ? { min: range.min, max: next?.min } : undefined),
-        uid ? fetchMyRankingRow() : Promise.resolve(null),
-      ]);
-      if (alive) { setRows(list.filter(r => filter === 'all' || leagueOf(r.rating).id === filter)); setMe(own); }
-    })().catch(() => { if (alive) setError('順位表を取得できませんでした。接続を確認して再読み込みしてください。'); }).finally(() => { if (alive) setLoading(false); });
+      const ensured = uid ? ensureBattleRankingEntry() : Promise.resolve(false);
+      const [list, own] = await Promise.all([readBoard(), uid ? fetchMyRankingRow() : Promise.resolve(null)]);
+      if (alive) { setRows(keep(list)); setMe(own); }
+      // 今回はじめて登録した人だけ、自分が載った表を読み直す
+      if (uid && await ensured) {
+        const [again, mine] = await Promise.all([loadBattleBoard(tab, tab === 'friend' ? undefined : boardRange, tab === 'friend' ? await fetchFriendUids(true) : [], true), fetchMyRankingRow()]);
+        if (alive) { setRows(keep(again)); setMe(mine); }
+      }
+    })().catch(() => { if (alive && !cached) setError('順位表を取得できませんでした。接続を確認して再読み込みしてください。'); }).finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
   }, [tab, filter, uid, retry, metric]);
   const visible = useWithoutBlocked<BattleRankingRow>(rows);
@@ -67,14 +85,24 @@ export function Leaderboard({ onBack, onBattle, onGacha, initialTab = 'national'
   useEffect(() => {
     if (tab === 'clan' || metric !== 'time') return;
     if (!uid) { setTimeRows([]); setLoading(false); setError(''); return; }
-    let alive = true; setLoading(true); setError(''); setTimeRows([]);
+    let alive = true; setError('');
+    const cacheKey = `time_board:${tab}:${uid}`;
+    const cached = peekCache<(StudyTimeRow & { nickname: string })[]>(cacheKey);
+    if (cached) { setTimeRows(cached); setLoading(false); } else { setTimeRows([]); setLoading(true); }
     (async () => {
-      await refreshPublicStudyTime().catch(logRejection('leaderboard.refreshStudyTime'));
+      // 自分の学習時間の書き込みは、表の読み込みを待たせない（同時に走らせる）
+      const refreshed = refreshPublicStudyTime().catch(logRejection('leaderboard.refreshStudyTime'));
       const list = tab === 'friend' ? await fetchStudyTimeRanking(100, await fetchFriendUids(true)) : await fetchStudyTimeRanking(100);
       const names = list.length ? await fetchFriendBattleRanking(list.map(r => r.uid)).catch(() => [] as BattleRankingRow[]) : [];
       const nameOf = new Map(names.map(n => [n.uid, n.nickname]));
-      if (alive) setTimeRows(list.map(r => ({ ...r, nickname: nameOf.get(r.uid) || '' })));
-    })().catch(() => { if (alive) setError('順位表を取得できませんでした。接続を確認して再読み込みしてください。'); }).finally(() => { if (alive) setLoading(false); });
+      await refreshed;
+      // 書き込みを待たずに読んだ分、自分の行だけは端末の最新値にそろえる（書き込み後に読んだときと同じ値）
+      const mine = Math.min(315360000, readStudyTime(uid).total);
+      const rows = list.map(r => ({ ...r, nickname: nameOf.get(r.uid) || '', profile: r.uid === uid ? { ...r.profile, studySeconds: mine } : r.profile }))
+        .sort((a, b) => b.profile.studySeconds - a.profile.studySeconds);
+      putCache(cacheKey, rows);
+      if (alive) setTimeRows(rows);
+    })().catch(() => { if (alive && !cached) setError('順位表を取得できませんでした。接続を確認して再読み込みしてください。'); }).finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
   }, [tab, uid, retry, metric]);
   const visibleTime = useWithoutBlocked<StudyTimeRow & { nickname: string }>(timeRows);
@@ -90,8 +118,8 @@ export function Leaderboard({ onBack, onBattle, onGacha, initialTab = 'national'
   return <section className="league-hall" data-rating-ranking>
     {/* 2026-10-29 B5：対戦から来たときは、ガチャと同じ形の切替（対戦画面と同じ部品・同じ位置）。上の ← は置かない */}
     {onBattle
-      ? <BattleRankSwitch current="ranking" onBattle={onBattle} side={<button type="button" onClick={() => setRetry(n => n + 1)} disabled={loading} aria-label="ランキングを再読み込み"><RefreshCw size={19}/></button>} />
-      : <header className="league-header"><button type="button" onClick={onBack} aria-label="ホームへ戻る"><ArrowLeft size={20}/></button><div><h1><Trophy size={23}/>ランキング</h1></div><button type="button" onClick={() => setRetry(n => n + 1)} disabled={loading} aria-label="ランキングを再読み込み"><RefreshCw size={19}/></button></header>}
+      ? <BattleRankSwitch current="ranking" onBattle={onBattle} side={<button type="button" onClick={reload} disabled={loading} aria-label="ランキングを再読み込み"><RefreshCw size={19}/></button>} />
+      : <header className="league-header"><button type="button" onClick={onBack} aria-label="ホームへ戻る"><ArrowLeft size={20}/></button><div><h1><Trophy size={23}/>ランキング</h1></div><button type="button" onClick={reload} disabled={loading} aria-label="ランキングを再読み込み"><RefreshCw size={19}/></button></header>}
     {onGacha && <nav className="league-actions" aria-label="ガチャとランキング"><button type="button" onClick={onGacha}><Gift size={18}/>ガチャ</button><button type="button" aria-current="page"><Trophy size={18}/>ランキング</button></nav>}
     {/* ★2026-10-11★ 上：何で競うか（対戦レート／学習時間）、下：だれと（全国／フレンド／マナクラン）。どちらも低く・一覧を広く */}
     <div className="league-metric mt-segment" role="tablist" aria-label="ランキングの種目">

@@ -312,8 +312,6 @@
 .vq-set-label { font-size: 12px; font-weight: 800; color: var(--fd-ink-2); letter-spacing: .04em; }
 .vq-seg { display: flex; flex-wrap: wrap; gap: 6px; }
 .vq-seg > button { flex: 1 0 auto; min-width: 56px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--fd-line); background: #fff; color: var(--fd-ink); font: 700 14px/1 var(--mt-font-body); }
-.vq-seg[data-vocab-set=only] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.vq-seg[data-vocab-set=only] > button { min-width: 0; padding-inline: 4px; white-space: nowrap; font-size: clamp(11px, 3.2vw, 14px); }
 .vq-seg > button[aria-checked=true] { border-color: var(--mt-brand); background: var(--mt-brand-soft); color: #14315f; box-shadow: inset 0 0 0 1px var(--mt-brand); }
 .vq-range-inputs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .vq-range-inputs label { display: inline-flex; align-items: center; gap: 4px; font: 800 14px/1 var(--mt-font-display); color: var(--fd-ink); }
@@ -332,10 +330,15 @@
 .vq-start-box { flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid var(--fd-line); }
 .vq-start-sum { margin: 0; font-size: 12px; color: var(--fd-ink-2); font-variant-numeric: tabular-nums; }
 .vq-start-sum b { color: #2f7a52; }
-.vq-start-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--fd-ink-2); }
-.vq-start-hint button { min-height: 44px; padding: 0 4px; color: var(--mt-brand); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 .vq-start { width: 100%; min-height: 52px; font-size: 16px; gap: 8px; }
 .vq-start:disabled { opacity: .5; }
+.vq-missed-btn { width: 100%; justify-content: center; }
+/* 2026-10-28 青いボタンの下：範囲を全部（✓ 済みも含む）・間違えた語。両方あるときは横に並べて高さを増やさない */
+.vq-start-sub { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.vq-start-sub[data-two] { grid-template-columns: 1fr 1fr; }
+.vq-start-sub > .fd-secondary:disabled { opacity: .5; }
+.vq-start-sub > .fd-secondary { width: 100%; min-height: 44px; justify-content: center; padding: 4px 8px; font-size: 13px; line-height: 1.25; text-align: center; white-space: normal; }
+.vq-start-sub > .fd-secondary svg { flex-shrink: 0; }
 .vq-bar { flex: 1; position: relative; height: 10px; border-radius: 99px; background: #eee4d2; }
 .vq-bar i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: #f6b93b; }
 .vq-bar small { position: absolute; right: 0; top: 14px; font-size: 12px; font-weight: 700; color: #2f7a52; }
@@ -391,18 +394,6 @@
 
 /* 2026-10-02 D2：範囲を選ぶ画面 → 単語帳 の2段階 */
 .fd-range { gap: 12px; }
-.fd-range-head h2 { margin: 0; font: 900 20px/1.3 var(--mt-font-display, inherit); color: var(--fd-ink); }
-.fd-range-head p { margin: 4px 0 0; font-size: 13px; color: var(--fd-ink-2); }
-.fd-range-list { display: flex; flex-direction: column; gap: 10px; }
-.fd-range-list button { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "title go" "meter go"; align-items: center; gap: 8px 10px; min-height: 76px; padding: 12px 14px; border: 1.5px solid var(--fd-line); border-radius: 18px; background: var(--fd-card); text-align: left; box-shadow: 0 3px 0 var(--fd-line); }
-.fd-range-list button[aria-checked=true] { border-color: #ad6f88; box-shadow: 0 3px 0 #ad6f88; }
-.fd-range-list button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--fd-line); }
-.fd-range-title { grid-area: title; display: flex; flex-direction: column; gap: 2px; }
-.fd-range-title strong { font: 800 16px/1.3 var(--mt-font-body); color: var(--fd-ink); }
-.fd-range-title small { font-size: 12px; font-weight: 700; color: var(--fd-ink-2); }
-.fd-range-meter { grid-area: meter; height: 6px; border-radius: 999px; background: #eee3d0; overflow: hidden; }
-.fd-range-meter i { display: block; height: 100%; background: #ad6f88; border-radius: inherit; }
-.fd-range-go { grid-area: go; font-size: 28px; line-height: 1; color: var(--fd-ink-2); }
 .fd-book-head { flex-shrink: 0; display: flex; align-items: center; gap: 8px; min-width: 0; }
 .fd-book-head strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--fd-ink); }
 .fd-book-head small { flex: none; font-size: 12px; color: var(--fd-ink-2); }
@@ -410,23 +401,8 @@
 
 /* ★単語帳は2画面（2026-10-05）★ ① 絞る画面（単語は出さない）② 学ぶ画面（単語だけ） */
 .fd-range { display: flex; flex-direction: column; min-height: 0; gap: 0; }
-.fd-range-scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
-.fd-range-step { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
-.fd-range-step legend { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font: 800 14px/1.3 var(--mt-font-body); color: var(--fd-ink); }
-.fd-range-step legend b { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 999px; background: #ad6f88; color: #fff; font-size: 12px; }
-.fd-range-list button { grid-template-columns: 1fr; grid-template-areas: "title" "meter"; min-height: 60px; padding: 10px 14px; }
-.fd-range-custom { padding: 8px 10px; border: 1px dashed var(--fd-line); border-radius: 12px; background: #fff; }
-.fd-range-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
-.fd-range-levels > button { position: relative; min-height: 52px; padding: 6px 10px 9px; border: 1.5px solid var(--fd-line); border-radius: 12px; background: var(--fd-card); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; overflow: hidden; text-align: left; }
-.fd-range-levels > button > span { font: 800 13px/1.3 var(--mt-font-body); color: var(--fd-ink); }
-.fd-range-levels > button > small { font-size: 12px; font-weight: 700; color: var(--fd-ink-2); }
-.fd-range-levels > button > i { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, var(--mt-done, #3e8e63) var(--p), #eee4d2 var(--p)); }
-.fd-range-levels > button[aria-checked=true] { border-color: #ad6f88; background: #fdf2f6; box-shadow: inset 0 0 0 1px #ad6f88; }
 .fd-range-conds { display: grid; gap: 8px; }
 .fd-range-conds .fd-check { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--fd-line); border-radius: 12px; background: #fff; font-size: 14px; font-weight: 700; }
-.fd-range-start { flex-shrink: 0; padding-top: 8px; border-top: 1px solid var(--fd-line); }
-.fd-range-go-btn { width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 16px; background: #2c3e50; color: #fff; font: 800 16px/1.3 var(--mt-font-body); box-shadow: 0 3px 0 #1b2631; padding: 0 12px; }
-.fd-range-go-btn:disabled { background: #b8c0c6; box-shadow: none; }
 .fd-book .fd-book-head { min-height: 48px; }
 .fd-book .fd-range-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #ad6f88; background: #fdf2f6; color: #7a3f58; font-weight: 800; font-size: 13px; flex-shrink: 0; }
 .fd-book-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }

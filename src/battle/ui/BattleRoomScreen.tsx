@@ -333,7 +333,7 @@ export function BattleRoomScreen({
   // 待機
   // ------------------------------------------------------------
   if (room.status === 'waiting') {
-    if (!room.joinCode) return <BattleShell className="arena-matching"><BattleTitle subtitle="全国対戦・開始準備"/><ArenaFighters matched/>{opponent && <OpponentCard uid={opponent.uid} nickname={opponent.nickname} photoURL={opponent.photoURL} rating={opponent.rating} mask />}<p className="text-center font-bold">2人がそろいました。まもなくスタート</p>{error && <BattleNotice message={error}/>}{error && <BattleButton onClick={start}>開始を再試行</BattleButton>}<BattleButton variant="ghost" onClick={()=>{leave();onExit();}}>対戦を終了する</BattleButton></BattleShell>;
+    if (!room.joinCode) return <BattleShell className="arena-matching arena-ready"><BattleTitle subtitle="全国対戦・開始準備"/><ArenaFighters matched/>{opponent && <OpponentCard uid={opponent.uid} nickname={opponent.nickname} photoURL={opponent.photoURL} rating={opponent.rating} mask />}<p className="text-center font-bold">2人がそろいました。まもなくスタート</p>{error && <BattleNotice message={error}/>}{error && <BattleButton onClick={start}>開始を再試行</BattleButton>}<BattleButton variant="ghost" onClick={()=>{leave();onExit();}}>対戦を終了する</BattleButton></BattleShell>;
     return (
       <BattleLobby
         room={room}

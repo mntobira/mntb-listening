@@ -52,14 +52,6 @@ describe('ガチャ演出の2段階（2026-12-15）：ボタンを押せ！ → 
     const gate = src.slice(src.indexOf('function GachaRevealGate'), src.indexOf('export function GachaReveal('));
     expect(gate).not.toContain('rarity');
     expect(gate).toContain('結果を見る');
-    expect(gate).toContain('aria-modal="true"');
-    expect(src).toContain('function useModalFocusTrap');
-    expect(src).toContain("event.key !== 'Tab'");
-    expect(src).toContain("event.key === 'Escape'");
-    expect(src).toContain("sibling.setAttribute('inert', '')");
-    expect(src).toContain('while (branch.parentElement)');
-    expect(src).toContain('inerted.forEach(element => element.removeAttribute(\'inert\'))');
-    expect(src).toContain('aria-label="ガチャの演出"');
   });
   it('2段目は今までの確定演出のまま（ゲージ5本・結果を見る）', () => {
     expect(src).toContain('REVEAL_ORDER.map(');

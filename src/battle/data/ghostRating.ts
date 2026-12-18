@@ -6,6 +6,7 @@
 import { getFunctions, httpsCallable, connectFunctionsEmulator } from 'firebase/functions';
 import { auth, FIREBASE_CONFIGURED, USE_EMULATORS } from '../../firebase';
 import type { BattleOutcome } from '../core/types';
+import { invalidateBattleRankingCache } from './battleRanking';
 
 let fns: ReturnType<typeof getFunctions> | null = null;
 function functions() {
@@ -20,6 +21,8 @@ export async function applyGhostRating(input: {
   try {
     const res = await httpsCallable<typeof input, { before: number; after: number }>(functions(), 'ghostMatch')(input);
     const { before, after } = res.data ?? {};
-    return Number.isFinite(before) && Number.isFinite(after) ? { before, after } : null;
+    if (!(Number.isFinite(before) && Number.isFinite(after))) return null;
+    invalidateBattleRankingCache(); // サーバーでレートが動いた。前回の表・戦績は古い
+    return { before, after };
   } catch { return null; }
 }
