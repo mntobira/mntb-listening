@@ -87,6 +87,8 @@ import { nextRating, RATING_INITIAL } from '../core/battleCore';
 import type { BattleOutcome } from '../core/types';
 import { COL_RANKING } from './battle';
 import { safeBattlePhotoUrl } from './battleShared';
+import { cacheAgeMs, dedupe, dropCache, dropCacheByPrefix, peekCache, putCache } from '../../utils/swrCache';
+import { logRejection } from '../../utils/reportError';
 
 /** レート1回あたりの変化量の上限（ルール側と必ず同じ値にすること） */
 export const RATING_MAX_DELTA = 60;
@@ -185,7 +187,7 @@ export async function applyRatingResult(
       );
 
       return { before: current, after };
-    });
+    }).then((change) => { invalidateBattleRankingCache(); return change; });
   } catch {
     // レートが書けなくても対戦結果の表示は成立させる
     return null;
@@ -194,22 +196,25 @@ export async function applyRatingResult(
 
 /**
  * 対戦ランキングに自分を登録する（0戦でも載せる）。
+ * 新しく作ったときだけ true を返す（呼び出し側が表を読み直すかどうかの判断に使う）。
  *
  * ★参加登録を分けている理由★
  * 「1戦もしていないと自分の名前が出ない」と、
  * ランキングが自分に関係ない表に見えてしまう。
  * 既存の leaderboard も同じ理由で0ptでも掲載している。
  */
-export async function ensureBattleRankingEntry(): Promise<void> {
+export async function ensureBattleRankingEntry(): Promise<boolean> {
   const user = auth.currentUser;
-  if (!user) return;
+  if (!user) return false;
   const ref = doc(db, COL_RANKING, user.uid);
   try {
     const snap = await getDoc(ref);
-    if (snap.exists()) return;
+    if (snap.exists()) return false;
+    let created = false;
     await runTransaction(db, async (tx) => {
       const again = await tx.get(ref);
       if (again.exists()) return;
+      created = true;
       tx.set(ref, {
         uid: user.uid,
         nickname: resolveNickname(),
@@ -222,22 +227,55 @@ export async function ensureBattleRankingEntry(): Promise<void> {
         updatedAt: serverTimestamp(),
       });
     });
+    if (created) invalidateBattleRankingCache();
+    return created;
   } catch {
     // 登録に失敗しても対戦自体はできる
+    return false;
   }
+}
+
+/** ドキュメント → 行。Timestamp は JSON に保存できないのでここで落とす（表示には使っていない） */
+const toRow = (id: string, data: object): BattleRankingRow => {
+  const { updatedAt: _dropped, ...rest } = data as BattleRankingRow;
+  return { ...rest, uid: id };
+};
+
+const myRowKey = (uid: string) => `battle_my_row:${uid}`;
+const BOARD_PREFIX = 'battle_board:';
+
+/**
+ * レートが動いた直後に呼ぶ。自分の戦績と順位表の「前回の結果」を捨てる。
+ * （15秒以内の読み直し省略や、画面を開いた瞬間の前回表示で、試合前のレートが出ないように）
+ */
+export function invalidateBattleRankingCache(): void {
+  const uid = auth.currentUser?.uid;
+  if (uid) dropCache(myRowKey(uid));
+  dropCacheByPrefix(BOARD_PREFIX);
+}
+
+/** 前回読んだ自分の戦績（無ければ null）。画面を開いた瞬間の表示用で、必ず fetchMyRankingRow で読み直すこと */
+export function peekMyRankingRow(): BattleRankingRow | null {
+  const uid = auth.currentUser?.uid;
+  return uid ? peekCache<BattleRankingRow>(myRowKey(uid)) ?? null : null;
 }
 
 /** 自分の戦績 */
 export async function fetchMyRankingRow(): Promise<BattleRankingRow | null> {
   const uid = auth.currentUser?.uid;
   if (!uid) return null;
-  try {
-    const snap = await getDoc(doc(db, COL_RANKING, uid));
-    if (!snap.exists()) return null;
-    return { uid, ...(snap.data() as object) } as BattleRankingRow;
-  } catch {
-    return null;
-  }
+  // ホーム・プロフィール・ランキングが同時に開いても、読み取りは1回にまとめる
+  return dedupe(myRowKey(uid) + ':load', async () => {
+    try {
+      const snap = await getDoc(doc(db, COL_RANKING, uid));
+      if (!snap.exists()) return null;
+      const row = toRow(uid, snap.data() as object);
+      putCache(myRowKey(uid), row);
+      return row;
+    } catch {
+      return null;
+    }
+  });
 }
 
 /** 対戦ランキング（レート上位） */
@@ -246,7 +284,7 @@ export async function fetchBattleRanking(max = 50, range?: { min: number; max?: 
     const snap = await getDocs(
       query(collection(db, COL_RANKING), orderBy('rating', 'desc'), ...(range ? [where('rating', '>=', range.min), ...(range.max == null ? [] : [where('rating', '<', range.max)])] : []), limit(max)),
     );
-    return snap.docs.map((d) => ({ uid: d.id, ...(d.data() as object) } as BattleRankingRow));
+    return snap.docs.map((d) => toRow(d.id, d.data() as object));
   } catch (error) {
     throw error;
   }
@@ -269,21 +307,69 @@ export async function fetchFriendBattleRanking(
   const chunks: string[][] = [];
   for (let i = 0; i < targets.length; i += 10) chunks.push(targets.slice(i, i + 10));
 
-  const rows: BattleRankingRow[] = [];
-  for (const chunk of chunks) {
-    try {
-      const snap = await getDocs(
-        query(collection(db, COL_RANKING), where('uid', 'in', chunk)),
-      );
-      for (const d of snap.docs) {
-        rows.push({ uid: d.id, ...(d.data() as object) } as BattleRankingRow);
+  // ★10人ずつの問い合わせは互いに関係ないので同時に投げる（以前は1組ずつ順番に待っていた）★
+  const parts = await Promise.all(
+    chunks.map(async (chunk) => {
+      try {
+        const snap = await getDocs(query(collection(db, COL_RANKING), where('uid', 'in', chunk)));
+        return snap.docs.map((d) => toRow(d.id, d.data() as object));
+      } catch {
+        // 一部が読めなくても、読めた分だけ表示する
+        return [] as BattleRankingRow[];
       }
-    } catch {
-      // 一部が読めなくても、読めた分だけ表示する
-    }
-  }
+    }),
+  );
+  const rows = parts.flat();
 
   return rows.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+}
+
+// ------------------------------------------------------------------
+// 順位表の「前回の結果をすぐ出す」仕組み（2026-12-15）
+// ------------------------------------------------------------------
+// 開くたびに通信が終わるまで骨組みだけ、をやめる。
+//   peekBattleBoard … 前回の表（無ければ undefined）。画面を開いた瞬間に出す
+//   loadBattleBoard … 最新を読む。直前（15秒以内）に読んでいればそれを返す。同時に呼ばれても通信は1回
+//   prefetchBattleBoards … 対戦画面を開いたときに、ランキングの表を先に読んでおく
+export type BattleBoardScope = 'national' | 'friend';
+export interface BattleBoardRange { min: number; max?: number }
+/** この時間内に読んだ表は、読み直さずそのまま使う */
+export const BOARD_FRESH_MS = 15_000;
+/** 全国の表は上位何人まで載せるか（画面の説明文「上位100名」と同じ） */
+export const BOARD_SIZE = 100;
+
+export function battleBoardKey(scope: BattleBoardScope, range?: BattleBoardRange, uid = auth.currentUser?.uid ?? ''): string {
+  return `${BOARD_PREFIX}${scope}:${scope === 'friend' ? uid : ''}:${range?.min ?? ''}-${range?.max ?? ''}`;
+}
+
+export function peekBattleBoard(scope: BattleBoardScope, range?: BattleBoardRange): BattleRankingRow[] | undefined {
+  return peekCache<BattleRankingRow[]>(battleBoardKey(scope, range));
+}
+
+/** @param friendUids scope が 'friend' のときの対象（自分を含めてよい） */
+export function loadBattleBoard(
+  scope: BattleBoardScope,
+  range?: BattleBoardRange,
+  friendUids: readonly string[] = [],
+  force = false,
+): Promise<BattleRankingRow[]> {
+  const key = battleBoardKey(scope, range);
+  if (!force && cacheAgeMs(key) < BOARD_FRESH_MS) {
+    const hit = peekCache<BattleRankingRow[]>(key);
+    if (hit) return Promise.resolve(hit);
+  }
+  return dedupe(`${key}:load`, async () => {
+    const rows = scope === 'friend' ? await fetchFriendBattleRanking(friendUids) : await fetchBattleRanking(BOARD_SIZE, range);
+    putCache(key, rows);
+    return rows;
+  });
+}
+
+/** ランキングを開く前の先読み。失敗しても何もしない（開いたときに普通に読み直す） */
+export function prefetchBattleBoards(): void {
+  if (!auth.currentUser) return;
+  void loadBattleBoard('national').catch(logRejection('battle.prefetchBoard'));
+  void fetchMyRankingRow();
 }
 
 /**

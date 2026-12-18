@@ -229,7 +229,7 @@ export function BattleAiRoomScreen({
   if (b.phase === 'ready' && ghost) {
     // 人間どうしの全国対戦の開始準備画面（BattleRoomScreen）と同じ見た目
     return (
-      <BattleShell className="arena-matching">
+      <BattleShell className="arena-matching arena-ready">
         <BattleTitle subtitle="全国対戦・開始準備" />
         <ArenaFighters matched />
         <OpponentCard nickname={b.opponent.nickname} photoURL={b.opponent.photoURL} rating={b.opponent.rating} mask isAi />

@@ -433,6 +433,7 @@
 .tpl-speed-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #e2e8f0; }
 .tpl-speed-btn[aria-pressed="true"] { border-color: #1f3566; background: #1f3566; color: #fff; box-shadow: 0 2px 0 #122040; }
 .tpl-speed-btn:focus-visible, .tpl-play-btn:focus-visible { outline: 3px solid #3d5a99; outline-offset: 2px; }
+.tpl-audio-fail { margin: 0; border: 1px solid #e7b4b4; border-radius: 10px; background: #fff4f4; padding: 8px 10px; font-size: 13px; font-weight: 700; line-height: 1.5; color: #8a1f1f; }
 .tpl-audio-guide { margin: 0; font-size: 13px; line-height: 1.5; color: #475569; }
 .tpl-track-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .tpl-track-grid.is-single { grid-template-columns: minmax(0, 1fr); }

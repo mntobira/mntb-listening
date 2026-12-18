@@ -90,6 +90,8 @@ export interface SpeakOptions {
   rate?: number;
   /** 読み終わり（または中断）で1回だけ呼ばれる */
   onEnd?: () => void;
+  /** 最初の発話が実際に鳴り始めたとき（端末が黙って無視していないかの判定用） */
+  onStart?: () => void;
 }
 
 /** 対話1行ぶん。who は話者ラベル（'A' / 'B'）。 */
@@ -154,6 +156,7 @@ export function speak(id: string, text: string, times = 1, opts: SpeakOptions = 
     u.rate = opts.rate ?? 1;
     const voice = pickEnglishVoice();
     if (voice) u.voice = voice;
+    if (index === 0 && opts.onStart) u.onstart = opts.onStart;
     if (index === total - 1) {
       u.onend = finish;
       u.onerror = finish;
@@ -237,6 +240,7 @@ export function speakDialogue(
       u.rate = opts.rate ?? 1;
       u.pitch = item.pitch;
       if (item.voice) u.voice = item.voice;
+      if (index === 0 && opts.onStart) u.onstart = opts.onStart;
       if (index === queue.length - 1) {
         u.onend = finish;
         u.onerror = finish;

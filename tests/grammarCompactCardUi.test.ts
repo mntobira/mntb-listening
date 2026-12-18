@@ -7,7 +7,7 @@
  *   3. すでに旧UIで解いていたユーザーの保存データ（`solved_problems_v1_*` / `stage_records_v1_*` /
  *      `unit_stats_v1_*` / `quiz_answers_*` / `quiz_run_*` / `review_focus_v1`）をそのまま読め、
  *      新UIで採点した記録も同じキー形式で積み上がること
- *   4. アプリ内のお知らせ（`UPDATE_NOTICES`）の先頭に今回の解説強化と記録引き継ぎの案内が入っていること
+ *   4. アプリ内のお知らせ（`UPDATE_NOTICES`）に今回の解説強化と記録引き継ぎの案内が入っていること
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import React from 'react';
@@ -278,13 +278,14 @@ describe('英文法・TOEIC カードUI＆個別詳細解説・過去データ�
     expect(toeicDetailHtml).toContain('要点');
   });
 
-  it('アプリ内のお知らせ（UPDATE_NOTICES）の先頭に解説強化・手がかりマーカーと学習記録引き継ぎの案内があり、未読バッジに反映される', () => {
-    const latest = UPDATE_NOTICES[0];
-    expect(latest.id).toBe('2026-11-16-01');
-    expect(latest.title).toContain('手がかりマーカー');
-    expect(latest.items.join(' ')).toContain('そのまま引き継がれます');
+  it('アプリ内のお知らせ（UPDATE_NOTICES）に解説強化・手がかりマーカーと学習記録引き継ぎの案内があり、未読バッジに反映される', () => {
+    // 2026-12-15：新しいお知らせが先頭に増えていくので、先頭ではなく id で探す
+    const target = UPDATE_NOTICES.find((n) => n.id === '2026-11-16-01');
+    expect(target).toBeDefined();
+    expect(target!.title).toContain('手がかりマーカー');
+    expect(target!.items.join(' ')).toContain('そのまま引き継がれます');
 
-    const previousIds = UPDATE_NOTICES.slice(1).map((n) => n.id);
+    const previousIds = UPDATE_NOTICES.filter((n) => n.id !== target!.id).map((n) => n.id);
     store.set('update_notices_read_v1', JSON.stringify(previousIds));
     expect(unreadNoticeCount()).toBe(1);
     markAllNoticesRead();

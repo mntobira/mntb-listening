@@ -25,7 +25,7 @@ import {
   levelOf,
   type GrowthProgress,
   } from '../core/growth';
-import { fetchMyRankingRow, ratingTitle } from '../data/battleRanking';
+import { fetchMyRankingRow, peekMyRankingRow, ratingTitle } from '../data/battleRanking';
 import { play, primeAudio, setSfxEnabled, sfxEnabled } from './feedback';
 import {
   AMBER,
@@ -51,14 +51,14 @@ export type ProfileTab = 'outfit' | 'badges' | 'stats' | 'gacha';
 
 export function BattleProfile({ onBack, initialTab = 'outfit', standalone = false, onMissions }: { onBack: () => void; initialTab?: ProfileTab; standalone?: boolean; onMissions?: () => void; key?: string }) {
   const { progress, uid } = useGrowthProgress();
-  const [rating, setRating] = useState<number>(1500);
+  const [rating, setRating] = useState<number>(() => peekMyRankingRow()?.rating ?? 1500);
   const [tab, setTab] = useState<ProfileTab>(initialTab);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
-    setRating(1500);
+    setRating(peekMyRankingRow()?.rating ?? 1500);
     void fetchMyRankingRow().then((r) => alive && r && setRating(r.rating)).catch(logRejection('battle.profile.fetchRanking'));
     return () => {
       alive = false;

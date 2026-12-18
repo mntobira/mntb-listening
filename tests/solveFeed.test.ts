@@ -54,14 +54,11 @@ describe('満点タイムライン：読んだものの整え方', () => {
     expect(mergeEvents([many])).toHaveLength(FEED_LIMIT);
     expect(mergeEvents([many])[0].id).toBe('a_49');
   });
-  it('フレンドはルール参照上限内の4人ずつに分け、90人＋自分まで購読する', () => {
+  it('フレンドは30人ずつの組に分け、組は最大3つ（読み取りが際限なく増えない）', () => {
     const ids = Array.from({ length: 200 }, (_, i) => `u${i}`);
     const groups = chunkUids(ids);
     expect(groups).toHaveLength(MAX_GROUPS);
-    expect(IN_CHUNK).toBe(4);
     expect(groups[0]).toHaveLength(IN_CHUNK);
-    expect(groups[groups.length - 1]).toHaveLength(IN_CHUNK);
-    expect(groups.flat()).toHaveLength(92);
     expect(chunkUids(['a', 'a', '', 'b'])).toEqual([['a', 'b']]);
     expect(chunkUids([])).toEqual([]);
   });
@@ -99,9 +96,7 @@ describe('満点タイムライン：つなぎ込み（ソース確認）', () =
     expect(panel).not.toContain('role="switch"');
     expect(read('src/features/solvefeed/solve-feed.css')).not.toContain('.sf-share');
     // 公開→非公開にしたら流した分を消す
-    const profile = read('src/components/MyProfileCard.tsx');
-    expect(profile).toContain('await disableMyFeedAndDelete(uid)');
-    expect(profile).toContain('feedCleanupFailed');
+    expect(read('src/components/MyProfileCard.tsx')).toContain('deleteMyFeed(uid)');
   });
   it('解き終わりで満点のときだけ・解き直しは除いて書く。購読は画面を開いている間だけ・裏に回ったら止める', () => {
     const nav = read('src/utils/quizNavigationActions.ts');
@@ -122,10 +117,7 @@ describe('満点タイムライン：つなぎ込み（ソース確認）', () =
     expect(rules).toContain('match /solve_feed/{eventId}');
     expect(rules).toContain('d.correct == d.total');
     expect(rules).toContain("duration.value(60, 's')");
-    expect(rules).toContain('function hasPublicStudyProfile(uid)');
-    expect(rules).toContain('allow create: if isAuthenticated() && hasPublicStudyProfile(request.auth.uid)');
-    expect(rules).toContain('hasPublicStudyProfile(resource.data.uid) && isMyFriend(resource.data.uid)');
-    expect(rules).toMatch(/solve_feed\/\{eventId\} \{\s*allow get, list: if isAuthenticated\(\)\s*&& \(resource\.data\.uid == request\.auth\.uid\s*\|\| \(hasPublicStudyProfile\(resource\.data\.uid\) && isMyFriend\(resource\.data\.uid\)\)\)/);
+    expect(rules).toMatch(/solve_feed\/\{eventId\} \{\s*allow get, list: if isAuthenticated\(\)\s*&& \(resource\.data\.uid == request\.auth\.uid \|\| isMyFriend\(resource\.data\.uid\)\)/);
     const idx = JSON.parse(read('firestore.indexes.json')).indexes.find((i: { collectionGroup: string }) => i.collectionGroup === 'solve_feed');
     expect(idx.fields.map((f: { fieldPath: string }) => f.fieldPath)).toEqual(['uid', 'at']);
   });

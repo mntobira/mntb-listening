@@ -45,28 +45,6 @@ export function isSharing(uid: string | null | undefined): boolean {
 }
 
 const lastWrite = new Map<string, number>();
-const blockedFeedWriters = new Set<string>();
-const activeFeedWrites = new Map<string, Set<Promise<unknown>>>();
-
-function runFeedWrite<T>(uid: string, write: () => Promise<T>): Promise<T | null> {
-  if (blockedFeedWriters.has(uid) || !isSharing(uid)) return Promise.resolve(null);
-  const pending = Promise.resolve().then(() => {
-    if (blockedFeedWriters.has(uid) || !isSharing(uid)) return null;
-    return write();
-  });
-  const writes = activeFeedWrites.get(uid) ?? new Set<Promise<unknown>>();
-  writes.add(pending);
-  activeFeedWrites.set(uid, writes);
-  const remove = () => {
-    writes.delete(pending);
-    if (writes.size === 0) activeFeedWrites.delete(uid);
-  };
-  void pending.then(remove, remove);
-  return pending;
-}
-
-/** 公開を再開したときだけ呼び、非公開中の投稿ロックを解除する。 */
-export function allowMyFeedWrites(uid: string): void { blockedFeedWriters.delete(uid); }
 
 export interface PublishInput { chapterId: string; roundKey: string; unit: string; round: string | null; correct: number; total: number }
 
@@ -81,8 +59,7 @@ export async function publishPerfect(i: PublishInput, now = Date.now()): Promise
   if (now - prev < WRITE_GAP_MS) return 'throttled';
   lastWrite.set(id, now);
   try {
-    const written = await runFeedWrite(user.uid, () => setDoc(doc(db, SOLVE_FEED, id), { uid: user.uid, nickname: resolveNickname(), ...ev, at: serverTimestamp() }));
-    if (written === null) { lastWrite.delete(id); return 'off'; }
+    await setDoc(doc(db, SOLVE_FEED, id), { uid: user.uid, nickname: resolveNickname(), ...ev, at: serverTimestamp() });
     return 'posted';
   } catch {
     lastWrite.delete(id); // 失敗したら次回はすぐ試せる。ルール更新前の permission-denied でも学習は止めない
@@ -103,8 +80,7 @@ export async function publishTitle(badgeId: string, label: string): Promise<'pos
   if (lastWrite.has(id)) return 'failed';
   lastWrite.set(id, Date.now());
   try {
-    const written = await runFeedWrite(user.uid, () => setDoc(doc(db, SOLVE_FEED, id), { uid: user.uid, nickname: resolveNickname(), kind: 'title', ...ev, at: serverTimestamp() }));
-    if (written === null) { lastWrite.delete(id); return 'off'; }
+    await setDoc(doc(db, SOLVE_FEED, id), { uid: user.uid, nickname: resolveNickname(), kind: 'title', ...ev, at: serverTimestamp() });
     return 'posted';
   } catch {
     lastWrite.delete(id);
@@ -138,8 +114,7 @@ export async function publishStudyTime(todaySeconds: number, now = Date.now()): 
   const before = readPostedStudy(user.uid, day);
   writePostedStudy(user.uid, day, min);
   try {
-    const written = await runFeedWrite(user.uid, () => setDoc(doc(db, SOLVE_FEED, studyEventId(user.uid, day)), { uid: user.uid, nickname: resolveNickname(), kind: 'study', day, minutes: min, at: serverTimestamp() }));
-    if (written === null) { writePostedStudy(user.uid, day, before); return 'off'; }
+    await setDoc(doc(db, SOLVE_FEED, studyEventId(user.uid, day)), { uid: user.uid, nickname: resolveNickname(), kind: 'study', day, minutes: min, at: serverTimestamp() });
     return 'posted';
   } catch {
     writePostedStudy(user.uid, day, before);
@@ -171,24 +146,13 @@ export function subscribeSolveFeed(uids: readonly string[], onChange: (events: S
   return () => unsubs.forEach((u) => u());
 }
 
-/** 自分が流した分を500件ずつ、残りがなくなるまで消す。 */
+/** 自分が流した分をすべて消す（プロフィールを非公開にしたとき・アカウント削除のとき） */
 export async function deleteMyFeed(uid: string): Promise<void> {
-  while (true) {
-    const snap = await getDocs(query(collection(db, SOLVE_FEED), where('uid', '==', uid), limit(500)));
-    if (snap.empty) return;
-    const batch = writeBatch(db);
-    snap.docs.forEach((d) => batch.delete(d.ref));
-    await batch.commit();
-  }
-}
-
-/** 新規投稿を即時停止し、進行中の書き込みを待ってから全投稿を削除する。 */
-export async function disableMyFeedAndDelete(uid: string): Promise<void> {
-  blockedFeedWriters.add(uid);
-  while (activeFeedWrites.has(uid)) {
-    await Promise.allSettled([...activeFeedWrites.get(uid)!]);
-  }
-  await deleteMyFeed(uid);
+  const snap = await getDocs(query(collection(db, SOLVE_FEED), where('uid', '==', uid), limit(500)));
+  if (snap.empty) return;
+  const batch = writeBatch(db);
+  snap.docs.forEach((d) => batch.delete(d.ref));
+  await batch.commit();
 }
 
 /** 1件だけ消す（使っていないが、将来「この投稿を消す」を付けるとき用に deleteDoc を通す口を残す） */

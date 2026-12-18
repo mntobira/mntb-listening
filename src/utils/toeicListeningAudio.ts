@@ -27,6 +27,8 @@ let loadingIndex: Promise<ToeicAudioIndex> | null = null;
 let currentAudio: HTMLAudioElement | null = null;
 let currentTrackKey: string | null = null;
 let currentEndCallback: (() => void) | null = null;
+/** 再生のたび／停止のたびに進める。古い再生の遅れて届いた終了イベントを無視するための世代番号 */
+let playSeq = 0;
 
 export function toeicListeningAudioUrl(trackId: string, rev = ''): string | null {
   if (!/^tpl_r\d{2}_(?:p2_q[1-6]|p3|p4)$/.test(trackId)) return null;
@@ -65,6 +67,7 @@ export function getPlayingToeicTrack(): string | null {
 }
 
 export function stopToeicListeningAudio(): void {
+  playSeq += 1;
   const cb = currentEndCallback;
   currentEndCallback = null;
   currentTrackKey = null;
@@ -89,7 +92,15 @@ export interface PlayToeicTrackInput {
   fallbackScript: string;
   rate?: number;
   onEnd?: () => void;
+  /**
+   * 音を出せなかったときに1回だけ呼ばれる（端末が読み上げに非対応／鳴り始めなかった）。
+   * 呼ばれた時点で再生状態は既に解除済み。無反応に見えないよう、UI が理由を表示するために使う。
+   */
+  onFail?: () => void;
 }
+
+/** 読み上げを依頼してから、この時間内に鳴り始めなければ「鳴らない端末」とみなす */
+export const TOEIC_TTS_START_TIMEOUT_MS = 4000;
 
 /**
  * トラックを再生する（収録済み MP3 優先 → 失敗または未収録時は Web Speech API）。
@@ -99,6 +110,7 @@ export function playToeicListeningTrack(input: PlayToeicTrackInput): 'mp3' | 'tt
   const rate = input.rate && Number.isFinite(input.rate) ? input.rate : 1.0;
   stopToeicListeningAudio();
   pauseAllAudio();
+  const mySeq = playSeq;
 
   const finish = () => {
     if (currentTrackKey !== input.trackId) return;
@@ -116,10 +128,33 @@ export function playToeicListeningTrack(input: PlayToeicTrackInput): 'mp3' | 'tt
     }
     currentTrackKey = input.trackId;
     currentEndCallback = input.onEnd ?? null;
+    let started = false;
+    const watchdog = setTimeout(() => {
+      // 依頼したのに鳴り始めない（Android の WebView などで黙って捨てられる）→ 無反応にせず失敗を知らせる
+      if (started || mySeq !== playSeq) return;
+      stopToeicListeningAudio();
+      input.onFail?.();
+    }, TOEIC_TTS_START_TIMEOUT_MS);
+    const opts = {
+      rate,
+      onStart: () => {
+        started = true;
+        clearTimeout(watchdog);
+      },
+      onEnd: () => {
+        clearTimeout(watchdog);
+        if (mySeq !== playSeq) return; // 停止・再生し直し済みの古い通知は無視
+        // 鳴らずに終わった（onerror が即時に来た）場合も失敗として知らせる
+        const failedSilently = !started;
+        finish();
+        if (failedSilently) input.onFail?.();
+      },
+    };
     const ok = input.turns && input.turns.length > 0
-      ? speakDialogue(`toeic_${input.trackId}`, [...input.turns], 1, { rate, onEnd: finish })
-      : speak(`toeic_${input.trackId}`, input.fallbackScript, 1, { rate, onEnd: finish });
+      ? speakDialogue(`toeic_${input.trackId}`, [...input.turns], 1, opts)
+      : speak(`toeic_${input.trackId}`, input.fallbackScript, 1, opts);
     if (!ok) {
+      clearTimeout(watchdog);
       currentTrackKey = null;
       currentEndCallback = null;
       return null;

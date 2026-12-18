@@ -50,6 +50,7 @@ import { logRejection } from './reportError';
 import { asErrorLike } from './errorLike';
 import { trackError, trackEvent } from './analytics';
 import { requireLocalStorage } from './safeLocalStorage';
+import { clearSwrCache } from './swrCache';
 // 既存の呼び出し側（import { SignInMethod } from './googleAuth'）のため再公開する
 export type { GoogleSignInOutcome, SignInMethod } from './authTypes';
 
@@ -207,6 +208,7 @@ export async function signOutGoogle(): Promise<void> {
   }
   const uid = auth.currentUser?.uid;
   await signOut(auth);
+  clearSwrCache(); // 順位表などの「前回の結果」は、この端末に残さない
   if (uid) {
     try {
       requireLocalStorage().removeItem(profileKey(uid));

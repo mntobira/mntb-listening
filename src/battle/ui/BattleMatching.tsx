@@ -354,7 +354,7 @@ export function BattleMatching({
       <BattleShell className="arena-matching">
         <BattleTitle subtitle={titleText} />
       <ArenaFighters matched />
-        <div className="flex flex-1 flex-col items-center justify-center gap-6 py-10">
+        <div className="arena-found-content flex flex-1 flex-col items-center justify-center gap-6 py-10">
           <div className="relative flex h-32 w-32 items-center justify-center">
             <span
               className="battle-flash absolute inset-0 rounded-full"

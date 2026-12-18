@@ -14,3 +14,18 @@
 .opponent-card-motto { margin: 0; font-size: 13px; font-weight: 800; line-height: 1.5; color: #4a3a1c; overflow-wrap: anywhere; }
 .opponent-card-note { margin: 0; font-size: 12px; font-weight: 700; color: #6b5a3a; }
 @keyframes opponent-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* 開始準備画面（.arena-ready）を小さめの端末でも1画面に収める（2026-12-17）。
+   相手カードに志望校・学習時間・ひとことが付くと一番高くなるので、高さに応じて詰める。文字は12px以上のまま。 */
+@media (max-height: 820px) and (max-width: 600px) {
+  .arena-ready .opponent-card { gap: 6px; margin: 4px 0 8px; padding: 8px 12px; }
+  .arena-ready .opponent-card-avatar { width: 44px; height: 44px; border-radius: 12px; }
+  .arena-ready .opponent-card-facts { gap: 4px; }
+  .arena-ready .opponent-card-facts div { padding: 4px 8px; }
+  .arena-ready .opponent-card-motto { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: 1.4; }
+}
+/* 高さ 700px 以下：上の2人の絵の帯は相手カードと同じ情報なので省く（カードが主役） */
+@media (max-height: 700px) and (max-width: 600px) {
+  .arena-ready .arena-fighters { display: none; }
+  .arena-ready .opponent-card-motto { -webkit-line-clamp: 1; line-clamp: 1; }
+}

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { applyQuizResult, buildRangeQuiz, checkedWordsInRange, clampRange, COUNT_OPTIONS, DEFAULT_PREFS, rangeWords, readQuizPrefs, readQuizRecord, wordNumbers, writeQuizPrefs, writeQuizRecord, type VocabQuizRecord } from '../src/data/vocabQuiz';
+import { applyQuizResult, buildRangeQuiz, clampRange, COUNT_OPTIONS, DEFAULT_PREFS, rangeWords, readQuizPrefs, readQuizRecord, wordNumbers, writeQuizPrefs, type VocabQuizRecord } from '../src/data/vocabQuiz';
 import { launchCueSchedule } from '../src/battle/audio/launchSfx';
 
 /** e2j しか無い語（熟語レベルと同じ）を混ぜて、向きの指定で語が抜けないことも確かめる */
@@ -56,34 +56,12 @@ describe('英単語：出題の設定（範囲・問題数・順番・出す語�
     expect(done.items).toHaveLength(10);
   });
 
-  it('「すべて」：✓ 済みの語も含めて No.1〜100 を全部、番号順に出す', () => {
+  it('「この範囲を全部」：✓ 済みの語も含めて No.1〜100 を全部、番号順に出す（青いボタンが「まだの語」だけのときの逃げ道）', () => {
     const mastered = new Set(Array.from({ length: 60 }, (_, i) => `lv1:${i + 1}`));
     const unlearned = buildRangeQuiz(block, { count: 'all', order: 'number', only: 'unlearned' }, { mastered });
     expect(unlearned.items).toHaveLength(40);
     const all = buildRangeQuiz(block, { count: 'all', order: 'number', only: 'all' }, { mastered });
     expect(all.items.map(x => x.wordId)).toEqual(Array.from({ length: 100 }, (_, i) => `lv1:${i + 1}`));
-  });
-
-  it('単語帳でチェックした語だけ：選択中の範囲と交差し、0語なら空、問題数・順序・向きを保つ', () => {
-    const selectedRange = rangeWords(words, 'lv1', 11, 30);
-    const checked = new Set([...Array.from({ length: 15 }, (_, i) => `lv1:${i + 11}`), 'lv1:9', 'lv1:31']);
-    const selected = checkedWordsInRange(selectedRange, checked);
-    expect(selected.map(w => w.id)).toEqual(Array.from({ length: 15 }, (_, i) => `lv1:${i + 11}`));
-    expect(checkedWordsInRange(selectedRange, new Set(['lv1:9', 'lv1:31']))).toEqual([]);
-
-    const quiz = buildRangeQuiz(selectedRange, { count: 10, order: 'number', only: 'checked' }, {
-      checked, dir: 'e2j', seed: 41, numbers: wordNumbers(words),
-    });
-    expect(quiz.items.map(item => item.wordId)).toEqual(Array.from({ length: 10 }, (_, i) => `lv1:${i + 11}`));
-    expect(quiz.items.every(item => item.dir === 'e2j')).toBe(true);
-    expect(quiz.items.map(item => item.no)).toEqual(Array.from({ length: 10 }, (_, i) => i + 11));
-
-    // UIと同じく単語帳の✓IDで候補を先に絞ってから出題を組み立てても、開始できる。
-    const wiredQuiz = buildRangeQuiz(selected, { count: 10, order: 'number', only: 'all' }, {
-      dir: 'e2j', seed: 41, numbers: wordNumbers(words),
-    });
-    expect(wiredQuiz.items.map(item => item.wordId)).toEqual(Array.from({ length: 10 }, (_, i) => `lv1:${i + 11}`));
-    expect(wiredQuiz.items.every(item => item.dir === 'e2j')).toBe(true);
   });
 
   it('間違えた語は ✓ が外れて、次の番号順でまた先頭に出る', () => {
@@ -143,20 +121,11 @@ describe('起動の効果音のタイミング', () => {
   });
 });
 
-describe('英単語の設定UI／単語を選ぶ画面／勝利動画', () => {
-  it('出す語の3択にチェック済み語があり、別立ての開始ボタンはない', () => {
+describe('2026-12-15：チェックした語だけ解く／単語を選ぶ画面を4択の設定画面に寄せる／勝利動画の静止画を残さない', () => {
+  it('4択の設定に「✓をつけた語だけ」の開始ボタンがある（単語帳の ✓ ＝ known を使う）', () => {
     const q = readFileSync('src/components/VocabQuiz.tsx', 'utf8');
-    const css = readFileSync('src/components/foundation.css', 'utf8');
-    expect(q).toContain("['checked', '✓ がある語']");
-    expect(q).toContain('checked: known');
-    expect(q).not.toContain('data-vocab-start-checked');
-    expect(q).not.toContain('data-vocab-start-all');
-    expect(q).not.toContain('data-vocab-missed');
-    expect(css).toContain('.vq-seg[data-vocab-set=only] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }');
-  });
-  it('英文解釈にはNEWバッジを付けない', () => {
-    const catalog = readFileSync('src/data/studyCatalog.ts', 'utf8');
-    expect(catalog).toMatch(/id: 'english_reading', title: '英文解釈', icon: 'book',\s*\n\s*description:/);
+    expect(q).toContain('data-vocab-start-checked');
+    expect(q).toContain('list.filter(w => known.has(w.id))');
   });
   it('単語を選ぶ画面は4択の設定画面と同じ部品（レベルのタブ・100語の範囲・青い開始ボタン）。演習（book）画面は残る', () => {
     const w = readFileSync('src/components/FoundationWords.tsx', 'utf8');

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CorrectBurst } from './fx/CorrectBurst';
 import { BookOpen, Check, ChevronRight, Play, RotateCcw, Volume2, X } from 'lucide-react';
 import { VOCAB_LEVELS, type VocabularyData } from '../data/listeningSupport';
-import { applyQuizResult, buildQuiz, buildRangeQuiz, checkedWordsInRange, clampRange, COUNT_OPTIONS, QUIZ_SIZE, quizComment, rangeKey, rangeWords, readQuizPrefs, readQuizRecord, wordNumbers, writeQuizPrefs, writeQuizRecord, type QuizCount, type QuizDirection, type QuizItem, type QuizPrefs } from '../data/vocabQuiz';
+import { applyQuizResult, buildQuiz, buildRangeQuiz, clampRange, COUNT_OPTIONS, QUIZ_SIZE, quizComment, rangeKey, rangeWords, readQuizPrefs, readQuizRecord, wordNumbers, writeQuizPrefs, writeQuizRecord, type QuizCount, type QuizDirection, type QuizItem, type QuizPrefs } from '../data/vocabQuiz';
 import { play, primeAudio } from '../battle/ui/feedback';
 import { recordVocabActivity } from '../battle/data/growthStore';
 import { isSpeechSupported, stopSpeech } from '../utils/listeningSpeech';
@@ -16,11 +16,12 @@ import { schedulePush } from '../utils/studySync';
 /**
  * 英単語の4択（2026-10-01 D／2026-10-17 市販の単語アプリと同じ「出題の設定」）
  *   ［設定］レベル → 範囲 No.◯〜◯ → 問題数（10/20/30/50/100/全部）→ 順番（番号順/ランダム）
- *          → 出す語（まだの語だけ/✓がある語/すべて）→ 向き ─► ［出題］1問ずつ・すぐ正誤 ─► ［結果］番号順
+ *          → 出す語（まだの語だけ/すべて）→ 向き ─► ［出題］1問ずつ・すぐ正誤 ─► ［結果］番号順
  *   - 語の番号は単語帳と同じ（レベルごとに No.1 から）
  *   - 正解で ✓、間違えると ✓ が外れて復習待ちへ
  *   - 既定は「番号順 × まだの語だけ」。解くたびに続きの番号から出る＝抜けが出ない
  *   - 設定（範囲はレベルごと）は端末に保存し、次に開いたときも同じ
+ *   - 2026-12-15 「✓の単語だけ」で始めるボタン（data-vocab-start-checked）。✓を付けた語だけを4択で確認できる
  * 単語帳とは別の画面。1画面に収め、スクロールは設定の中だけ。
  */
 /** 何を解いているか：範囲（レベル・No.◯〜◯）／間違えた語 */
@@ -66,10 +67,10 @@ export function VocabQuiz({ uid, known, onMark, onWordbook }: { uid: string; kno
   const [from, to] = clampRange(saved[0], saved[1], lvCount);
   const setRange = (a: number, b: number) => { setDraft(null); setPrefs(p => ({ ...p, ranges: { ...p.ranges, [level]: clampRange(a, b, lvCount) } })); };
   const list = rangeWords(data.words, level, from, to);
-  const checkedList = checkedWordsInRange(list, known);
   const learnedInRange = list.reduce((n, w) => n + (mastered.has(w.id) ? 1 : 0), 0);
-  const checkedInRange = checkedList.length;
-  const pool = prefs.only === 'unlearned' ? list.length - learnedInRange : prefs.only === 'checked' ? checkedInRange : list.length;
+  const pool = prefs.only === 'unlearned' ? list.length - learnedInRange : list.length;
+  /** 単語帳で ✓（覚えた）をつけた語だけ（いま選んでいる範囲の中） */
+  const checkedList = list.filter(w => known.has(w.id));
 
   const save = (results: { wordId: string; correct: boolean }[], scope: Scope) => {
     try {
@@ -94,13 +95,29 @@ export function VocabQuiz({ uid, known, onMark, onWordbook }: { uid: string; kno
   /** 設定どおりに出題する */
   const startRange = () => {
     primeAudio();
-    // 単語帳でチェックされたIDを範囲内の候補に直接交差させ、選択数と出題対象を同じ集合にする。
-    const source = prefs.only === 'checked' ? checkedList : list;
-    const settings = prefs.only === 'checked' ? { ...prefs, only: 'all' as const } : prefs;
-    const { items } = buildRangeQuiz(source, settings, { mastered, checked: known, missed: rec.missed, dir, seed: Date.now(), numbers });
+    const { items } = buildRangeQuiz(list, prefs, { mastered, missed: rec.missed, dir, seed: Date.now(), numbers });
     trackEvent('vocab_quiz_start');
     begin(items, { kind: 'range', level, from, to });
   };
+  /** 範囲の語を全部（✓ 済みの語も含めて）出す。順番と向きは設定どおり */
+  const startAll = () => {
+    primeAudio();
+    const { items } = buildRangeQuiz(list, { count: 'all', order: prefs.order, only: 'all' }, { mastered, missed: rec.missed, dir, seed: Date.now(), numbers });
+    trackEvent('vocab_quiz_start');
+    begin(items, { kind: 'range', level, from, to });
+  };
+  /** ★2026-12-15★ 単語帳で ✓ をつけた語だけを出す（範囲の中。問題数・順番・向きは設定どおり） */
+  const startChecked = () => {
+    primeAudio();
+    const { items } = buildRangeQuiz(checkedList, { count: prefs.count, order: prefs.order, only: 'all' }, { mastered, missed: rec.missed, dir, seed: Date.now(), numbers });
+    trackEvent('vocab_quiz_start_checked');
+    begin(items, { kind: 'range', level, from, to });
+  };
+  const startMissed = () => {
+    primeAudio();
+    begin(buildQuiz(data.words.filter(w => missedSet.has(w.id)), { missed: rec.missed, dir, size: prefs.count === 'all' ? rec.missed.length : prefs.count, seed: Date.now() }), { kind: 'missed' });
+  };
+
   if (phase.kind === 'play') {
     /** やめる：答えた分だけ記録して（✓・復習待ち）、設定の画面へ */
     const quit = () => {
@@ -214,6 +231,8 @@ export function VocabQuiz({ uid, known, onMark, onWordbook }: { uid: string; kno
   const allDone = prefs.only === 'unlearned' && pool === 0;
   const startLabel = allDone ? `全部 ✓ 済み。すべての語から${prefs.count === 'all' ? list.length : Math.min(prefs.count as number, list.length)}問` : `${nCount}問はじめる`;
   const firstUnlearned = list.find(w => !mastered.has(w.id));
+  /** 青いボタンが範囲の全部を出さないとき（まだの語だけ／問題数が範囲より少ない）は「全部」ボタンも出す */
+  const showAll = list.length > 0 && !(prefs.only === 'all' && (prefs.count === 'all' || prefs.count >= list.length));
   const seg = <T extends string | number>(label: string, value: T, opts: readonly (readonly [T, string])[], onPick: (v: T) => void, attr: string) =>
     <div className="vq-set-row"><span className="vq-set-label">{label}</span>
       <div className="vq-seg" role="radiogroup" aria-label={label} data-vocab-set={attr}>{opts.map(([v, t]) => <button key={String(v)} type="button" role="radio" aria-checked={value === v} onClick={() => onPick(v)}>{t}</button>)}</div>
@@ -246,14 +265,22 @@ export function VocabQuiz({ uid, known, onMark, onWordbook }: { uid: string; kno
       </div>
       {seg<QuizCount>('問題数', prefs.count, COUNT_OPTIONS.map(c => [c, c === 'all' ? '全部' : `${c}問`] as const), v => setPrefs(p => ({ ...p, count: v })), 'count')}
       {seg('順番', prefs.order, [['number', '番号順'], ['random', 'ランダム']] as const, v => setPrefs(p => ({ ...p, order: v })), 'order')}
-      {seg('出す語', prefs.only, [['unlearned', 'まだ ✓ がない語'], ['checked', '✓ がある語'], ['all', 'すべて']] as const, v => setPrefs(p => ({ ...p, only: v })), 'only')}
+      {seg('出す語', prefs.only, [['unlearned', 'まだ ✓ がない語'], ['all', 'すべて']] as const, v => setPrefs(p => ({ ...p, only: v })), 'only')}
       {seg('向き', dir, [['mix', 'まぜる'], ['e2j', '英→日'], ['j2e', '日→英']] as const, v => setDir(v), 'dir')}
     </div>
     <div className="vq-start-box">
       <p className="vq-start-sum" aria-live="polite">No.{from}〜{to}（{list.length}語）の ✓ <b>{learnedInRange}</b>/{list.length}
         {prefs.order === 'number' && prefs.only === 'unlearned' && firstUnlearned && <>　・No.{numbers.get(firstUnlearned.id)} から</>}</p>
-      <button type="button" className="vq-next vq-start" onClick={startRange} disabled={pool === 0} data-vocab-start><Play size={18} aria-hidden="true" />{startLabel}</button>
-      {prefs.only === 'checked' && checkedInRange === 0 && <p className="vq-start-hint" role="status">この範囲に単語帳でチェックした語はありません。範囲を変えるか、<button type="button" onClick={onWordbook}>単語帳でチェックする</button></p>}
+      <button type="button" className="vq-next vq-start" onClick={startRange} disabled={list.length === 0} data-vocab-start><Play size={18} aria-hidden="true" />{startLabel}</button>
+      {(showAll || rec.missed.length > 0 || list.length > 0) && <div className="vq-start-sub" data-two={([showAll, rec.missed.length > 0, list.length > 0].filter(Boolean).length >= 2) || undefined}>
+        {list.length > 0 && <button type="button" className="fd-secondary vq-checked-btn" onClick={startChecked} disabled={checkedList.length === 0} data-vocab-start-checked
+          title={checkedList.length === 0 ? '単語帳で ✓ をつけた語がこの範囲にありません' : undefined}>
+          <Check size={15} aria-hidden="true" />{checkedList.length === 0 ? '✓をつけた語だけ（この範囲に0語）' : `✓をつけた語だけ（${checkedList.length}語）`}</button>}
+        {showAll && <button type="button" className="fd-secondary vq-all-btn" onClick={startAll} data-vocab-start-all>
+          <Play size={15} aria-hidden="true" />この範囲を全部（{list.length}語）</button>}
+        {rec.missed.length > 0 && <button type="button" className="fd-secondary vq-missed-btn" onClick={startMissed} data-vocab-missed>
+          <RotateCcw size={15} aria-hidden="true" />間違えた語から（{rec.missed.length}語）</button>}
+      </div>}
     </div>
   </section>;
 }

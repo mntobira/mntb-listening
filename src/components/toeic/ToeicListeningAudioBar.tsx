@@ -31,6 +31,8 @@ export function ToeicListeningAudioBar({ info, scored, pageKey }: ToeicListening
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [rate, setRate] = useState<number>(1.0);
   const [scriptOpen, setScriptOpen] = useState(false);
+  /** 音が出せなかったときの理由表示（無反応に見えないようにする） */
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     prefetchToeicListeningAudioIndex();
@@ -43,6 +45,7 @@ export function ToeicListeningAudioBar({ info, scored, pageKey }: ToeicListening
     stopToeicListeningAudio();
     setPlayingId(null);
     setScriptOpen(false);
+    setFailed(false);
   }, [pageKey]);
 
   const toggleTrack = (track: ToeicListeningAudioCardItem) => {
@@ -51,14 +54,20 @@ export function ToeicListeningAudioBar({ info, scored, pageKey }: ToeicListening
       setPlayingId(null);
       return;
     }
+    setFailed(false);
     const mode = playToeicListeningTrack({
       trackId: track.trackId,
       turns: track.turns,
       fallbackScript: track.fallbackScript,
       rate,
       onEnd: () => setPlayingId((cur) => (cur === track.trackId ? null : cur)),
+      onFail: () => {
+        setPlayingId((cur) => (cur === track.trackId ? null : cur));
+        setFailed(true);
+      },
     });
     setPlayingId(mode ? track.trackId : null);
+    if (!mode) setFailed(true);
   };
 
   return (
@@ -104,6 +113,13 @@ export function ToeicListeningAudioBar({ info, scored, pageKey }: ToeicListening
           );
         })}
       </div>
+
+      {failed && (
+        <p className="tpl-audio-fail" role="alert" data-toeic-audio-fail>
+          この端末では音声を再生できませんでした。ブラウザ版（Chrome・Safari）か、端末の音声合成が使える環境でお試しください。
+          {scored ? '下の「音声スクリプト」で英文を確認できます。' : '解答後は「音声スクリプト」で英文を確認できます。'}
+        </p>
+      )}
 
       {scored && (
         <details
