@@ -162,7 +162,10 @@ export function playToeicListeningTrack(input: PlayToeicTrackInput): 'mp3' | 'tt
     return 'tts';
   };
 
-  if (typeof Audio !== 'undefined' && hasToeicListeningMp3(input.trackId)) {
+  // インデックス取得前の最初のタップでも、既知のURLを同期的に試す。
+  // Audio.play() を fetch の await 後に呼ぶと、iOS WebView ではタップ由来の再生許可を失うことがある。
+  const shouldTryMp3 = loadedIndex ? loadedIndex.ids.has(input.trackId) : true;
+  if (typeof Audio !== 'undefined' && shouldTryMp3) {
     const url = toeicListeningAudioUrl(input.trackId, loadedIndex?.rev);
     if (url) {
       const el = new Audio(url);
@@ -181,6 +184,7 @@ export function playToeicListeningTrack(input: PlayToeicTrackInput): 'mp3' | 'tt
           currentEndCallback = null;
           currentTrackKey = null;
           cb?.();
+          input.onFail?.();
         }
       };
       el.onended = () => {
