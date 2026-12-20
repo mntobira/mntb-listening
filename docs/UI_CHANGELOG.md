@@ -1,3 +1,30 @@
+## 2026-12-18 2027年1月 共通テスト「完全予想問題」（英語リーディング・リスニング）を全員に配布
+
+| 場所 | 変更 | ファイル |
+|---|---|---|
+| マイPDF・共通テスト予想の棚 | 英語リーディング（25p）と英語リスニング（21p・スクリプト全訳つき）を追加。既存の予想問題PDFと同じ表紙・レイアウト。ガチャ・ショップには出ない | `src/data/kyotsu2027Prints.ts` `src/battle/core/growthItems.ts` `src/battle/core/printShelves.ts` `public/prints/print_kyotsu2027_*` |
+| アプリ起動時 | 起動画面を抜けた後、アカウント（ゲスト含む）ごとに1回だけマイPDFへ追加。受け取り済みの印は同期で端末をまたいで共有 | `src/hooks/useKyotsu2027Grant.ts` `src/battle/data/growthStore.ts` `src/App.tsx` |
+| ホームのプレゼント画面 | 届いた最初のホーム表示で1回だけ「プレゼントが届きました！」を重ねて出す（表紙2枚・マイPDFで見る／あとで見る）。縦も横も1画面・スクロールなし・ボタン44px・文字12px以上。見せた印（`present:kyotsu2027`）も同期で共有し、再起動しても自動では出ない | `src/components/Kyotsu2027PresentModal.tsx` `src/components/kyotsu-present.css` `src/components/Home.tsx` `src/battle/data/growthStore.ts` |
+| お知らせからの再表示 | 更新履歴のカードに「プレゼントをもう一度見る」ボタン（`action:'present_kyotsu2027'`）。押すとお知らせを閉じてプレゼント画面を開く | `src/components/UpdateNoticeModal.tsx` `src/data/updateNotices.ts` |
+| お知らせ | 更新履歴に1件追加 | `src/data/updateNotices.ts` |
+| 制作ツール | 問題データ（set6）・PDF生成・ElevenLabs台本PDF・画像生成指示書PDFの生成スクリプト | `scripts/gacha-prints/kyotsu_mock/` |
+
+## 2026-12-18 TOEIC リスニング音声（ElevenLabs）120本を取り込み
+
+| 場所 | 変更 | ファイル |
+|---|---|---|
+| TOEIC リスニング（全15回 × Part 2 ×6問・Part 3・Part 4） | これまで第1回 Part 3 の1本しか無かった MP3 を、ElevenLabs で作った120本すべてに差し替え。`index.json` に120本が載るので、どの回でも Web Speech ではなく MP3 が再生される（第1回 Part 3 は新しい音声に置き換え） | `public/audio/toeic_listening/*.mp3` `public/audio/toeic_listening/index.json` |
+
+## 2026-12-18 TOEIC のPC版：採点後の解説を左右2列に・画面幅を使い切る
+
+| 場所 | 変更 | ファイル |
+|---|---|---|
+| Part 5 の採点後（PC・1024px以上） | これまで採点後は幅880pxの1列で、1440×900 だと約3.9画面分スクロールしていた。英文法の答え合わせと同じ左右2列にした（約2.1画面分）。列ごとに縦へ積む（`.tp-col`）ので、解説の長さが違っても行の空白ができない。幅は画面に合わせ、1600px以上は1480px・それ未満は1280px（`--tp-w`） | `ToeicPageQuiz.tsx` `toeic-page.css` |
+| 結果の帯（このページ n/6問正解） | 縦に4段積んでいたのを、左＝点数・時間・分野別、右＝○×の印の横長1段に。問題の列と同じ幅いっぱいに | `toeic-page.css` |
+| リスニング（PC） | 幅960pxの1列をやめ、左に音声カード（スクロールしても付いてくる）、右に設問の2カラムに。採点後は左のカードにスクリプト・全訳が最初から開き、右の解説と見比べて読める | `toeic-page.css` `ToeicListeningAudioBar.tsx` |
+| Part 6・7（PC） | 文書の左列の幅を `--tp-w` に合わせ、固定位置の文書が画面の高さに収まるよう調整。上の時間バー・ヘッダー・下のボタン帯を少し低くした | `toeic-page.css` |
+| スマホ・タブレット（1023px以下） | 変更なし（`.tp-col` は間隔を継承するだけで、今までと同じ1列の並び） | — |
+
 ## 2026-12-17 マッチング画面・文法の結果画面を1画面に収める／ElevenLabs v4 用の台本PDF
 
 | 場所 | 変更 | ファイル |

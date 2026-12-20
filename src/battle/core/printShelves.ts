@@ -56,7 +56,7 @@ export function univOfPrint(id: string): string | null {
 }
 
 export function printShelfOf(p: GachaPrintDef): PrintShelfId {
-  if (p.id.startsWith('print_lr_kyotsu')) return 'kyotsu';
+  if (p.id.startsWith('print_lr_kyotsu') || p.id.startsWith('print_kyotsu2027')) return 'kyotsu';
   const univ = univOfPrint(p.id);
   if (univ) return UNIV_REGION[univ] ?? 'other';
   if (p.category === '完全版') return 'book';

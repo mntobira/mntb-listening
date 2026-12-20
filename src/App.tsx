@@ -153,6 +153,7 @@ import './styles/world.css';
 import { usePreventZoom, NATIVE_CONTROLS_SELECTOR } from './hooks/usePreventZoom';
 import { useAutomationHooks } from './hooks/useAutomationHooks';
 import { confirmAction } from './utils/dialog';
+import { useKyotsu2027Grant } from './hooks/useKyotsu2027Grant';
 import type { AppState, AppMode } from './appState';
 export { isAppState, isAppMode } from './appState';
 export type { AppState, AppMode } from './appState';
@@ -175,6 +176,8 @@ export default function App() {
   // 画面検証（?screenshot=1 / screenshot_mode）では起動画面を飛ばす
   const [hasEntered, setHasEntered] = useState(isScreenshotLaunch);
   useGlobalClickSound();
+  // 2027年1月 共通テスト 完全予想問題を、アプリを開いた全員に1回だけ配る（マイPDFに入る）
+  useKyotsu2027Grant(hasEntered);
   useEffect(() => installFriendPresence(), []);
   useEffect(() => {
     const unlock = () => battleAudio().unlock();

@@ -116,7 +116,7 @@ def main(args):
                     concat(seq, OUT / t['file'])
                     print('作成', t['file'])
                 done.append(OUT / t['file'])
-            head = ja(f'大学入学共通テスト予想問題、第{n}回、英語リスニング。これから音声が流れます。')
+            head = ja(f'大学入学共通テスト予想問題、{A.set_name(n).replace("2027年 完全予想", "2027年1月 完全予想問題")}、英語リスニング。これから音声が流れます。')
             tail = ja('これでリスニングの問題は終わりです。')
             if not dry:
                 concat([head, silence(4, d)] + done + [tail], OUT / f'kyotsu_l{n}_full.mp3')

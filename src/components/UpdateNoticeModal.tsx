@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Bell, CheckCircle2, X, Sparkles } from 'lucide-react';
-import { NOTICE_KIND_META } from '../data/updateNotices';
+import { Bell, CheckCircle2, Gift, X, Sparkles } from 'lucide-react';
+import { NOTICE_KIND_META, type UpdateNotice } from '../data/updateNotices';
 import {
   formatNoticeDateTime,
   loadReadIds,
@@ -33,9 +33,11 @@ import {
 
 export interface UpdateNoticeModalProps {
   onClose: () => void;
+  /** カードの「もう一度見る」ボタンが押されたとき（action つきのお知らせだけ） */
+  onAction?: (action: NonNullable<UpdateNotice['action']>) => void;
 }
 
-export function UpdateNoticeModal({ onClose }: UpdateNoticeModalProps) {
+export function UpdateNoticeModal({ onClose, onAction }: UpdateNoticeModalProps) {
   const [notices, setNotices] = useState(() => sortedNotices());
   // 運営のお知らせ（Firestore）を重ねる。届いた分も開いている間に既読にする。
   useEffect(() => { let alive = true; void refreshRemoteNotices().then(list => { if (alive) { setNotices(list); markAllNoticesRead(); } }); return () => { alive = false; }; }, []);
@@ -165,6 +167,17 @@ export function UpdateNoticeModal({ onClose }: UpdateNoticeModalProps) {
                           </li>
                         ))}
                       </ul>
+                      {notice.action === 'present_kyotsu2027' && onAction && (
+                        <button
+                          type="button"
+                          onClick={() => onAction(notice.action!)}
+                          className="mt-3 flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E8A87C] bg-[#FDF0DB] px-3 text-sm font-bold text-[#8A4B00] transition-colors hover:bg-[#FBE7C8]"
+                          data-notice-action="present_kyotsu2027"
+                        >
+                          <Gift size={16} aria-hidden="true" />
+                          プレゼントをもう一度見る
+                        </button>
+                      )}
                     </li>
                   );
                 })}

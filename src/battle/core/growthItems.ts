@@ -2,6 +2,7 @@
 import { GACHA_PRINTS } from '../../data/gachaPrints.generated';
 import type { GachaPrintDef } from '../../data/gachaPrints.generated';
 import { KYOTSU_MOCK_PRINTS } from '../../data/kyotsuMockPrints';
+import { KYOTSU_2027_PRINTS } from '../../data/kyotsu2027Prints';
 import { NIJI_MOCK_PRINTS } from '../../data/nijiMockPrints';
 import { KOBE_MOCK_PRINTS } from '../../data/kobeMockPrints';
 import { OSAKA_MOCK_PRINTS } from '../../data/osakaMockPrints';
@@ -341,6 +342,8 @@ export const ITEMS: readonly ItemDef[] = [
   ...GACHA_PRINTS.map((p): ItemDef => ({ id: p.id, kind: 'print', gacha: true, rarity: printRarity(p), label: p.label, value: p.file, unlock: { gacha: true } })),
   // ── LR（レジェンドレア）：共通テスト 英語 予想問題（リーディング・リスニング 5回分）。UR より上（一覧は kyotsuMockPrints.ts）──
   ...KYOTSU_MOCK_PRINTS.map((p): ItemDef => ({ id: p.id, kind: 'print', gacha: true, rarity: 'LR', label: p.label, value: p.file, unlock: { gacha: true } })),
+  // ── 2027年1月 共通テスト 完全予想問題（アプリを開いた全員に1回だけ配る）。gacha を付けない＝ガチャにもショップにも出ない（配布は growthStore.grantKyotsu2027）──
+  ...KYOTSU_2027_PRINTS.map((p): ItemDef => ({ id: p.id, kind: 'print', rarity: 'LR', label: p.label, value: p.file, unlock: { gacha: true } })),
   // ── 2026-10-29 2次試験ガチャ専用（共通テストガチャには出ない。gachaPools.ts の NIJI_NEW_ITEM_IDS）──
   { id: 'hat_hachimaki_red', kind: 'hat', gacha: true, rarity: 'N', label: '必勝はちまき（あか）', value: 'hachimaki:#E03131', unlock: { gacha: true } },
   { id: 'hat_hachimaki_navy', kind: 'hat', gacha: true, rarity: 'R', label: '必勝はちまき（こん）', value: 'hachimaki:#1D3557', unlock: { gacha: true } },
@@ -375,7 +378,7 @@ export const ITEMS: readonly ItemDef[] = [
 
 /** 学習プリント（UR）の詳細（サムネイル・ページ数など）。プリントでなければ undefined */
 export function printOf(id: string): GachaPrintDef | undefined {
-  return GACHA_PRINTS.find((p) => p.id === id) ?? KYOTSU_MOCK_PRINTS.find((p) => p.id === id) ?? NIJI_MOCK_PRINTS.find((p) => p.id === id) ?? KOBE_MOCK_PRINTS.find((p) => p.id === id) ?? OSAKA_MOCK_PRINTS.find((p) => p.id === id) ?? RITSU_MOCK_PRINTS.find((p) => p.id === id) ?? HOKUDAI_MOCK_PRINTS.find((p) => p.id === id) ?? TOHOKU_MOCK_PRINTS.find((p) => p.id === id) ?? HIROSAKI_MOCK_PRINTS.find((p) => p.id === id) ?? IWATE_MOCK_PRINTS.find((p) => p.id === id) ?? AKITA_MOCK_PRINTS.find((p) => p.id === id) ?? YAMAGATA_MOCK_PRINTS.find((p) => p.id === id) ?? FUKUSHIMA_MOCK_PRINTS.find((p) => p.id === id) ?? UTSUNOMIYA_MOCK_PRINTS.find((p) => p.id === id) ?? GUNMA_MOCK_PRINTS.find((p) => p.id === id) ?? LEVEL_PRINTS.find((p) => p.id === id);
+  return GACHA_PRINTS.find((p) => p.id === id) ?? KYOTSU_MOCK_PRINTS.find((p) => p.id === id) ?? KYOTSU_2027_PRINTS.find((p) => p.id === id) ?? NIJI_MOCK_PRINTS.find((p) => p.id === id) ?? KOBE_MOCK_PRINTS.find((p) => p.id === id) ?? OSAKA_MOCK_PRINTS.find((p) => p.id === id) ?? RITSU_MOCK_PRINTS.find((p) => p.id === id) ?? HOKUDAI_MOCK_PRINTS.find((p) => p.id === id) ?? TOHOKU_MOCK_PRINTS.find((p) => p.id === id) ?? HIROSAKI_MOCK_PRINTS.find((p) => p.id === id) ?? IWATE_MOCK_PRINTS.find((p) => p.id === id) ?? AKITA_MOCK_PRINTS.find((p) => p.id === id) ?? YAMAGATA_MOCK_PRINTS.find((p) => p.id === id) ?? FUKUSHIMA_MOCK_PRINTS.find((p) => p.id === id) ?? UTSUNOMIYA_MOCK_PRINTS.find((p) => p.id === id) ?? GUNMA_MOCK_PRINTS.find((p) => p.id === id) ?? LEVEL_PRINTS.find((p) => p.id === id);
 }
 
 /**

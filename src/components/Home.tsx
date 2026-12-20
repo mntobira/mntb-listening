@@ -85,6 +85,8 @@ import {
 import { profileKey, streakKey, lastActiveKey, completedKey } from '../utils/userStorageKeys';
 import { loadSchoolBrand } from '../utils/classroom';
 import { UpdateNoticeModal } from './UpdateNoticeModal';
+import { Kyotsu2027PresentModal } from './Kyotsu2027PresentModal';
+import { kyotsu2027PresentDue, markKyotsu2027PresentSeen } from '../battle/data/growthStore';
 import { unreadNoticeCount, refreshRemoteNotices } from '../utils/updateNotices';
 import { readJsonArray, requireLocalStorage, setItemOrThrow } from '../utils/safeLocalStorage';
 import { KineticText } from '../motion';
@@ -155,6 +157,14 @@ export function Home({ onPractice, onPickSubject, onStudyMode, onGrowth, onStart
   // モーダルを閉じたときに 0 件へ更新してバッジを消す。
   const [showPhilosophy, setShowPhilosophy] = useState(false);
   const [showNotices, setShowNotices] = useState(false);
+  // 共通テスト2027「完全予想問題」のプレゼント画面：そのアカウントではじめて届いたときだけ自動で出す。
+  //   出した時点で「見せた」印をつける（途中で閉じても再起動で二度は出ない）。2回目以降はお知らせから開く。
+  const [showPresent, setShowPresent] = useState(false);
+  useEffect(() => {
+    if (!growth || showPresent || !kyotsu2027PresentDue()) return;
+    setShowPresent(true);
+    void markKyotsu2027PresentSeen();
+  }, [growth, showPresent]);
   const progressDialog = useRef<HTMLDialogElement>(null);
   // ★とびら君が吹き出しに隠れない（2026-10-11）★ 吹き出しの高さを測り、とびら君はその下から立たせる。
   //   広告が入って舞台が低くなった端末（Android 360×740 など）で、顔が吹き出しの裏に入っていた。
@@ -475,7 +485,8 @@ export function Home({ onPractice, onPickSubject, onStudyMode, onGrowth, onStart
         </div>
       </dialog>
       {showPhilosophy && createPortal(<React.Suspense fallback={null}><PhilosophyPage onBack={() => setShowPhilosophy(false)} backLabel="ホームへ" /></React.Suspense>, document.body)}
-      {showNotices && <UpdateNoticeModal onClose={() => { setShowNotices(false); setUnreadCount(unreadNoticeCount()); }} />}
+      {showNotices && <UpdateNoticeModal onClose={() => { setShowNotices(false); setUnreadCount(unreadNoticeCount()); }} onAction={() => { setShowNotices(false); setUnreadCount(unreadNoticeCount()); setShowPresent(true); }} />}
+      {showPresent && <Kyotsu2027PresentModal onClose={() => setShowPresent(false)} onOpenPdf={onGrowth ? () => { setShowPresent(false); onGrowth('prints'); } : undefined} />}
     </div>
   );
 }
