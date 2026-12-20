@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Play, Square } from 'lucide-react';
 import { kyotsuAudioLabel, kyotsuAudioOf, kyotsuFullAudioOf } from '../../data/kyotsuMockAudio';
+import { pauseAllAudio } from '../../utils/audioElements';
 
 export function KyotsuAudioPlayer({ printId }: { printId: string }) {
   const tracks = kyotsuAudioOf(printId);
@@ -24,6 +25,8 @@ export function KyotsuAudioPlayer({ printId }: { printId: string }) {
       setPlaying(null);
       return;
     }
+    // PDF音声を聞くときはタイトルBGMなど他の音を止め、音源が重ならないようにする。
+    pauseAllAudio(el);
     el.src = file;
     try {
       await el.play();

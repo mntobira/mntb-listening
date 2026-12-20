@@ -110,4 +110,9 @@ describe('2027年完全予想：マイPDFの「音声を聞く」', () => {
     expect(html).toContain('第6問B');
     expect(renderToStaticMarkup(createElement(KyotsuAudioPlayer, { printId: 'print_kyotsu2027_r' }))).toBe('');
   });
+  it('音声の再生開始時にBGMを含む他の音声を停止する', () => {
+    const player = readFileSync('src/components/gacha/KyotsuAudioPlayer.tsx', 'utf8');
+    expect(player).toContain("import { pauseAllAudio } from '../../utils/audioElements'");
+    expect(player).toContain('pauseAllAudio(el)');
+  });
 });
