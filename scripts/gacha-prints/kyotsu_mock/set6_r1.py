@@ -7,7 +7,7 @@ P1 = {
           'ふくろうを作ることに決めるが、細かい羽は時間がかかるので「大きな形だけ」にし、目は切り抜いて光を通す。火は使わず LED だけ。'],
  'vocab': ['lantern ランタン・灯籠', 'feather 羽', 'cut out 切り抜く', 'LED light LED ライト', 'prize 賞'],
  'sections': [{
-  'instr': 'あなたはイギリスの高校に留学中です。同じクラスの Liam と、冬の行事に出す紙ランタンについてメッセージをやりとりしています。',
+  'instr': 'You are studying at a high school in the UK. You are exchanging messages with Liam, a classmate, about the paper lantern your club will make for a winter event.',
   'blocks': [
    ('msg', 'Liam', "Hi Mei! Mrs Dawson just told us that every club has to bring one paper lantern to the Winter Lights evening next Friday. The Art Club is making a fox, so I think we should make something different. Any ideas?", 'l'),
    ('msg', 'Mei', "How about an owl? We have lots of white and yellow paper left from the poster project. Owls look great in the winter, don't they?", 'r'),
@@ -33,20 +33,21 @@ P1 = {
 P2 = {
  'label': '第2問', 'title': 'ウェブサイトとコメント（グラフ・事実と意見）', 'pts': 12,
  'gist': ['青少年センター（Riverside Youth Centre）の「週末にやりたい活動」アンケート結果。上位2つ（料理・映画クラブ）を3月から始める。',
-          '会員 Hiro と Emma のコメントを、事実と意見に分けて読み取る。クライミングは有料（£8）で施設の外で行う。'],
+          '会員 Hiro・Emma・Sota のコメントを、事実と意見に分けて読み取る。クライミングは有料（£8）で施設の外で行う。コーディングは映画クラブと5票差で3位。'],
  'vocab': ['survey アンケート', 'outing 遠出・外出', 'cooker（英）調理用コンロ', 'afford 〜を払う余裕がある', 'workshop 講習会'],
  'sections': [{
-  'instr': 'あなたは地元の青少年センターのウェブサイトで、アンケートの結果と会員のコメントを見ています。',
+  'instr': 'You are looking at the website of your local youth centre, which shows survey results and comments from its members.',
   'blocks': [
    ('box', [
     ('title', 'Riverside Youth Centre — Weekend Activity Survey'),
-    ('p', "Last month, 120 members aged 13 to 18 told us which new weekend activity they would most like the centre to offer. Here are the results. We will start the **two most popular activities** in March."),
+    ('p', "Last month, the centre asked its 120 members, aged 13 to 18, which new weekend activity they would most like us to offer. Nearly every member who visited during that period completed the questionnaire, so we believe that the results give a reasonably accurate picture of what our members want, although they cannot tell us what other young people in the neighbourhood might prefer. Taking the findings into account, we have decided to start the **two most popular activities** in March."),
     ('bar', {'title': 'Which activity would you like most? (number of members)', 'cats': ['Cooking', 'Film club', 'Coding workshop', 'Climbing', 'Gardening', 'Other'],
              'series': [[34, 27, 22, 21, 10, 6]], 'maxv': 40, 'step': 10}),
     ('small', "Please note: Climbing would be an outing to a sports hall in the next town and would cost £8 per person. All the other activities are free and would take place at the centre."),
     ('h', "Members' comments"),
-    ('pl', "**Hiro (16):** I'm happy that cooking came first. The centre's kitchen has six cookers, so up to twelve people can cook at the same time. Cooking is also the most useful skill of all, in my opinion."),
-    ('pl', "**Emma (14):** I voted for the climbing wall. It finished fourth, but I still think it's the most exciting activity. Twenty-one members voted for it, and some of my friends can't afford £8, which is a shame."),
+    ('pl', "**Hiro (16):** I'm delighted that cooking came first. The centre's kitchen has six cookers, so up to twelve people can cook at the same time, which means that nobody will have to wait very long for a turn. Cooking is also the most useful skill of all, in my opinion, because it will help us live independently after we leave home."),
+    ('pl', "**Emma (14):** I voted for the climbing wall. It finished fourth, but I still think it's the most exciting activity. Twenty-one members voted for it, and some of my friends can't afford £8, which is a shame. If the centre could find a way to reduce the cost, I am sure that many more members would take part."),
+    ('pl', "**Sota (17):** Personally, I was disappointed that the coding workshop did not reach the top two, since it was only five votes behind the film club. Many of us are preparing for university entrance examinations, and I hope the centre will consider offering it in the autumn."),
    ]),
   ],
   'qs': [
@@ -70,7 +71,7 @@ P3 = {
           'マメができ、懐中電灯も切れるが、同じグループの Yuna に助けられる。夜明けの海を全員で見て「速さより、一緒に進むこと」に気づく。'],
  'vocab': ['blister マメ', 'checkpoint 中継地点', 'plaster（英）絆創膏', 'flashlight 懐中電灯', 'pace 歩く速さ'],
  'sections': [{
-  'instr': 'あなたは英語の授業で、日本の高校生が書いたブログ記事を読んでいます。',
+  'instr': 'In English class, you are reading a blog post written by a Japanese high school student.',
   'blocks': [
    ('box', [
     ('title', 'Twenty Kilometres in the Dark'),
@@ -104,14 +105,14 @@ P4 = {
           '生物の授業での観察と、食堂の「金曜スープ」にハーブを使っていること。時間がかかるという心配に「短い作業で足りる」と答え、最後にポスターで新入部員を募る。'],
  'vocab': ['herb ハーブ', 'cafeteria 食堂', 'worry 心配する', 'in short sessions 短い時間に分けて', 'invite 誘う'],
  'sections': [{
-  'instr': 'あなたは園芸部の部員で、学校のニュースレターに載せる記事を書いています。次は下書きと、顧問の先生のコメントです。',
+  'instr': 'You are a member of the gardening club and are writing an article for the school newsletter. Below are your draft and your adviser\'s comments.',
   'blocks': [
    ('box', [
     ('title', 'Our Garden Is Growing'),
-    ('p', "Last April, the Garden Club started a small vegetable garden behind the gym. At first, we had only one wooden box and a few tomato plants. Today we have eight boxes, and about thirty students help to look after them. Many of them had never grown anything before joining the club."),
+    ('p', "Last April, the Garden Club started a small vegetable garden behind the gym, in a corner of the school grounds that had been unused for many years. At first, we had only one wooden box and a few tomato plants, and several teachers doubted that anything would grow in such a shady place. Today we have eight boxes, and about thirty students help to look after them. Many of them had never grown anything before joining the club."),
     ('p', "Our garden has helped the school in two ways. First, it has become a place to learn. In biology classes, first-year students measure how fast bean plants grow each week. **(a)** Second, the garden provides food for the school. **(b)** Since then, we have grown basil, mint and parsley, and the cafeteria uses them in its Friday soup. **(c)** Students say the soup tastes better because they know where the herbs came from. **(d)**"),
-    ('p', "Some people worry that looking after a garden takes too much time. **[ B ]** most of the work can be done in short sessions. Ten minutes of watering at lunchtime is enough on most days. __Tomatoes are one of the most popular vegetables in the world.__ In summer, a few members also come on Saturday mornings to pick the vegetables."),
-    ('p', "Next month, we will put up a poster beside the cafeteria. **[ D ]** If you are interested, please come to Room 204 at lunchtime on Wednesdays."),
+    ('p', "Some people worry that looking after a garden takes too much time, especially for students who are already busy with homework and other club activities. **[ B ]** most of the work can be done in short sessions. Ten minutes of watering at lunchtime is enough on most days. __Tomatoes are one of the most popular vegetables in the world.__ In summer, a few members also come on Saturday mornings to pick the vegetables."),
+    ('p', "Next month, we will put up a poster beside the cafeteria to make more students aware of what we do. **[ D ]** If you are interested, please come to Room 204 at lunchtime on Wednesdays."),
    ]),
    ('box', [
     ('ja', '**顧問の先生のコメント**'),

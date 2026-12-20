@@ -93,6 +93,7 @@ def build_reading(n, data):
         toc)
 
     for p in data['parts']:
+        story.append(R.PartMark(p['label']))
         story += [R.bar(f'{p["label"]}　（配点　{p["pts"]}）'), Spacer(1, 3 * mm)]
         for s in p['sections']:
             if s.get('tag'):
@@ -107,12 +108,12 @@ def build_reading(n, data):
         page_break(story)
 
     # 解答用紙
-    story += [Paragraph('解答用紙（マークシートの代わり）', R.st['h2']),
+    story += [R.PartMark('解答用紙'), Paragraph('解答用紙（マークシートの代わり）', R.st['h2']),
               Paragraph('選んだ番号を○で囲む。採点後、間違えた番号に印をつけ、解説で根拠の位置を確かめる。', R.st['jas']), Spacer(1, 3 * mm),
               R.mark_sheet(marks), PageBreak()]
     # 正解と配点
     t, total = R.key_table(data['parts'], marks)
-    story += [Paragraph('正解と配点', R.st['h2']), t, Spacer(1, 4 * mm)]
+    story += [R.PartMark('正解と配点'), Paragraph('正解と配点', R.st['h2']), t, Spacer(1, 4 * mm)]
     story.append(R.boxed([Paragraph('<font name="JPB">得点の目安</font>', R.st['ja']),
                           Paragraph('80点以上：難関国公立の合格圏／65点：中堅国公立・共テ利用の標準／50点：平均点前後。'
                                     '第5問以降で崩れる人は「設問を先に読み、探す情報を決めてから本文へ」を徹底する。', R.st['ex'])],
@@ -121,6 +122,7 @@ def build_reading(n, data):
     # 解説
     story.append(Paragraph('解説', R.st['h2']))
     for p in data['parts']:
+        story.append(R.PartMark(p['label'] + '　解説'))
         story += [CondPageBreak(50 * mm), R.bar(f'{p["label"]}　{p["title"]}'), Spacer(1, 2 * mm)]
         if p.get('gist'):
             story.append(R.boxed([Paragraph('<font name="JPB">本文の要旨</font>', R.st['ja'])] + [Paragraph(R.ml(x), R.st['ex']) for x in p['gist']],
@@ -181,6 +183,7 @@ def build_listening(n, data):
         qr=(f'{AUDIO_BASE}/l{n}.html', ('音声を聞く（スマホで読み取る）', '日本語の案内 → 問題の音声が本番と同じ順に流れます。1問ずつの聞き直しも同じページから。アプリ「マナトビ」のマイPDFでも聞けます。')))
 
     for p in data['parts']:
+        story.append(R.PartMark(p['label']))
         story += [R.bar(f'{p["label"]}　（配点　{p["pts"]}）　音声は{p["sections"][0]["times"]}回流れます。'), Spacer(1, 3 * mm)]
         for s in p['sections']:
             head = []
@@ -195,13 +198,14 @@ def build_listening(n, data):
                 story += R.q_flow(q)
         page_break(story)
 
-    story += [Paragraph('解答用紙（マークシートの代わり）', R.st['h2']), Spacer(1, 2 * mm), R.mark_sheet(marks), PageBreak()]
+    story += [R.PartMark('解答用紙'), Paragraph('解答用紙（マークシートの代わり）', R.st['h2']), Spacer(1, 2 * mm), R.mark_sheet(marks), PageBreak()]
     t, total = R.key_table(data['parts'], marks)
-    story += [Paragraph('正解と配点', R.st['h2']), t, PageBreak()]
+    story += [R.PartMark('正解と配点'), Paragraph('正解と配点', R.st['h2']), t, PageBreak()]
 
     story.append(Paragraph('スクリプト・全訳・解説', R.st['h2']))
     story.append(Paragraph('英文の下の行が全訳。話し手の M は男性・W は女性。', R.st['jas']))
     for p in data['parts']:
+        story.append(R.PartMark(p['label'] + '　解説'))
         story += [CondPageBreak(50 * mm), R.bar(f'{p["label"]}　{p["title"]}'), Spacer(1, 2 * mm)]
         for s in p['sections']:
             if s.get('tag'):

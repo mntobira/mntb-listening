@@ -10,6 +10,7 @@ from pathlib import Path
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.lib import colors
+from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
@@ -28,6 +29,7 @@ F, FB = _fonts.setup(); _fonts.install_fake_bold(); _fonts.match_stroke_to_fill(
 pdfmetrics.registerFont(TTFont('JM', '/usr/share/fonts/opentype/ipafont-mincho/ipam.ttf'))
 pdfmetrics.registerFont(TTFont('EN', '/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf'))
 pdfmetrics.registerFont(TTFont('ENB', '/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf'))
+pdfmetrics.registerFont(TTFont('DJV', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
 pdfmetrics.registerFont(TTFont('ENI', '/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf'))
 from reportlab.lib.fonts import addMapping  # noqa: E402
 addMapping('EN', 0, 0, 'EN'); addMapping('EN', 1, 0, 'ENB'); addMapping('EN', 0, 1, 'ENI'); addMapping('EN', 1, 1, 'ENB')
@@ -69,7 +71,34 @@ st = {
 }
 
 W = 174 * mm
+PAGE = A4
+LM, TM, BM = 18 * mm, 16 * mm, 16 * mm
+REAL = False   # 本番の問題冊子（B5・ゆったり）モード。use_real_layout() で切り替える（ガチャ第1〜5回は従来のまま）
 _MB = {}
+
+
+def use_real_layout():
+    """2027年 完全予想用：本物の共通テスト問題冊子（2026年1月本試験）に合わせる。
+    JIS B5 縦（182×257mm）・左右余白22mm・英文は行間約2倍・選択肢は縦1列・大問は「第N問（配点）」の見出し"""
+    global PAGE, LM, TM, BM, W, REAL
+    PAGE = (182 * mm, 257 * mm); LM = 22 * mm; TM = 22 * mm; BM = 20 * mm; W = PAGE[0] - 2 * LM; REAL = True
+    st.update({
+        'h1': S('h1', font=FB, fontSize=22, leading=30, alignment=1),
+        'dai': S('dai', font=FB, fontSize=14, leading=19),
+        'ja': S('ja', fontSize=9.4, leading=16),
+        'jas': S('jas', fontSize=8.6, leading=13),
+        'en': S('en', font='EN', fontSize=9.8, leading=19, alignment=4, firstLineIndent=10),
+        'enl': S('enl', font='EN', fontSize=9.8, leading=16),
+        'enc': S('enc', font='EN', fontSize=9.8, leading=16, alignment=1),
+        'ens': S('ens', font='EN', fontSize=8.8, leading=12.5),
+        'ent': S('ent', font='ENB', fontSize=10.5, leading=15, alignment=1),
+        'q': S('q', font='EN', fontSize=9.8, leading=16, leftIndent=9 * mm, firstLineIndent=-9 * mm),
+        'ch': S('ch', font='EN', fontSize=9.8, leading=13, leftIndent=5.5 * mm, firstLineIndent=-5.5 * mm),
+        'ans': S('ans', font=FB, fontSize=9.6, leading=14),
+        'ex': S('ex', fontSize=9.0, leading=14),
+        'scr': S('scr', font='EN', fontSize=9.6, leading=13.6),
+        'tr': S('tr', fontSize=8.8, leading=13),
+    })
 
 
 def _mb_start(canv, kind, label):
@@ -119,15 +148,21 @@ def mark_box(n):
 
 
 def bar(text, color=None):
-    """大問の見出し：本番と同じ白黒（太字＋下線）"""
+    """大問の見出し：本番と同じ白黒（太字＋下線）。本番レイアウトでは「第3問（配点 9）」を下線なしで"""
+    if REAL:
+        m = re.match(r'^(第\d問)　（配点　(\d+)）(.*)$', text)
+        if m:
+            rest = m.group(3).strip()
+            rest = f'　<u><font name="JPB">{esc(rest)}</font></u>' if rest else ''
+            return Paragraph(f'<font name="JPB" size="15">{m.group(1)}</font>　<font size="8.5">（配点　{m.group(2)}）</font>{rest}', S('dair', fontSize=10, leading=20))
     t = Table([[Paragraph(esc(text), st['dai'])]], colWidths=[W])
     t.setStyle(TableStyle([('LINEBELOW', (0, 0), (-1, -1), 1.2, BLACK), ('LEFTPADDING', (0, 0), (-1, -1), 0),
                            ('TOPPADDING', (0, 0), (-1, -1), 2), ('BOTTOMPADDING', (0, 0), (-1, -1), 4)]))
     return t
 
 
-def boxed(flows, bg=None, border=None, width=W, pad=8):
-    t = Table([[flows]], colWidths=[width])
+def boxed(flows, bg=None, border=None, width=None, pad=8):
+    t = Table([[flows]], colWidths=[width or W])
     t.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 0.8, BLACK),
                            ('LEFTPADDING', (0, 0), (-1, -1), pad), ('RIGHTPADDING', (0, 0), (-1, -1), pad),
                            ('TOPPADDING', (0, 0), (-1, -1), pad - 2), ('BOTTOMPADDING', (0, 0), (-1, -1), pad)]))
@@ -238,21 +273,38 @@ def fig_map(cells, cols, rows, width=120 * mm, height=60 * mm, title=''):
     return d
 
 
-def fig_pics(items, per_row=2, height=24 * mm):
-    """イラスト選択肢（本番は絵）。内容を言葉で示したカード"""
-    cells = []
-    if height < 100:
-        height = height * mm
+def fig_pics(items, per_row=2, height=None):
+    """イラスト選択肢の代わりの文章カード。行の高さは文章量に合わせて自動（はみ出し・切れを出さない）。
+    本番と同じく、絵の枠の下に ①〜④ を置く"""
+    n = len(items)
+    per_row = max(1, min(per_row, n))
     w = W / per_row
-    for i, desc in enumerate(items):
-        p = [Paragraph(f'{MARKS[i]}', S('pm', fontSize=12, leading=14)),
-             Paragraph(f'<font size="7.5">［絵］</font>{esc(desc)}', S('pd', fontSize=9.4, leading=13))]
-        cells.append(p)
-    rows = [cells[k:k + per_row] + [''] * (per_row - len(cells[k:k + per_row])) for k in range(0, len(cells), per_row)]
-    t = Table(rows, colWidths=[w] * per_row, rowHeights=[height] * len(rows))
-    t.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 0.7, BLACK), ('INNERGRID', (0, 0), (-1, -1), 0.7, BLACK),
-                           ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-                           ('LEFTPADDING', (0, 0), (-1, -1), 6), ('TOPPADDING', (0, 0), (-1, -1), 4)]))
+    st = S('pd', fontSize=9.6, leading=13.4, alignment=1)
+    tag = S('pt', fontSize=7.6, leading=10, alignment=1, color=colors.HexColor('#666666'))
+    mk = S('pm', fontSize=13, leading=16, alignment=1)
+    # 行ごとに「絵の枠」と「番号」の2段表を作る（枠の高さは行内で最大に揃える）
+    rows_frame, rows_lab = [], []
+    for k in range(0, n, per_row):
+        chunk = list(range(k, min(k + per_row, n)))
+        cells = []
+        for i in chunk:
+            cells.append([Paragraph('（イラストの内容）', tag), Spacer(1, 1.5), Paragraph(esc(items[i]), st)])
+        cells += [''] * (per_row - len(chunk))
+        rows_frame.append(cells)
+        rows_lab.append([Paragraph(MARKS[i], mk) for i in chunk] + [''] * (per_row - len(chunk)))
+    data, styles, r = [], [], 0
+    for cells, labs in zip(rows_frame, rows_lab):
+        data.append(cells); data.append(labs)
+        for c in range(per_row):
+            if cells[c] != '':
+                styles.append(('BOX', (c, r), (c, r), 0.7, BLACK))
+        styles.append(('VALIGN', (0, r), (-1, r), 'MIDDLE'))
+        r += 2
+    t = Table(data, colWidths=[w] * per_row, hAlign='LEFT')
+    t.setStyle(TableStyle(styles + [
+        ('LEFTPADDING', (0, 0), (-1, -1), 5), ('RIGHTPADDING', (0, 0), (-1, -1), 5),
+        ('TOPPADDING', (0, 0), (-1, -1), 4), ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER')]))
     return t
 
 
@@ -303,13 +355,13 @@ class ImgFig(Flowable):
     - 単独の図：marks=[(x%, y%, r%, '①')] … 絵に描かれた空の丸（点線）を白で消し、同じ位置・同じ大きさで丸数字を入れる
     - 4枚組（quad=True）：2×2の画像を切り分けて横一列に並べ、本番と同じく各絵の下中央に①〜④（caps があれば番号の右に文字）"""
 
-    def __init__(self, name, width, marks=None, quad=False, caps=None, cols=4):
+    def __init__(self, name, width, marks=None, quad=False, caps=None, cols=4, pratio=2 / 3):
         super().__init__()
         from PIL import Image as _I
         self.path = str(IMG_DIR / f'{name}.jpg')
         w, h = _I.open(self.path).size
         self.w = width; self.h = width * h / w
-        self.marks = marks or []; self.quad = quad; self.caps = caps; self.cols = cols
+        self.marks = marks or []; self.quad = quad; self.caps = caps; self.cols = cols; self.pratio = pratio
         self.labH = 16 if quad else 0
         self.hAlign = 'CENTER'
 
@@ -317,7 +369,7 @@ class ImgFig(Flowable):
         if self.w > aw:
             k = aw / self.w; self.w *= k; self.h *= k
         if self.quad:
-            self.ph = (self.w / self.cols) * (2 / 3)   # 1枠 3:2
+            self.ph = (self.w / self.cols) * self.pratio   # 1枠の縦横比（既定 3:2。縦長の絵は pratio で指定）
             rows = (4 + self.cols - 1) // self.cols
             return self.w, (self.ph + self.labH) * rows
         return self.w, self.h
@@ -326,6 +378,8 @@ class ImgFig(Flowable):
     def _shrink(im, width_pt):
         from PIL import Image as _I
         px = int(width_pt / 72 * 220)  # 220dpi で十分（容量を抑える）
+        if im.mode != 'L':
+            im = im.convert('L')       # 白黒の絵なのでグレースケールにして容量を約1/3に
         if im.width > px:
             im = im.resize((px, round(im.height * px / im.width)), _I.LANCZOS)
         return im
@@ -368,6 +422,45 @@ def fig_img(name, width_mm=110, **kw):
 
 
 # ───────── 本文ブロック ─────────
+_ICONS = ['\u2666', '\u2660', '\u2665', '\u2663']
+
+
+class _SpeakerIcon(Flowable):
+    """本番の吹き出し横の話者アイコン（丸＋記号）と、その下の名前"""
+    def __init__(self, name, sym):
+        super().__init__(); self.name = name; self.sym = sym; self.width = 13 * mm; self.height = 13 * mm
+
+    def draw(self):
+        c = self.canv; r = 4.2 * mm; cx = self.width / 2; cy = self.height - r - 0.5 * mm
+        c.setLineWidth(0.7); c.setStrokeColor(BLACK); c.setFillColor(colors.white); c.circle(cx, cy, r, stroke=1, fill=1)
+        c.setFillColor(BLACK); c.setFont('DJV', 10)
+        c.drawCentredString(cx, cy - 3.4, self.sym)
+        c.setFont('EN', 8)
+        c.drawCentredString(cx, 0.4 * mm, self.name[:7])
+
+
+_SPEAKER_SYM = {}
+
+
+def real_msg(name, text, side):
+    """本番のテキストメッセージ風：アイコン（名前つき）＋吹き出し。自分（side='r'）は右側"""
+    sym = _SPEAKER_SYM.setdefault(name, _ICONS[len(_SPEAKER_SYM) % len(_ICONS)])
+    icon = _SpeakerIcon(name, sym)
+    bub = Table([[Paragraph(en(text), st['enl'])]], colWidths=[W - 15 * mm], hAlign='LEFT')
+    bub.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 0.7, BLACK), ('ROUNDEDCORNERS', [5, 5, 5, 5]),
+                             ('LEFTPADDING', (0, 0), (-1, -1), 6), ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+                             ('TOPPADDING', (0, 0), (-1, -1), 3), ('BOTTOMPADDING', (0, 0), (-1, -1), 5)]))
+    if side == 'l':
+        row = Table([[icon, bub]], colWidths=[15 * mm, W - 15 * mm])
+    else:
+        row = Table([[bub, icon]], colWidths=[W - 15 * mm, 15 * mm])
+    row.hAlign = 'LEFT'
+    row.setStyle(TableStyle([('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 0),
+                             ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('TOPPADDING', (0, 0), (-1, -1), 0), ('BOTTOMPADDING', (0, 0), (-1, -1), 0)]))
+    return row
+
+
+
 def render_block(b):
     k = b[0]
     if k == 'title':
@@ -386,12 +479,14 @@ def render_block(b):
         return [Paragraph(ml(b[1]), st['ja']), Spacer(1, 3)]
     if k == 'msg':  # ('msg', 'Name', text, side)  side: 'l' / 'r'
         side = b[3] if len(b) > 3 else 'l'
+        if REAL:
+            return [real_msg(b[1], b[2], side), Spacer(1, 4)]
         bub = Table([[[Paragraph(f'<font size="9"><b>{esc(b[1])}</b></font>', st['ens']),
-                       Paragraph(en(b[2]), st['enl'])]]], colWidths=[112 * mm])
+                       Paragraph(en(b[2]), st['enl'])]]], colWidths=[W * 0.66])
         bub.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 0.7, BLACK), ('BACKGROUND', (0, 0), (-1, -1), colors.white if side == 'l' else GRAY),
                                  ('ROUNDEDCORNERS', [6, 6, 6, 6]), ('LEFTPADDING', (0, 0), (-1, -1), 8),
                                  ('TOPPADDING', (0, 0), (-1, -1), 4), ('BOTTOMPADDING', (0, 0), (-1, -1), 6)]))
-        row = Table([[bub, ''] if side == 'l' else ['', bub]], colWidths=[112 * mm, W - 112 * mm] if side == 'l' else [W - 112 * mm, 112 * mm])
+        row = Table([[bub, ''] if side == 'l' else ['', bub]], colWidths=[W * 0.66, W * 0.34] if side == 'l' else [W * 0.34, W * 0.66])
         row.setStyle(TableStyle([('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 0)]))
         return [row, Spacer(1, 4)]
     if k == 'box':  # ('box', [blocks], bg?)
@@ -474,6 +569,12 @@ def choices_flow(q):
     if not ch or q.get('hide_choices'):
         return []
     longest = max(len(c) for c in ch)
+    if REAL and not (len(ch) >= 5 and longest <= 12):
+        # 本番は選択肢を縦に1列で並べる。語句だけの短い選択肢（5つ以上）は従来どおり
+        t = Table([[Paragraph(f'<font name="JM">{MARKS[i]}</font>&nbsp;&nbsp;&nbsp;{en(c)}', st['ch'])] for i, c in enumerate(ch)], colWidths=[W - 12 * mm], hAlign='RIGHT')
+        t.setStyle(TableStyle([('LEFTPADDING', (0, 0), (-1, -1), 0), ('TOPPADDING', (0, 0), (-1, -1), 2.4),
+                               ('BOTTOMPADDING', (0, 0), (-1, -1), 2.4), ('VALIGN', (0, 0), (-1, -1), 'TOP')]))
+        return [Spacer(1, 2), t]
     if longest <= 30 and len(ch) in (4, 6, 8):
         per = 2 if longest > 14 else 4 if len(ch) == 4 else 3
         if len(ch) == 6 and per == 4:
@@ -555,7 +656,8 @@ def mark_sheet(total_marks, nch=9):
         left = [str(a)] + list(MARKS[:nch])
         right = ([str(b)] + list(MARKS[:nch])) if b <= total_marks else [''] * (nch + 1)
         rows.append(left + [''] + right)
-    rh = min(8.6, 225 / (per + 1))
+    avail = (PAGE[1] - TM - BM) / mm - 38  # 見出し・説明ぶんを引いた、使える高さ(mm)
+    rh = min(8.6, (avail - 11) / per)
     cw = [12 * mm] + [7.2 * mm] * nch
     t = Table(rows, colWidths=cw + [5 * mm] + cw, rowHeights=[11 * mm] + [rh * mm] * per)
     n = nch + 1
@@ -591,21 +693,49 @@ def check_answer_balance(parts):
 
 
 # ───────── ページ ─────────
+class PartMark(Flowable):
+    """ページ上部の帯（右上のタブ）に出す大問名を切り替える目印。高さ0で、このページ以降の帯が label になる"""
+    def __init__(self, label):
+        super().__init__(); self.label = label; self.width = self.height = 0
+
+    def wrap(self, aw, ah):
+        return 0, 0
+
+    def draw(self):
+        self.canv._doctemplate.cur_part = self.label
+
+
 def make_doc(out, title, page_label, cover_note='　★ガチャ景品 LR（レジェンドレア）'):
-    """本番の問題冊子と同じ白黒：上下に細い罫線、ページ番号は下中央に「− n −」"""
+    """本番の問題冊子と同じ白黒：上下に細い罫線、ページ番号は下中央に「− n −」。
+    上の帯の右端に、いま開いている大問のタブ（PartMark で切り替え。無ければタブなし）"""
     def on_page(c, doc):
         c.saveState()
-        w, h = A4
+        w, h = PAGE
         c.setFillColor(BLACK)
         if doc.page > 1:
-            c.setFont('JM', 8); c.drawRightString(w - 18 * mm, h - 10 * mm, page_label)
-            c.setLineWidth(0.4); c.line(18 * mm, h - 11.5 * mm, w - 18 * mm, h - 11.5 * mm)
-            c.setFont('EN', 10); c.drawCentredString(w / 2, 9 * mm, f'– {doc.page - 1} –')
-            c.setFont('JM', 6.5); c.drawString(18 * mm, h - 10 * mm, 'マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）')
+            part = getattr(doc, 'cur_part', '')
+            right = w - LM
+            if part:
+                tw = stringWidth(part, FB, 9) + 8 * mm
+                c.setLineWidth(0.8); c.setFillColor(BLACK)
+                c.roundRect(right - tw, h - 13.2 * mm, tw, 6.2 * mm, 1.2 * mm, stroke=1, fill=1)
+                c.setFillColor(colors.white); c.setFont(FB, 9); c.drawCentredString(right - tw / 2, h - 11.6 * mm, part)
+                c.setFillColor(BLACK); right -= tw + 3 * mm
+            if part:  # タブがある帯は混み合うので、書名は下の段の右側へ（ページ番号は中央のまま）
+                c.setFont('JM', 7); c.drawRightString(w - LM, 9 * mm, page_label)
+            else:
+                c.setFont('JM', 8); c.drawRightString(right, h - 10 * mm, page_label)
+            if not REAL:
+                c.setLineWidth(0.4); c.line(18 * mm, h - 13.6 * mm if part else h - 11.5 * mm, w - 18 * mm, h - 13.6 * mm if part else h - 11.5 * mm)
+                c.setFont('JM', 6.5); c.drawString(18 * mm, h - 10 * mm, 'マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）')
+                c.setFont('EN', 10); c.drawCentredString(w / 2, 9 * mm, f'– {doc.page - 1} –')
+            else:  # 本番の冊子：上の罫線なし、下中央に「― n ―」
+                c.setFont('JM', 6.5); c.drawString(LM, 9 * mm, 'マナトビ オリジナル予想問題')
+                c.setFont('EN', 10); c.drawCentredString(w / 2, 9 * mm, f'― {doc.page - 1} ―')
         c.restoreState()
 
     def cover(c, doc):
-        w, h = A4
+        w, h = PAGE
         c.saveState()
         c.setStrokeColor(BLACK)
         c.setLineWidth(1.6); c.rect(14 * mm, 14 * mm, w - 28 * mm, h - 28 * mm)
@@ -613,11 +743,11 @@ def make_doc(out, title, page_label, cover_note='　★ガチャ景品 LR（レ�
         c.setFont('JM', 6.5); c.drawCentredString(w / 2, 19 * mm, 'マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）' + cover_note)
         c.restoreState()
 
-    doc = BaseDocTemplate(str(out), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=16 * mm,
+    doc = BaseDocTemplate(str(out), pagesize=PAGE, leftMargin=LM, rightMargin=LM, topMargin=TM, bottomMargin=BM,
                           title=title, author='マナトビ')
     frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id='f')
-    cframe = Frame(24 * mm, 24 * mm, A4[0] - 48 * mm, A4[1] - 48 * mm, id='c')
-    doc.addPageTemplates([PageTemplate(id='cover', frames=[cframe], onPage=cover), PageTemplate(id='body', frames=[frame], onPage=on_page)])
+    cframe = Frame(20 * mm, 20 * mm, PAGE[0] - 40 * mm, PAGE[1] - 40 * mm, id='c')
+    doc.addPageTemplates([PageTemplate(id='cover', frames=[cframe], onPage=cover), PageTemplate(id='body', frames=[frame], onPageEnd=on_page)])
     return doc
 
 
@@ -627,7 +757,7 @@ def qr_flow(url, caption, size=26 * mm):
     from reportlab.platypus import Image as RLImage
     img = qrcode.make(url, border=1, error_correction=qrcode.constants.ERROR_CORRECT_M)
     tmp = Path(tempfile.mkdtemp()) / 'qr.png'; img.save(tmp)
-    cw = A4[0] - 48 * mm
+    cw = PAGE[0] - 40 * mm
     txt = [Paragraph(f'<font name="JPB">{esc(caption[0])}</font>', S('qh', fontSize=11, leading=16)),
            Paragraph(ml(caption[1]), S('qt', fontSize=9.5, leading=14)),
            Paragraph(f'<font name="EN">{esc(url)}</font>', S('qu', fontSize=7.5, leading=10))]
@@ -639,7 +769,7 @@ def qr_flow(url, caption, size=26 * mm):
 
 def cover_story(eyebrow, title, subtitle, stats, howto, toc, qr=None):
     """本番の問題冊子の表紙のつくり：科目名・試験時間・注意事項（白黒）。qr=(url, (見出し, 説明)) で音声の QR を添える"""
-    cw = A4[0] - 48 * mm
+    cw = PAGE[0] - 40 * mm
     story = [NextPageTemplate('body'), Spacer(1, 6 * mm),
              Paragraph(esc(eyebrow), S('e', fontSize=10, leading=14, alignment=1)), Spacer(1, 10 * mm),
              Paragraph(esc(title).replace('\n', '<br/>'), st['h1']), Spacer(1, 6 * mm)]

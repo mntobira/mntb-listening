@@ -7,15 +7,16 @@ P5 = {
           '年齢条件と保護者の署名、役割ごとの研修の有無、勤務時間に応じたお礼（6時間で昼食券、8時間で修了証）、シフトと研修形式の変更を照合する。'],
  'vocab': ['volunteer ボランティア', 'guardian 保護者', 'shift 勤務時間帯', 'voucher 引換券', 'certificate 修了証', 'fill 〜が埋まる'],
  'sections': [{
-  'instr': 'あなたは留学先の高校に通う Kota の友人として、彼のボランティア応募を手伝っています。次の資料を読みなさい。',
+  'instr': 'You are helping your friend Kota, who attends a high school abroad, apply to be a volunteer. Read the following materials.',
   'blocks': [
    ('box', [
     ('title', 'Harbour Town Heritage Weekend — Volunteers Wanted!'),
-    ('p', 'Every June, Harbour Town opens its old buildings to visitors. We expect more than **3,000 visitors** this year, and we need friendly volunteers to help them enjoy our town\'s history. Volunteers must be **16 or older**. If you are under 18, a parent or guardian must sign your form.'),
+    ('p', 'Every June, Harbour Town opens its old buildings to visitors. We expect more than **3,000 visitors** this year, and we need friendly volunteers to help them enjoy our town\'s history. This year\'s programme also includes a harbour market and a small exhibition of old photographs, so there will be plenty of opportunities to meet people from all over the country. Volunteers must be **16 or older**. If you are under 18, a parent or guardian must sign your form.'),
     ('table', [['Role', 'What you will do', 'Training'],
                ['Guide', 'Lead 30-minute tours of the Old Customs House', 'Required (1 hour)'],
                ['Greeter', 'Welcome visitors and hand out maps at the Town Hall', 'None'],
                ['Photographer', 'Take photos for our website (bring your own camera)', 'None']], [30, 100, 44]),
+    ('p', 'All volunteers will receive a free T-shirt and a map of the town. Please note that volunteers are responsible for their own transport, although the organisers will provide free tea and coffee throughout the weekend.'),
     ('pl', '**Shifts (second weekend of June):** Saturday morning 9:00–12:00 / Saturday afternoon 1:00–4:00 / Sunday 10:00–1:00\n'
            '**Thank-you gifts:** Volunteers who work **6 hours or more** in total receive a lunch voucher for local cafés. Those who work **8 hours or more** also receive a certificate.\n'
            '**Apply by 20 May** using the online form.'),
@@ -30,9 +31,9 @@ P5 = {
    ('box', [
     ('small', '**From:** Heritage Weekend Office\n**To:** Kota Mizuno\n**Subject:** Your application'),
     ('p', 'Dear Kota,'),
-    ('p', 'Thank you for applying. We would be happy to have you as a Guide. Unfortunately, all Guide places on Saturday afternoon are already filled. However, we still need guides on Sunday morning, so we have moved your second shift to **Sunday 10:00–1:00**. If this is a problem, please let us know by 25 May.'),
+    ('p', 'Thank you for your application, which we received on 12 May. We were very pleased to see how much interest there has been among high school students this year, and we would be happy to have you as a Guide. Unfortunately, all Guide places on Saturday afternoon are already filled. However, we still need guides on Sunday morning, so we have moved your second shift to **Sunday 10:00–1:00**. If this is a problem, please let us know by 25 May.'),
     ('p', 'Guides need one hour of training. It was going to be held at the Town Hall on the evening of 2 June, but it will now be held **online at 6:00 p.m. on the same day**, and we will send you a link. '
-          'Also, since you speak Japanese, we would like to ask you to lead one tour in Japanese for a visiting school group on Sunday. Please tell us if you are willing.'),
+          'Also, since you speak Japanese, we would like to ask you to lead one tour in Japanese for a visiting school group on Sunday. Please tell us if you are willing. We understand that this is a big request, and there is no obligation, but your language skills would be extremely valuable to us.'),
     ('p', 'Best wishes,\nHeritage Weekend Office'),
    ]),
   ],
@@ -61,23 +62,25 @@ P5 = {
 P6 = {
  'label': '第6問', 'title': '物語文＋発表メモ（時系列・気持ちの変化）', 'pts': 12,
  'gist': ['架空の少女 Nana が、両親の仕事の都合で漁師町の祖父のもとで暮らし、網を繕う仕事を通して町と自分への見方を変えていく物語。',
-          '最初は祖父の手つきをただ眺めていたが、自分で結び目を作って結び直され、怒って帰る。その夜、祖父は彼女の結び目だけをほどかずに残していた。台風のあと、2人で夜通し網を直す。',
+          '最初は祖父の手つきをただ眺めていたが、自分で結び目を作って結び直され、怒って帰る。その夜、祖父は彼女の結び目だけをほどかずに残していた。学校では魚のにおいをからかわれたが、同級生に結び方を教えるうちに祖父の動きを自分が受け継いでいると気づく。台風のあと、2人で夜通し網を直す。',
           '※設問の題材としての架空の人物です。'],
  'vocab': ['mend 繕う', 'knot 結び目', 'harbour（英）港', 'typhoon 台風', 'hum 鼻歌を歌う', 'tie 結ぶ'],
  'sections': [{
-  'instr': 'あなたは英語の授業で、技術を身につけることについての物語を読み、発表メモを作っています。',
+  'instr': 'In English class, you are reading a story about learning a skill and preparing notes for a presentation.',
   'blocks': [
    ('box', [
     ('title', 'The Net Mender\'s Hands'),
-    ('p', 'When Nana was twelve, her parents\' work took them abroad, and she was sent to live with her grandfather in a small fishing town. She had never liked the smell of the sea, and she did not like the silence of his house either. '
-          'Every morning he sat at the harbour with a huge orange net across his knees, mending holes with a wooden needle. He never asked her to help.'),
-    ('p', 'Nana sat nearby with her phone, pretending not to watch. After a few weeks, however, she began to notice how his fingers moved: over, under, pull, tie. It looked like a kind of dance.'),
-    ('p', 'One day, when her grandfather went to buy tea, she picked up the needle. The knot slipped. She tried again and again until her fingers were red. When he came back, he said nothing. He picked up the net, looked at her knots, untied every one of them and quietly started again. '
-          'Nana was so angry that she ran home and told herself she would never touch a net again.'),
-    ('p', 'That night she heard him humming softly in the kitchen. On the table lay a small piece of net with a single knot left in it. It was hers — the only one he had not untied. \"That one is strong,\" he said. \"You pulled it the right way.\" She had to look away so that he would not see her smile.'),
-    ('p', 'Over the following months, Nana learned to tie the knots properly. Then, in autumn, a typhoon tore through the harbour and damaged nearly every net. The fishermen had to go back out in only three days, and her grandfather could not finish the work alone. '
-          'Nana worked beside him until midnight every night, and by the third morning the last net was ready. An old fisherman put a hand on her shoulder and said, \"These are good knots.\"'),
-    ('p', 'Now sixteen, Nana still lives in the town, even though her parents have come home. Her friends in the city often ask why she spends her weekends with fishing nets. She tells them that she once thought mending was something you did to old, broken things. \"But it isn\'t,\" she says. \"It\'s how you keep something going.\"'),
+    ('p', 'When Nana was twelve, her parents\' work took them abroad for what they promised would be only one year, and she was sent to live with her grandfather in a small fishing town on the northern coast. She had never liked the smell of the sea, and she disliked the silence of his house even more, because it made her feel that nobody there was interested in what she thought. '
+          'Every morning he sat at the harbour with a huge orange net spread across his knees, mending the holes with a wooden needle that had been worn smooth by decades of use. He never asked her to help, and she never offered.'),
+    ('p', 'Nana usually sat nearby with her phone, pretending not to watch him. After a few weeks, however, she began to notice how his fingers moved: over, under, pull, tie. The movements were so smooth and so regular that they reminded her of a kind of dance, and she was surprised to find herself waiting for the next hole to appear in the net.'),
+    ('p', 'One afternoon, when her grandfather went to buy tea, she picked up the needle and tried to copy him. The knot slipped. She tried again and again until her fingers were red and sore. When he came back, he said nothing. He picked up the net, examined her knots one by one, untied every one of them and quietly started again. '
+          'Nana was so angry and ashamed that she ran home and told herself she would never touch a net as long as she lived.'),
+    ('p', 'That night, as she lay awake in bed, she heard him humming softly in the kitchen. The next morning she found a small piece of net on the table with a single knot left in it. It was hers — the only one he had not untied. \"That one is strong,\" he said, without looking up from his tea. \"You pulled it the right way.\" She had to turn away so that he would not see how pleased she was.'),
+    ('p', 'At school, her classmates teased her for smelling of fish, and for a while she kept her new skill a secret. One evening, however, a boy from her class saw her working on a net under the lamp. Instead of laughing, he asked whether she could show him how to tie the knot, because his own father\'s hands had become too stiff to teach him. '
+          'Nana, who had never before been asked to teach anything, found herself explaining slowly and patiently, and realised that she was using the same small movements her grandfather had once shown her without a single word.'),
+    ('p', 'Over the following months, Nana learned to tie the knots properly, and her grandfather, although he still spoke very little, began to leave the easier nets for her. Then, in autumn, a typhoon tore through the harbour and damaged nearly every net in the town. The fishermen had to go back out within three days, because the most important fishing season of the year was about to begin, and her grandfather could not finish the work alone. '
+          'Nana worked beside him until midnight every night, and by the third morning the last net was ready. An old fisherman rested a hand on her shoulder and said, \"These are good knots.\"'),
+    ('p', 'Now sixteen, Nana still lives in the town, even though her parents came home long ago. Her friends in the city often ask why she spends her weekends with fishing nets. She tells them that she once believed mending was something people did to old, broken things. \"But it isn\'t,\" she says. \"It\'s how you keep something going.\"'),
    ]),
    ('box', [
     ('ja', '**発表メモ**'),
@@ -92,7 +95,7 @@ P6 = {
    {'no': 1, 'prompt': 'Put the following events into the order in which they happened.\n{1} → {2} → {3} → {4}', 'pts': 3, 'ans': [3, 1, 4, 2], 'score': 'all',
     'choices': ['Nana\'s grandfather untied her knots.', 'Nana worked on the nets after a typhoon.', 'Nana began to notice her grandfather\'s hands.', 'Nana ran home in anger.'],
     'ans_text': '③→①→④→②',
-    'ex': ['祖父の指の動きに気づく（第2段落）→ 結び目をすべてほどかれる（第3段落）→ 怒って走って帰る（第3段落）→ 台風のあと網を直す（第5段落）。']},
+    'ex': ['祖父の指の動きに気づく（第2段落）→ 結び目をすべてほどかれる（第3段落）→ 怒って走って帰る（第3段落）→ 台風のあと網を直す（第6段落）。']},
    {'no': 2, 'prompt': 'What did the single knot on the kitchen table show?', 'pts': 3, 'ans': 4,
     'choices': ['Nana\'s grandfather wanted her to stop working on nets.', 'Nana\'s grandfather was still angry with her.', 'Nana\'s grandfather had forgotten to untie it.', 'Nana\'s grandfather recognised that she had tied one knot well.'],
     'ex': ['\"That one is strong. You pulled it the right way.\" → 1つだけ正しく結べていたと認めた → ④。']},
