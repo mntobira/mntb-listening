@@ -9,20 +9,20 @@ P7 = {
           '最後に、4人の生徒の具体的な生活習慣を本文の助言と照らし合わせる新形式の設問。'],
  'vocab': ['body clock 体内時計', 'melatonin メラトニン（眠気を促すホルモン）', 'caffeine カフェイン', 'consistent 一貫した', 'nap 昼寝', 'concentrate 集中する'],
  'sections': [{
-  'instr': 'あなたは「睡眠と健康」についての発表のために、次の記事を読んでスライドを作っています。',
+  'instr': 'You are preparing slides for a presentation on sleep and health, using the following article.',
   'blocks': [
    ('box', [
     ('title', 'Why Teenagers Feel Sleepy in the Morning'),
-    ('p', 'Many teenagers are told that they are lazy because they cannot get up in the morning. Scientists, however, have a different explanation. During the teenage years, the body clock moves later: the brain starts to release melatonin, the hormone that makes us sleepy, about one or two hours later than it did in childhood. '
-          'As a result, a fifteen-year-old who feels wide awake at 11 p.m. is not necessarily being careless. His or her body simply is not ready for sleep yet.'),
-    ('p', 'The problem is that school usually starts early, but the amount of sleep teenagers need does not change. Most experts say that people aged 14 to 17 need between eight and ten hours a night. Surveys in several countries suggest that a large number of students get less than that on school days. '
-          'Lack of sleep affects far more than our mood. Tired students find it harder to concentrate, remember new information and control their emotions, and athletes who sleep less are more likely to be injured.'),
-    ('p', 'Several habits make the situation worse. The first is bright light before bed. Light from phones, tablets and computers tells the brain that it is still daytime, so melatonin is released even later. The second is caffeine. Coffee, tea and energy drinks can stay in the body for six hours or more, so a drink at dinner time can still be working at midnight. '
-          'The third is \"catching up\" on weekends. Sleeping until noon on Sunday may feel good, but it moves the body clock even later, and on Monday morning the student feels as if he or she has flown across several time zones.'),
-    ('p', 'What can teenagers do? Experts recommend going to bed and getting up at roughly the same time every day, including weekends, with a difference of no more than an hour or so. Turning off screens thirty to sixty minutes before bed, and keeping the bedroom dark and cool, also helps. '
-          'A short nap of 20 to 30 minutes in the afternoon can improve alertness, but a long nap late in the day can make it harder to fall asleep at night.'),
-    ('p', 'Some schools have responded by changing their schedules. After a school in Scotland moved its first lesson from 8:30 to 9:30, teachers reported that fewer students were late and that more of them said they felt awake in the first class. '
-          'Not every school can make this change, however, because of bus timetables and club activities. In the meantime, the most realistic solution is for each student to make small changes — and to be told that feeling sleepy in the morning is a matter of biology, not of character.'),
+    ('p', 'Many teenagers are accused of laziness simply because they cannot get out of bed in the morning. Scientists, however, have offered a very different explanation. During adolescence, the internal body clock gradually shifts: the brain begins to release melatonin, the hormone that makes us feel sleepy, about one or two hours later than it did in childhood. '
+          'As a result, a fifteen-year-old who feels perfectly alert at 11 p.m. is not necessarily being irresponsible. His or her body is simply not yet prepared for sleep.'),
+    ('p', 'The difficulty is that most schools start early, whereas the amount of sleep that adolescents require does not decrease. According to most specialists, people aged 14 to 17 need between eight and ten hours of sleep every night. Surveys conducted in several countries, however, indicate that a considerable proportion of students sleep for considerably less than that on school days. '
+          'In one large study of more than 2,000 high school students, those who regularly slept for fewer than seven hours were far more likely to report academic difficulties than those who slept for nine. The consequences extend well beyond mood: tired students find it harder to concentrate, to memorise new information and to control their emotions, and athletes who sleep less are at greater risk of injury.'),
+    ('p', 'Several common habits make the situation worse. The first is exposure to bright light before bedtime. Light from phones, tablets and computers signals to the brain that it is still daytime, which delays the release of melatonin even further. The second is caffeine. Coffee, tea and energy drinks can remain in the body for six hours or more, so a drink at dinner time may still be affecting a student at midnight. '
+          'The third is the habit of \"catching up\" on weekends. Sleeping until noon on Sunday may feel pleasant, but it pushes the body clock back still further, and on Monday morning the student feels as if he or she has just travelled across several time zones.'),
+    ('p', 'What, then, can teenagers do? Specialists recommend going to bed and getting up at roughly the same time every day, including weekends, with a difference of no more than an hour or so. Switching off screens thirty to sixty minutes before bed, and keeping the bedroom dark and cool, are also beneficial. '
+          'A short nap of 20 to 30 minutes in the afternoon can improve alertness, but a long nap late in the day may make it more difficult to fall asleep at night. Regular physical exercise during the day is similarly helpful, although vigorous exercise immediately before bedtime can have the opposite effect, since it raises body temperature and keeps the brain active.'),
+    ('p', 'Some schools have responded by changing their timetables. After a school in Scotland moved its first lesson from 8:30 to 9:30, teachers reported that fewer students arrived late and that more of them said they felt awake during the first class. '
+          'Researchers who monitored the results over two years concluded that the change was particularly beneficial for students who lived far from school. Not every school can adopt such a policy, however, because of bus schedules and club activities. In the meantime, the most realistic solution is for each student to make small adjustments — and to be reminded that feeling sleepy in the morning is a matter of biology, not of character.'),
    ]),
    ('slide', 'Teenagers and Sleep', ['The teenage body clock: moves ( 問1 )', 'How much sleep we need: 8–10 hours (ages 14–17)',
                                      'Habits that cause trouble: ( 問2 )', 'What helps: ( 問3 )']),
@@ -60,28 +60,30 @@ P7 = {
 
 P8 = {
  'label': '第8問', 'title': '複数の資料＋論説文の構成（統合・要約）', 'pts': 17,
- 'gist': ['テーマ「観光客が多すぎる町は、入場料（観光税）を取るべきか」。記事（オーバーツーリズムと入場料の導入例）、グラフ（住民が困っていること）、5人の意見、補足資料。',
+ 'gist': ['テーマ「観光客が多すぎる町は、入場料（観光税）を取るべきか」。記事（オーバーツーリズムと入場料の導入例）、グラフ（住民が困っていること）、6人の意見、補足資料。',
           'エッセイの構成メモ（Step 1〜3）を完成させる。Reason 3 は構成メモ内に出てくるので、資料の「お金の使い道」に着目する。'],
  'vocab': ['overtourism 観光公害', 'entry fee 入場料', 'resident 住民', 'income 収入', 'crowded 混雑した', 'preserve 守る'],
  'sections': [{
-  'instr': 'あなたは「人気の観光地は入場料を取るべきか」についてエッセイを書くために、次の資料を集めました。',
+  'instr': 'You are writing an essay on whether popular tourist sites should charge admission fees. You have collected the following materials.',
   'blocks': [
    ('box', [
     ('h', 'Source A — Article'),
-    ('p', 'Some of the world\'s most famous towns now receive many times more visitors than they have residents. In one old harbour town in southern Europe, about 3,000 people live in the centre, yet more than two million tourists come every year. '
-          'Residents say that the narrow streets are so crowded in summer that it takes thirty minutes to walk to a shop that is five minutes away. Local housing is also more expensive because many flats are rented to tourists.'),
-    ('p', 'Last year the town introduced a daily entry fee of five euros for visitors who do not stay overnight. Hotel guests and residents do not pay. After one year, the number of day visitors fell by about 12%, and the town collected 1.8 million euros. '
-          'However, some shop owners say their sales dropped, and some tourists complained that the system was complicated. Experts say that the effect of a fee depends on how much it costs and how the money is used.'),
+    ('p', 'Some of the world\'s most celebrated towns now receive many times more visitors than they have residents. In one historic harbour town in southern Europe, approximately 3,000 people live in the centre, yet more than two million tourists arrive every year. '
+          'Residents report that the narrow streets become so congested in summer that it takes thirty minutes to reach a shop that is only five minutes away. Housing costs have also risen sharply because a growing number of flats are rented to tourists, and young families who grew up in the town increasingly find that they can no longer afford to remain there.'),
+    ('p', 'The town council considered several alternatives before deciding on a fee. Restricting the number of tour buses was rejected because it would have been difficult to enforce, and a complete ban on short-term rentals was regarded as unrealistic. A daily fee, supporters argued, was the simplest means of discouraging unnecessary visits without preventing people from coming altogether.'),
+    ('p', 'Last year the town introduced a daily entry fee of five euros for visitors who do not stay overnight. Hotel guests and residents are exempt. After one year, the number of day visitors had fallen by about 12%, and the town had collected 1.8 million euros. '
+          'However, some shop owners claim that their sales have declined, and some tourists have complained that the system is unnecessarily complicated. Experts point out that the effectiveness of a fee depends on its price, on how easy it is to pay, and on how the revenue is spent. They also warn that a fee alone cannot resolve the problem if visitor numbers continue to rise in other seasons.'),
    ]),
    ('bar', {'title': 'What causes the most trouble for residents? (Residents, n = 400, up to two answers)', 'cats': ['Crowded streets', 'High rent', 'Noise', 'Litter', 'Few shops for locals'],
             'series': [[62, 48, 35, 27, 19]], 'unit': '%', 'maxv': 70, 'step': 10}),
    ('box', [
     ('h', 'Source B — Opinions'),
-    ('pl', '**Marta (resident):** I love my town, but in summer I can hardly leave my house. A small fee would at least make people think before they come.'),
-    ('pl', '**Mr. Costa (shop owner):** Tourists are important for my business. If we charge them, some will go to other towns, and I will lose customers. I would rather spread visitors across the year.'),
-    ('pl', '**Emi (tourist from Japan):** Five euros is not much, but I was unhappy when I could not find out where to pay. If the fee is used to keep the town clean and safe, I think most visitors would accept it.'),
-    ('pl', '**Tom (university student):** Budget travellers like me may stop coming. I think a better idea is to make the fee lower for young people, or to charge more on the busiest days.'),
-    ('pl', '**Ms. Rossi (city official):** The fee is not meant to keep people away but to protect the town. The income pays for cleaning, repairs to old buildings and more buses, which makes life better for residents and tourists alike.'),
+    ('pl', '**Marta (resident):** I love my town, but in summer I can hardly leave my house. A small fee would at least encourage people to consider whether a visit is really necessary, and it would show that the town takes our daily lives seriously. I do not want tourists to disappear; I simply want a town in which my grandmother can still walk to the market without being pushed aside by large groups.'),
+    ('pl', '**Mr. Costa (shop owner):** Tourism is essential to my business. If we charge visitors, some will inevitably choose other destinations, and I will lose customers. In my opinion, a more effective approach would be to distribute visitors throughout the year, for example by organising festivals in spring and autumn, when the streets are much quieter and many shops have very few customers.'),
+    ('pl', '**Emi (tourist from Japan):** Five euros is not a large amount, but I was dissatisfied when I could not find out where to pay. If the revenue is used to keep the town clean and safe, I believe that most visitors would accept the fee. What matters most to me is that the system is transparent and that the information is available in several languages.'),
+    ('pl', '**Tom (university student):** Budget travellers like me may stop coming, which would be unfortunate. A fairer alternative might be to reduce the fee for young people, or to charge more on the busiest days. After all, young people will be the travellers of the future, and it would be a pity to discourage them from experiencing other cultures.'),
+    ('pl', '**Ms. Rossi (city official):** The fee is not intended to keep people away but to protect the town. The income pays for street cleaning, the maintenance of historic buildings and additional bus services, all of which improve conditions for residents and tourists alike. We will publish a report every year so that everybody can verify how the income has actually been spent.'),
+    ('pl', '**Dr. Bianchi (researcher in tourism):** Evidence from other destinations suggests that a fee on its own seldom solves overcrowding. Its main value lies in funding the services that large numbers of visitors require. Consequently, whether a fee succeeds should be judged not only by how many people it discourages, but also by whether the community regards the money as being used wisely.'),
    ]),
    ('box', [
     ('h', 'Source C — How the money was used (last year)'),

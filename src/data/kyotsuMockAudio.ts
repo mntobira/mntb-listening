@@ -4,7 +4,7 @@
  *   元ファイルは audio_sources/commercial/elevenlabs_2026-10-26_kyotsu_l1/ と elevenlabs_2026-11-03_kyotsu_l2-5/ に保管（区切りは split_manifest.json）。
  *   第2〜5回の区切りは、台本と音声の単語を突き合わせた時刻（問と問の間のいちばん静かな所）。
  *   第1問・第2問（問1〜11）は本番どおり2回読み（間に4秒）、第3問〜第6問は1回読み。
- *   ※ 問題番号の日本語アナウンスは入っていない（英語のみ）。
+ *   ※ 第1〜5回の問ごとの音声は英語のみ（日本語の案内は通し音声にだけ入る）。2027年完全予想（print_kyotsu2027_l）は問ごとの音声にも日本語の案内が入っている。
  *
  * 持っている人だけ「マイPDF」で再生できる（tests/kyotsuMockAudio.test.ts がファイルの実在・長さを確認）。
  * scripts/data/listening_audio_ledger.json（374件の共通リスニング台帳）には入れない。
@@ -74,6 +74,13 @@ export const KYOTSU_MOCK_AUDIO: Readonly<Record<string, readonly KyotsuAudioTrac
       t('第1問A', '01', 12), t('第1問A', '02', 11), t('第1問A', '03', 9), t('第1問A', '04', 14), t('第1問B', '05', 8), t('第1問B', '06', 9), t('第1問B', '07', 10), t('第2問', '08', 19), t('第2問', '09', 28), t('第2問', '10', 22), t('第2問', '11', 34), t('第3問', '12', 11), t('第3問', '13', 6), t('第3問', '14', 6), t('第3問', '15', 11), t('第3問', '16', 7), t('第3問', '17', 11), t('第4問A', '18-21', 17), t('第4問A', '22-25', 14), t('第4問B', '26', 28), t('第5問', '27-32', 64), t('第5問', '33', 15), t('第6問A', '34-35', 24), t('第6問B', '36-37', 34),
     ];
   })(),
+  // 2027年 完全予想（2026-12-20）：日本語の案内・第1〜2問の2回読みまで入った本番形式の音声（難化v2）。秒数は make_audio_2027.py の出力
+  print_kyotsu2027_l: (() => {
+    const t = tr(6);
+    return [
+      t('第1問A', '01', 33), t('第1問A', '02', 20), t('第1問A', '03', 20), t('第1問A', '04', 21), t('第1問B', '05', 33), t('第1問B', '06', 19), t('第1問B', '07', 24), t('第2問', '08', 50), t('第2問', '09', 53), t('第2問', '10', 40), t('第2問', '11', 59), t('第3問', '12', 30), t('第3問', '13', 32), t('第3問', '14', 20), t('第3問', '15', 26), t('第3問', '16', 41), t('第3問', '17', 24), t('第4問A', '18-21', 52), t('第4問A', '22-25', 53), t('第4問B', '26', 111), t('第5問', '27-32', 156), t('第5問', '33', 33), t('第6問A', '34-35', 67), t('第6問B', '36-37', 130),
+    ];
+  })(),
 };
 
 export function kyotsuAudioOf(printId: string): readonly KyotsuAudioTrack[] {
@@ -86,6 +93,7 @@ export function kyotsuAudioOf(printId: string): readonly KyotsuAudioTrack[] {
  *   scripts/gacha-prints/kyotsu_mock/make_full_audio.py。
  */
 export function kyotsuFullAudioOf(printId: string): string | null {
+  if (printId === 'print_kyotsu2027_l') return '/prints/kyotsu_assets/full/kyotsu_l6_full.mp3';
   const m = /^print_lr_kyotsu_l_(\d)$/.exec(printId);
   return m && KYOTSU_MOCK_AUDIO[printId] ? `/prints/kyotsu_assets/full/kyotsu_l${m[1]}_full.mp3` : null;
 }

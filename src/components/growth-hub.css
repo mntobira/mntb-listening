@@ -480,7 +480,7 @@
 .missions-back { position: absolute; left: 0; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #d9cdbb; border-radius: 50%; background: var(--mt-bg-card); color: var(--mt-ink-warm); box-shadow: 0 2px 0 #e6dccb; }
 .missions-top .missions-back + * { padding-inline: 48px; }
 /* 2026-10-29 C1/C2：アイテムの詳細＝大きな絵（きせかえは拡大図・PDFは表紙ページ）＋種類・状態のチップ＋軽い説明＋操作（PDFは「保存する」） */
-.collection-detail-body { display: grid; gap: 10px; }
+.collection-detail-body { display: grid; grid-auto-rows: max-content; gap: 10px; } /* 内容が窓より長いとき、表紙の行が縮んで題名に重ならないように */
 .collection-detail-hero { display: grid; place-items: center; min-height: 170px; padding: 10px; border-radius: 18px; background: radial-gradient(120% 90% at 50% 0%, #fff6dc 0, #f6ead0 70%, #efdfbd 100%); }
 .collection-detail-cover { width: auto; max-width: 70%; max-height: 260px; border-radius: 6px; box-shadow: 0 6px 18px rgba(60,40,10,.25); background: #fff; }
 .collection-detail-title { display: flex; flex-wrap: wrap; gap: 6px; }

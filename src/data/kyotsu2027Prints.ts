@@ -21,8 +21,8 @@ export const KYOTSU_2027_PRINTS: readonly GachaPrintDef[] = [
     category: '演習プリント',
     file: '/prints/print_kyotsu2027_r.pdf',
     thumb: '/prints/thumbs/print_kyotsu2027_r.webp',
-    pages: 25,
-    kb: 380,
+    pages: 31,
+    kb: 411,
   },
   {
     id: 'print_kyotsu2027_l',
@@ -31,8 +31,8 @@ export const KYOTSU_2027_PRINTS: readonly GachaPrintDef[] = [
     category: '演習プリント',
     file: '/prints/print_kyotsu2027_l.pdf',
     thumb: '/prints/thumbs/print_kyotsu2027_l.webp',
-    pages: 21,
-    kb: 359,
+    pages: 25,
+    kb: 1235,
   },
 ];
 

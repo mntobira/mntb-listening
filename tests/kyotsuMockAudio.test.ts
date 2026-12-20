@@ -11,7 +11,8 @@ describe('共通テスト予想問題 リスニング音声（第1〜5回）', (
   const all = Object.values(KYOTSU_MOCK_AUDIO).flat();
   it('F2（2026-11-04）：第1〜5回すべてに音声がある（リスニングの回はすべて）', () => {
     const ids = KYOTSU_MOCK_PRINTS.filter((p) => p.subject === 'english_listening').map((p) => p.id).sort();
-    expect(Object.keys(KYOTSU_MOCK_AUDIO).sort()).toEqual(ids);
+    // 2027年 完全予想（全員に配る特別プリント）の音声も同じ仕組みで持つ
+    expect(Object.keys(KYOTSU_MOCK_AUDIO).sort()).toEqual([...ids, 'print_kyotsu2027_l'].sort());
     for (const id of ids) {
       const ts = KYOTSU_MOCK_AUDIO[id];
       expect(ts.map((t) => t.q), id).toEqual(tracks.map((t) => t.q));
@@ -19,14 +20,24 @@ describe('共通テスト予想問題 リスニング音声（第1〜5回）', (
       for (const t of ts) expect(t.file, id).toContain(`kyotsu_l${id.split('_').pop()}_q`);
     }
   });
-  it('音声のある回は LR のリスニングだけ', () => {
-    const ids = new Set(KYOTSU_MOCK_PRINTS.filter((p) => p.subject === 'english_listening').map((p) => p.id));
+  it('音声のある回は LR のリスニングと、2027年完全予想のリスニングだけ', () => {
+    const ids = new Set([...KYOTSU_MOCK_PRINTS.filter((p) => p.subject === 'english_listening').map((p) => p.id), 'print_kyotsu2027_l']);
     for (const id of Object.keys(KYOTSU_MOCK_AUDIO)) expect(ids.has(id)).toBe(true);
   });
   it('問1〜問37 を漏れなく・重なりなく覆う（24トラック）', () => {
     expect(tracks).toHaveLength(24);
     const qs = tracks.flatMap((t) => { const [a, b = a] = t.q.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); });
     expect(qs).toEqual(Array.from({ length: 37 }, (_, i) => i + 1));
+  });
+  it('2027年完全予想：24トラック・ファイル名は kyotsu_l6_q…・通し音声あり・マイPDFで聞ける', async () => {
+    const ts = KYOTSU_MOCK_AUDIO.print_kyotsu2027_l;
+    expect(ts.map((t) => t.q)).toEqual(tracks.map((t) => t.q));
+    expect(ts.map((t) => t.part)).toEqual(tracks.map((t) => t.part));
+    for (const t of ts) expect(t.file).toMatch(/^\/prints\/kyotsu_assets\/audio\/kyotsu_l6_q[\d-]+\.mp3$/);
+    const { kyotsuFullAudioOf } = await import('../src/data/kyotsuMockAudio');
+    expect(kyotsuFullAudioOf('print_kyotsu2027_l')).toBe('/prints/kyotsu_assets/full/kyotsu_l6_full.mp3');
+    expect(existsSync('public/prints/kyotsu_assets/full/kyotsu_l6_full.mp3')).toBe(true);
+    expect(kyotsuFullAudioOf('print_kyotsu2027_r')).toBeNull();
   });
   it('第1問・第2問（問1〜11）だけ2回読み', () => {
     for (const t of tracks) expect(t.twice).toBe(Number(t.q.split('-')[0]) <= 11);
@@ -84,5 +95,19 @@ describe('F8（2026-11-04）通し音声と QR', () => {
     const src = readFileSync('scripts/gacha-prints/kyotsu_mock/build.py', 'utf8');
     expect(src).toContain('qr=(f\'{AUDIO_BASE}/l{n}.html\'');
     expect(src).not.toContain('音声は付いていません');
+  });
+});
+
+describe('2027年完全予想：マイPDFの「音声を聞く」', () => {
+  it('リスニングだけにボタンが出て、通し＋24トラックのボタンがある。リーディングには出ない', async () => {
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { createElement } = await import('react');
+    const { KyotsuAudioPlayer } = await import('../src/components/gacha/KyotsuAudioPlayer');
+    const html = renderToStaticMarkup(createElement(KyotsuAudioPlayer, { printId: 'print_kyotsu2027_l' }));
+    expect(html).toContain('音声を聞く（24トラック）');
+    expect(html).toContain('data-kyotsu-track="full"');
+    expect((html.match(/data-kyotsu-track=/g) ?? []).length).toBe(25);
+    expect(html).toContain('第6問B');
+    expect(renderToStaticMarkup(createElement(KyotsuAudioPlayer, { printId: 'print_kyotsu2027_r' }))).toBe('');
   });
 });
