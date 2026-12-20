@@ -591,7 +591,7 @@ def check_answer_balance(parts):
 
 
 # ───────── ページ ─────────
-def make_doc(out, title, page_label):
+def make_doc(out, title, page_label, cover_note='　★ガチャ景品 LR（レジェンドレア）'):
     """本番の問題冊子と同じ白黒：上下に細い罫線、ページ番号は下中央に「− n −」"""
     def on_page(c, doc):
         c.saveState()
@@ -610,7 +610,7 @@ def make_doc(out, title, page_label):
         c.setStrokeColor(BLACK)
         c.setLineWidth(1.6); c.rect(14 * mm, 14 * mm, w - 28 * mm, h - 28 * mm)
         c.setLineWidth(0.5); c.rect(16 * mm, 16 * mm, w - 32 * mm, h - 32 * mm)
-        c.setFont('JM', 6.5); c.drawCentredString(w / 2, 19 * mm, 'マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）　★ガチャ景品 LR（レジェンドレア）')
+        c.setFont('JM', 6.5); c.drawCentredString(w / 2, 19 * mm, 'マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）' + cover_note)
         c.restoreState()
 
     doc = BaseDocTemplate(str(out), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=16 * mm,

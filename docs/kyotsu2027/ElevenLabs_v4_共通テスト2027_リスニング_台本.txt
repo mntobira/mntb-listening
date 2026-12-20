@@ -1,0 +1,569 @@
+大学入学共通テスト 2027年1月実施に向けた完全予想問題 リスニング
+ElevenLabs v4 音声制作指示書（PDFからのテキスト版）
+
+このファイルは、同梱の「ElevenLabs_v4_共通テスト2027_リスニング_台本.pdf」と同じ内容を、検索・コピーしやすいテキスト形式にしたものです。
+
+          大学入学共通テスト 2027年1月実施に向けた完全予想問題 リスニング
+
+
+
+
+             音声の制作指示書
+         （ElevenLabs・Eleven v4）
+                                     英文（1回分） 約
+    音声トラック 24         声の役 12            6466字                 モデル v4
+
+         声のキャスト・読み方のルール・全トラックの台本（そのまま貼れる形）
+           アプリで1問ずつ作っても、付属スクリプトで一括作成してもよい
+
+
+
+                              注 意 事 項
+1 モデルは Eleven v4（API の model_id は `eleven_v4`）。2人以上が話す問題は Dialogue（
+     対話） で1回に生成する。
+2 最初に「2 声のキャスト」で12の役に声を決める。イギリス英語・非母語話者の役は、必ずそ
+     のなまりの声を Voice Library から選ぶ（v4 は声のなまりを英語に持ち込まないため）。
+3 台本の [ ] は音声タグ（読まれない演技の指示）。そのまま貼ってよい。長い無音（先読み・
+     解答時間）はつなぐときに入れる。
+4 一括で作るなら `make_audio_el.py 6`（API キーと声の ID を入れて実行）。全24トラック
+     の作成・つなぎ合わせ・通し音声まで自動。
+
+
+1         使い方（アプリで作る／API で一括）
+2         声のキャスト（12役）
+3         読み方のルールと設定
+4         全24トラックの台本
+5         納品ファイル一覧（チェック表）
+
+
+
+
+       マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）   2027年1月 完全予想問題（全員プレゼント）
+マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）2027年1月 完全予想問題 リスニング            音声の制作指示書（ElevenLabs v4）
+
+
+
+1 使い方
+
+A．ElevenLabs のアプリで1問ずつ作る
+① 「2 声のキャスト」の表どおり、Voice Library で声を12個選んで「My Voices」に追加する（役名をメ
+   モ）。
+② Text to Speech を開き、モデルを Eleven v4 にする。1人で話す問題はそのまま、2人以上の問題は
+   Dialogue に切り替える。
+③ 「4 台本」の1トラック分を、行ごとに声を選んで貼る（役名の声を使う）。[ ] のタグも一緒に貼る。
+   Stability は 0.5 前後。
+④ 生成した英語の部分をダウンロードし、ファイル名どおりに保存。日本語の案内（JA の行）も同じよう
+   に作る。
+⑤ 編集ソフトで「案内 →（先読み）→ 英語 →（2回読みは「もう一度読みます。」と同じ英語をもう一
+   度）→ 解答の間」の順につなぐ。
+
+B．API で一括作成（おすすめ）
+ ▼ ターミナルで実行（ffmpeg が必要）
+ export ELEVENLABS_API_KEY=...（自分のキー）
+ cp scripts/gacha-prints/kyotsu_mock/el_voices.example.json
+ scripts/gacha-prints/kyotsu_mock/el_voices.json
+ → el_voices.json を開き、役名ごとに選んだ声の voice_id を書く（Voice Library の声の「ID をコピー」）
+ python3 scripts/gacha-prints/kyotsu_mock/make_audio_el.py 6 --dry-run ← 台本・役・文字数の確認（課金
+ なし）
+ python3 scripts/gacha-prints/kyotsu_mock/make_audio_el.py 6 ← 2027完全予想の24トラック＋通し音声を作
+ 成
+ 出力：public/prints/kyotsu_assets/audio/ に 1問ごとの mp3（kyotsu_l6_q01.mp3 〜 kyotsu_l6_q36-37.mp3
+ の24本）と通し mp3（kyotsu_l6_full.mp3）
+
+・使う文字数は、英文が約6,466字（最長のトラックでも約1111字で、2,000字以内なので1問＝1回の生成で
+   よい）。日本語の案内は別に少し。2回読みは同じ音声を使い回すので、文字数は1回分。
+・料金はキーの持ち主の ElevenLabs のプラン（月の文字数枠）から引かれる。最新のプラン表で確認して
+   ください。
+・できた mp3 は zip で渡してもらえれば、こちらで音声つきの配布に組み込みます（現時点では音声は未
+   生成です）。
+
+
+
+
+                                            –1–
+マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）2027年1月 完全予想問題 リスニング                     音声の制作指示書（ElevenLabs v4）
+
+
+
+2 声のキャスト（12役）
+Voice Library で、表のフィルター（Language・Accent・Gender・Age・Use case）を使って探す。試し聞きで「はっ
+きり・落ち着いた・速すぎない」声を選ぶ。キャラクター声・ささやき声・ナレーション調すぎる声は避ける。
+
+役名       役                  Voice Library での探し方（フィルター）                   各行の先頭に付けるタグ
+W_us     女性・アメリカ英語          Accent: American / Female / Young adult /    （なし）
+                            Conversational
+W_us2    女性・アメリカ英語（2人       Accent: American / Female / Middle-aged /    （なし）
+         目）                 Conversational
+M_us     男性・アメリカ英語          Accent: American / Male / Young adult /      （なし）
+                            Conversational
+M_us2    男性・アメリカ英語（2人       Accent: American / Male / Middle-aged /      （なし）
+         目）                 Conversational
+W_uk     女性・イギリス英語          Accent: British / Female / Conversational    [British accent]
+M_uk     男性・イギリス英語          Accent: British / Male / Conversational      [British accent]
+W_nn     女性・非母語話者（軽いな       Language: English / Accent: Spanish・Indian   [light Spanish accent, speaking
+         まり）                など / Female                                  clearly and a little slowly]
+M_nn     男性・非母語話者（軽いな       Language: English / Accent: Spanish・Indian   [light Spanish accent, speaking
+         まり）                など / Male                                    clearly and a little slowly]
+W_lec    女性・講義（講師）          Accent: American / Female / Middle-aged /    [calm university lecturer,
+                            Educational・Narrative                        measured pace]
+M_lec    男性・講義（講師）          Accent: American / Male / Middle-aged /      [calm university lecturer,
+                            Educational・Narrative                        measured pace]
+NAR      問いの読み手（Narrator・   Accent: American / Neutral / Narrative・      [neutral exam announcer]
+         英語）                Informative
+JA       日本語アナウンス           Language: Japanese / Female or Male /        [落ち着いた試験アナウンス]
+                            Narrative・Informative（落ち着いた標準語）
+
+・W_us と W_us2（M_us と M_us2）は声の高さ・年齢がはっきり違う2人にする。同じ問題に同じ性別の話
+       し手が2人出てくるときに使う。
+・W_uk・M_uk はイギリス（Southern English / RP）の声。W_nn・M_nn は英語を話すスペインやインドな
+       どの声で、なまりは軽く、聞き取りやすいもの。
+・JA は日本語の声。問番号・指示文・「もう一度読みます。」だけを読む。
+
+
+
+
+                                               –2–
+マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）2027年1月 完全予想問題 リスニング                     音声の制作指示書（ElevenLabs v4）
+
+
+
+3 読み方のルールと設定
+1．モデルは Eleven v4（API の model_id は `eleven_v4`）。アプリなら「Text to Speech」でモデル
+   v4 を選び、2人以上が話す問題は Dialogue（対話）モードで、行ごとに声を割り当てる。
+2．Voice settings は Stability 0.5 前後（Natural）。0 に近いと感情が出すぎて試験らしくなくなる。
+3．なまりは声で決める：v4 は英語を流ちょうに話すので、日本語や別言語の声に英語を読ませても、なま
+   りは自然に付かない。イギリス英語・非母語話者の役は Voice Library の Accent で絞り込んだ声を使
+   い、各行の先頭に表のタグも付ける。
+4．SSML の <break> は使えない。文中の短い間は「…」やカンマ、`[pause]` タグで作る。問題と問題の
+   あいだの長い無音（先読み・解答時間）は、生成した音声をつなぐときに足す（付属スクリプトが自動
+   で入れる）。
+5．音声タグ（[ ] の中）は読まれない演技の指示。感情タグ（[excited] など）は使わない。試験音声は
+   落ち着いた自然な話し方が基本。
+6．1回の生成は 2,000字以内に（それより長いと途中で切れることがある）。最長のトラックでも約1,050
+   字なので、1問＝1回の生成でよい。
+7．同じ話し手名は同じ声で。同じ問題の中で同じ性別の話し手が2人いるときは、「2人目」の声を使う。
+8．第1問・第2問は2回、第3〜6問は1回。2回読みの問題は、同じ音声を2回つなぐ（読み直して生成しない）
+   。
+
+つなぎ方（無音の長さ）
+大問            読む回数         先読みの間              1回目と2回目の間               解答の間
+第1問           2回           —                  4秒＋「もう一度読みます。」          8秒
+第2問           2回           —                  4秒＋「もう一度読みます。」          8秒
+第3問           1回           —                  —                       8秒
+第4問           1回           15秒                —                       15秒
+第5問           1回           60秒                —                       30秒
+第6問           1回           20秒                —                       20秒
+
+
+この問題で特に注意すること
+・第2問 問8〜11：途中で言い直し（red→blue のような訂正）が入る設計。言い直しの前後に「…」で短
+   い間を置き、最後の発言が答えになるよう自然に読む。
+・第3問 問13・16：条件が複数（曜日・金額）。数字ははっきり、早口にしない。
+・第4問 問18〜21・22〜25：選択肢が1つ余る（ダミー）作り。台本どおりにダミーには触れないか、「い
+   ない」と言うだけでよい。
+・第5問 問27〜32（約1,100字）は1回の生成に収まる最長トラック。段落の切れ目に [pause] を入れてよ
+   い。
+
+よく使う音声タグ（必要なときだけ）
+タグ                                            使う場面
+[pause]                                       講義や長いせりふの段落の切れ目（文中の短い間は「…」やカンマでよい）
+[British accent]                              イギリス英語の役（声もイギリスの声にする）
+[light Spanish accent, speaking clearly and   非母語話者の役（声もそのなまりの声にする）
+a little slowly]
+[calm university lecturer, measured pace]     第5問の講義
+[neutral exam announcer]                      第2問の「Question: …」の読み手
+（使わない）[excited] [laughs] [whispers] な         試験音声には感情・効果音のタグは入れない
+ど
+
+
+
+                                                     –3–
+マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）2027年1月 完全予想問題 リスニング                                   音声の制作指示書（ElevenLabs v4）
+
+
+
+4 全24トラックの台本
+左の列が役名（2章の声）、右がそのまま貼る本文（[ ] は音声タグ）。「JA」は日本語の案内、「場面」は問題冊子
+に印刷済みで読まない。
+
+2027年1月 完全予想問題 リスニング（24トラック）
+
+この問題で使う役
+役名      役                                   出てくる問題
+W_us    女性・アメリカ英語                           問1・問3・問5・問7・問8・問9・問11・問12・問13・問14…
+M_us    男性・アメリカ英語                           問2・問4・問6・問8・問9・問10・問12・問13・問15・問16…
+M_us2   男性・アメリカ英語（2人目）                      問36〜37
+W_uk    女性・イギリス英語                           問10
+M_uk    男性・イギリス英語                           問14・問26
+W_nn    女性・非母語話者（軽いなまり）                     問15・問26
+M_nn    男性・非母語話者（軽いなまり）                     問11
+W_lec   女性・講義（講師）                           問27〜32
+NAR     問いの読み手（Narrator・英語）                 問8・問9・問10・問11
+JA      日本語アナウンス                            問番号・指示文・「もう一度読みます。」
+
+2027年 完全予想 第1問A 問1 → kyotsu_l6_q01.mp3 （2回読み・解答8秒・約73字）
+JA          第1問A。英語を聞き、それぞれの内容と最も近い意味のものを、四つの選択肢のうちから一つずつ選びな
+            さい。 問1。
+W_us        I wish I had taken the earlier train. Now I'm going to be late for class.
+W
+
+
+2027年 完全予想 第1問A 問2 → kyotsu_l6_q02.mp3 （2回読み・解答8秒・約75字）
+JA          問2。
+M_us        You don't have to bring anything to the party, but a dessert would be nice.
+M
+
+
+2027年 完全予想 第1問A 問3 → kyotsu_l6_q03.mp3 （2回読み・解答8秒・約66字）
+JA          問3。
+W_us        If I had known the shop closed at five, I would have gone earlier.
+W
+
+
+2027年 完全予想 第1問A 問4 → kyotsu_l6_q04.mp3 （2回読み・解答8秒・約68字）
+JA          問4。
+M_us        I've been waiting for twenty minutes, and the bus still hasn't come.
+M
+
+
+2027年 完全予想 第1問B 問5 → kyotsu_l6_q05.mp3 （2回読み・解答8秒・約66字）
+JA          第1問B。英語を聞き、それぞれの内容と最も近い絵を、四つの選択肢のうちから一つずつ選びなさい。 問
+            5。
+W_us        The cat is sleeping on the sofa, and the window behind it is open.
+W
+
+
+2027年 完全予想 第1問B 問6 → kyotsu_l6_q06.mp3 （2回読み・解答8秒・約68字）
+JA          問6。
+M_us        Two boys are carrying a ladder, and a girl is holding the door open.
+M
+
+
+
+
+                                                       –4–
+マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）2027年1月 完全予想問題 リスニング                                  音声の制作指示書（ElevenLabs v4）
+
+
+
+ 2027年 完全予想 第1問B 問7 → kyotsu_l6_q07.mp3 （2回読み・解答8秒・約83字）
+JA          問7。
+W_us        The shop has a sign saying "Closed", but there is a man waiting outside with a box.
+W
+
+
+ 2027年 完全予想 第2問 問8 → kyotsu_l6_q08.mp3 （2回読み・解答8秒・約189字）
+JA          第2問。対話と問いを聞き、その答えとして最も適切なものを、四つの選択肢のうちから一つずつ選びなさ
+            い。 問8。
+場面          駅の忘れ物コーナーで、係員と男性が話しています。（問題冊子に書いてある。読まない）
+W_us        Can you describe your bag, sir?
+W
+
+M_us        It's a backpack. I think it has dots… no, wait, it has stripes. And it has two pockets on the front.
+M
+
+NAR         [neutral exam announcer] Question: Which bag is the man's?
+Narrator
+
+
+ 2027年 完全予想 第2問 問9 → kyotsu_l6_q09.mp3 （2回読み・解答8秒・約272字）
+JA          問9。
+場面          ピザ店で、二人が注文を決めています。（問題冊子に書いてある。読まない）
+M_us        I'd like mushrooms, but I can't eat olives.
+M
+
+W_us        I can't have mushrooms, actually. How about half mushroom, half tuna?
+W
+
+M_us        Wait, you don't like mushrooms? Oh, I see — we're ordering half and half. OK, that works.
+M
+
+NAR         [neutral exam announcer] Question: Which pizza will the speakers order?
+Narrator
+
+
+ 2027年 完全予想 第2問 問10 → kyotsu_l6_q10.mp3 （2回読み・解答8秒・約251字）
+JA          問10。
+場面          面接の前日、二人が服装について話しています。（女性は英国人）（問題冊子に書いてある。読まない）
+M_us        Are you wearing your long jacket tomorrow?
+M
+
+W_uk        [British accent] No, I'm wearing the short one — it looks smarter. With a shirt and a skirt. I'll save the
+W
+            trousers for the weekend.
+NAR         [neutral exam announcer] Question: What will the woman wear to the interview?
+Narrator
+
+
+ 2027年 完全予想 第2問 問11 → kyotsu_l6_q11.mp3 （2回読み・解答8秒・約352字）
+JA          問11。
+場面          学校の掲示板の前で、二人が話しています。（男性は非母語話者）（問題冊子に書いてある。読まない）
+W_us        Which poster should we put up — the wide one or the tall one?
+W
+
+M_nn        [light Spanish accent, speaking clearly and a little slowly] The tall one is better for this board. The music
+M
+            festival, not the drama festival. And I'd like big letters, so people can read it from far away.
+NAR         [neutral exam announcer] Question: Which poster does the man want to put on the wall?
+Narrator
+
+
+ 2027年 完全予想 第3問 問12 → kyotsu_l6_q12.mp3 （1回読み・解答8秒・約190字）
+JA          第3問。対話を聞き、問いの答えとして最も適切なものを、四つの選択肢のうちから一つずつ選びなさい。
+             問12。
+場面          大学のキャンパスで、友人同士が話しています。（問題冊子に書いてある。読まない）
+M_us        Aren't you coming to the café with us this afternoon?
+M
+
+W_us        I was going to, but the library is closing at three today, and I need to return a book before the fine goes up.
+W
+            I'll join you after that.
+
+
+                                                          –5–
+マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）2027年1月 完全予想問題 リスニング                                     音声の制作指示書（ElevenLabs v4）
+
+
+
+
+ 2027年 完全予想 第3問 問13 → kyotsu_l6_q13.mp3 （1回読み・解答8秒・約257字）
+JA            問13。
+場面            月曜日に、二人が行くカフェを決めています。（問題冊子に書いてある。読まない）
+W_us          Blue Door has the best cakes. Shall we go there?
+W
+
+M_us          It's closed on Mondays, and today is Monday. What about Station Coffee? It's close.
+M
+
+W_us          It's full of commuters at this time. I'd rather go to Park Café — it's a ten-minute walk, but it's quiet.
+W
+
+M_us          OK, let's walk there.
+M
+
+
+ 2027年 完全予想 第3問 問14 → kyotsu_l6_q14.mp3 （1回読み・解答8秒・約233字）
+JA            問14。
+場面            放課後の教室で、友人同士が話しています。（男性は英国人）（問題冊子に書いてある。読まない）
+W_us          Do you want to go shopping after school? I need a present for my mother.
+W
+
+M_uk          [British accent] Sorry, I can't. Football practice was cancelled because of the rain, but my brother has a
+M
+              maths test tomorrow and I promised to help him revise.
+
+ 2027年 完全予想 第3問 問15 → kyotsu_l6_q15.mp3 （1回読み・解答8秒・約211字）
+JA            問15。
+場面            空港のカウンターで、旅行者と係員が話しています。（女性は非母語話者）（問題冊子に書いてある。読
+              まない）
+M_us          I'm sorry, madam. Your suitcase is twenty-six kilograms, and the limit is twenty-three.
+M
+
+W_nn          [light Spanish accent, speaking clearly and a little slowly] Oh, no. I thought it was twenty-five. Can I take
+W
+              something out?
+
+ 2027年 完全予想 第3問 問16 → kyotsu_l6_q16.mp3 （1回読み・解答8秒・約221字）
+JA            問16。
+場面            博物館の窓口で、客と係員が話しています。（問題冊子に書いてある。読まない）
+M_us          Two student tickets and one adult ticket, please.
+M
+
+W_us          Student tickets are eight pounds each, and the adult ticket is twelve. But if you're a group of three or more,
+W
+              you get four pounds off the total.
+M_us          Great, then I'll take that.
+M
+
+
+ 2027年 完全予想 第3問 問17 → kyotsu_l6_q17.mp3 （1回読み・解答8秒・約148字）
+JA            問17。
+場面            会社で、同僚同士が話しています。（問題冊子に書いてある。読まない）
+W_us          The meeting starts at nine tomorrow. Is that OK for you?
+W
+
+M_us          Well, my train doesn't get in until nine, and then it's a fifteen-minute walk to the office.
+M
+
+
+ 2027年 完全予想 第4問A 問18〜21 → kyotsu_l6_q18-21.mp3 （1回読み・先読み15秒・解答15秒・約313字）
+JA            第4問A。先生が、クラスで「通学方法」を調べた結果を説明しています。グラフの空欄 ( 18 )〜( 21 )
+              に入れるのに最も適切なものを選びなさい。選択肢が一つ余ります。 問18〜21。
+M_us          Let me show you the results of our survey. Bicycles were the most popular way to come to school. Buses
+M (teacher)
+              came second, with three fewer students. Train users were about half of the bus users. Only two students
+              walk to school, which is the lowest number. And nobody comes by car, because our school does not allow
+              it.
+
+
+
+                                                          –6–
+マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）2027年1月 完全予想問題 リスニング                                          音声の制作指示書（ElevenLabs v4）
+
+
+
+ 2027年 完全予想 第4問A 問22〜25 → kyotsu_l6_q22-25.mp3 （1回読み・先読み15秒・解答15秒・約416字）
+JA                  第4問A。あなたは留学先で、キャリアフェアの案内放送を聞いています。各テーブルで行われるプログラ
+                    ムとして最も適切なものを選びなさい。選択肢が一つ余ります。 問22〜25。
+W_us                Welcome to the Career Fair. At the first table, staff members will help you write your CV, so please bring
+W
+                    a pen. Next door, at Table 2, volunteers from local companies will practise job interviews with you. At
+                    Table 3, graduates of our school will talk about their jobs and answer your questions. Finally, at Table 4,
+                    you can try building a small robot. Unfortunately, the laboratory visit has been cancelled today.
+
+ 2027年 完全予想 第4問B 問26 → kyotsu_l6_q26.mp3 （1回読み・先読み15秒・解答15秒・約567字）
+JA                  第4問B。あなたは、放課後に勉強する場所を一つ選ぶために、4人の説明を聞いています。次の条件をすべ
+                    て満たすものを選びなさい。 問26。
+W_us                The Community Centre is open until nine, and there are plenty of outlets. But there is often a children's
+1 (W)
+                    class in the main room, so it can get noisy.
+M_uk                [British accent] The City Library has a silent study room. It closes at eight in the evening, and every seat
+2 (M, British)
+                    has its own outlet.
+W_nn                [light Spanish accent, speaking clearly and a little slowly] Café Luna is open until ten and has outlets by
+3 (W, non-native)
+                    the windows. Of course, there is music all day.
+M_us                Our school library is very quiet, and it has an outlet at every desk. It closes at five, though, because of the
+4 (M)
+                    staff's working hours.
+
+ 2027年 完全予想 第5問 問27〜32 → kyotsu_l6_q27-32.mp3 （1回読み・先読み60秒・解答30秒・約1111字）
+JA                  第5問。あなたは大学の授業で「素材としての海藻」についての講義を聞いています。ワークシートを完成
+                    させ、問いに答えなさい。 問27〜32。
+W_lec               [calm university lecturer, measured pace] Today I'd like to talk about seaweed — not as food, but as a
+W (lecturer)
+                    material. Some kinds of seaweed grow extremely fast. In good conditions, the largest kinds can grow about
+                    fifty centimetres in a single day.
+W_lec               [calm university lecturer, measured pace] Why are researchers interested? Because seaweed needs no fresh
+W (lecturer)
+                    water and no fertiliser. It grows in the sea, using only sunlight and the nutrients already in the water.
+W_lec               [calm university lecturer, measured pace] One interesting product is packaging. A few companies now
+W (lecturer)
+                    make small cups and bags from seaweed. They dissolve in water or can even be eaten, so they leave no
+                    rubbish behind.
+W_lec               [calm university lecturer, measured pace] There is a problem, though. Seaweed packaging is still more
+W (lecturer)
+                    expensive than plastic, and it becomes soft when it gets wet, so it cannot yet hold some kinds of food.
+W_lec               [calm university lecturer, measured pace] Looking ahead, several countries are planning large seaweed
+W (lecturer)
+                    farms along their coasts. But these farms must be planned carefully, because they could change the habitats
+                    of fish and other sea life.
+
+ 2027年 完全予想 第5問 問33 → kyotsu_l6_q33.mp3 （1回読み・解答30秒・約172字）
+JA                  問33。
+M_us                The price of a seaweed cup has gone down every year since 2020.
+M (student)
+
+W_us                Yes, but a plastic cup still costs three pence. So we are not there yet.
+W (student)
+
+M_us                True, but the gap is getting smaller.
+M (student)
+
+
+
+
+                                                               –7–
+マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）2027年1月 完全予想問題 リスニング                                   音声の制作指示書（ElevenLabs v4）
+
+
+
+ 2027年 完全予想 第6問A 問34〜35 → kyotsu_l6_q34-35.mp3 （1回読み・先読み20秒・解答20秒・約465字）
+JA          第6問A。二人の高校生、Lily と Kenji が、授業のノートの取り方について話しています。 問34〜35。
+M_us        I'm thinking of taking notes on a laptop in class. I can type much faster than I write.
+Kenji
+
+W_us        Typing is faster, but that can be a problem. You tend to write down everything the teacher says without
+Lily
+            really thinking about it.
+M_us        Hmm, that's true. Sometimes I don't remember anything afterwards.
+Kenji
+
+W_us        When I write by hand, I have to choose what's important, so I understand better. But for long reports, I use
+Lily
+            a laptop.
+M_us        OK. I'll try both and see which one works better for each subject.
+Kenji
+
+
+ 2027年 完全予想 第6問B 問36〜37 → kyotsu_l6_q36-37.mp3 （1回読み・先読み20秒・解答20秒・約599字）
+JA          第6問B。三人の高校生（Aiko、Ben、Carlos）が、学校の売店でペットボトル飲料の販売をやめるべきかに
+            ついて話しています。 問36〜37。
+W_us        I think we should stop selling plastic bottles at the school shop. The bin is full of them every day. I counted
+Aiko
+            nearly two hundred last Friday.
+M_us        I understand, but if the shop stops selling them, students will buy drinks outside and leave the bottles on
+Ben
+            the street. Maybe we should put in a water fountain first.
+M_us2       A fountain is a good first step. But a nearby school installed fountains last year, and their bottle sales fell
+Carlos
+            by only about ten percent. I think we also need a small extra charge on each bottle.
+W_us        An extra charge could work. But in the end, I'd still like us to stop selling them completely.
+Aiko
+
+
+
+
+                                                        –8–
+マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）2027年1月 完全予想問題 リスニング   音声の制作指示書（ElevenLabs v4）
+
+
+
+5 納品ファイル一覧（チェック表）
+□   ファイル名                     内容
+
+□   kyotsu_l6_q01.mp3         2027年 完全予想 第1問A 問1
+
+□   kyotsu_l6_q02.mp3         2027年 完全予想 第1問A 問2
+
+□   kyotsu_l6_q03.mp3         2027年 完全予想 第1問A 問3
+
+□   kyotsu_l6_q04.mp3         2027年 完全予想 第1問A 問4
+
+□   kyotsu_l6_q05.mp3         2027年 完全予想 第1問B 問5
+
+□   kyotsu_l6_q06.mp3         2027年 完全予想 第1問B 問6
+
+□   kyotsu_l6_q07.mp3         2027年 完全予想 第1問B 問7
+
+□   kyotsu_l6_q08.mp3         2027年 完全予想 第2問 問8
+
+□   kyotsu_l6_q09.mp3         2027年 完全予想 第2問 問9
+
+□   kyotsu_l6_q10.mp3         2027年 完全予想 第2問 問10
+
+□   kyotsu_l6_q11.mp3         2027年 完全予想 第2問 問11
+
+□   kyotsu_l6_q12.mp3         2027年 完全予想 第3問 問12
+
+□   kyotsu_l6_q13.mp3         2027年 完全予想 第3問 問13
+
+□   kyotsu_l6_q14.mp3         2027年 完全予想 第3問 問14
+
+□   kyotsu_l6_q15.mp3         2027年 完全予想 第3問 問15
+
+□   kyotsu_l6_q16.mp3         2027年 完全予想 第3問 問16
+
+□   kyotsu_l6_q17.mp3         2027年 完全予想 第3問 問17
+
+□   kyotsu_l6_q18-21.mp3      2027年 完全予想 第4問A 問18〜21
+
+□   kyotsu_l6_q22-25.mp3      2027年 完全予想 第4問A 問22〜25
+
+□   kyotsu_l6_q26.mp3         2027年 完全予想 第4問B 問26
+
+□   kyotsu_l6_q27-32.mp3      2027年 完全予想 第5問 問27〜32
+
+□   kyotsu_l6_q33.mp3         2027年 完全予想 第5問 問33
+
+□   kyotsu_l6_q34-35.mp3      2027年 完全予想 第6問A 問34〜35
+
+□   kyotsu_l6_q36-37.mp3      2027年 完全予想 第6問B 問36〜37
+
+□   kyotsu_l6_full.mp3        2027年1月 完全予想問題 リスニング 通し
+
+
+
+
+                                    –9–
+

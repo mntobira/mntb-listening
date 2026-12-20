@@ -13,6 +13,12 @@ sys.path.insert(0, str(HERE))
 import render as R  # noqa: E402
 
 SETS = [1, 2, 3, 4, 5]
+# 第6回＝2027年1月 完全予想問題（全員プレゼント版）。SETS には入れない（既存の LR 制作指示書・ガチャの一覧に混ぜない）
+SET_NAME = {6: '2027年 完全予想'}
+
+
+def set_name(n):
+    return SET_NAME.get(n, f'第{n}回')
 ASSET_DIR = 'public/prints/kyotsu_assets'   # 素材を置く場所（受け取り後に PDF へ組み込む）
 
 # ───────── 音声：話し手と声 ─────────
@@ -28,8 +34,8 @@ ACCENT = {
 ACCENT_JA = {'us': 'アメリカ英語', 'uk': 'イギリス英語', 'nn': '非母語話者（軽いなまり）', 'lec': '講義口調（アメリカ英語）',
              'nar': 'アナウンス（英語）', 'ja': '日本語アナウンス'}
 
-FEMALE = {'Aisha', 'Aoi', 'Chloe', 'Emma', 'Grace', 'Hana', 'Lily', 'Mia', 'Mika', 'Nora', 'Rin', 'Sakura', 'Sara', 'Sarah', 'Yui'}
-MALE = {'Alex', 'Ben', 'Daniel', 'James', 'Ken', 'Kenji', 'Leo', 'Max', 'Omar', 'Raj', 'Ryan', 'Taku', 'Tom'}
+FEMALE = {'Aiko', 'Aisha', 'Aoi', 'Chloe', 'Emma', 'Grace', 'Hana', 'Lily', 'Mia', 'Mika', 'Nora', 'Rin', 'Sakura', 'Sara', 'Sarah', 'Yui'}
+MALE = {'Alex', 'Ben', 'Carlos', 'Daniel', 'James', 'Ken', 'Kenji', 'Leo', 'Max', 'Omar', 'Raj', 'Ryan', 'Taku', 'Tom'}
 F_VOICES = ['coral', 'shimmer', 'nova', 'sage']
 M_VOICES = ['ash', 'echo', 'verse', 'onyx']
 
@@ -38,6 +44,8 @@ ACCENT_OVERRIDE = {
     (1, 13): {'W': 'uk'}, (1, 17): {'W': 'nn'}, (2, 13): {'M': 'nn'}, (2, 14): {'W': 'uk'},
     (3, 13): {'W': 'uk'}, (3, 16): {'M': 'nn'}, (4, 12): {'M': 'uk'}, (4, 14): {'M': 'nn'},
     (5, 13): {'W': 'uk'}, (5, 15): {'W': 'nn'},
+    # 第6回＝2027年1月 完全予想問題（set6_l*.py）
+    (6, 10): {'W': 'uk'}, (6, 11): {'M': 'nn'}, (6, 14): {'M': 'uk'}, (6, 15): {'W': 'nn'},
 }
 
 NARRATOR = {'voice': 'alloy', 'accent': 'nar', 'who': 'Narrator（問いの読み手）'}
@@ -161,7 +169,7 @@ def tracks(n):
                 out.append({
                     'file': f'kyotsu_l{n}_q{mark_label(marks)}.mp3',
                     'set': n, 'part': p['label'], 'tag': tag, 'head': head, 'marks': marks,
-                    'label': f'第{n}回 {head} {q_label(marks)}',
+                    'label': f'{set_name(n)} {head} {q_label(marks)}',
                     'times': s['times'], 'situation': situation, 'instr': s['instr'],
                     'intro_ja': ' '.join(intro), 'cast': cast, 'lines': resolve_lines(lines, cast),
                 })
@@ -238,13 +246,13 @@ def pics(n):
                 if b[0] == 'pics':
                     marks = [m for q in s['qs'] for m in q['marks']]
                     out.append({'file': f'kyotsu_l{n}_q{mark_label(marks)}_pics.png', 'set': n, 'part': p['label'],
-                                'label': f'第{n}回 {p["label"]}{(s.get("tag") or "")[:1]} {q_label(marks)}', 'kind': 'order',
+                                'label': f'{set_name(n)} {p["label"]}{(s.get("tag") or "")[:1]} {q_label(marks)}', 'kind': 'order',
                                 'descs': b[1], 'prompt': '', 'situation': s['instr'], 'script': [l[1] for l in s.get('script', [])]})
             for q in s['qs']:
                 for b in q.get('pre', []):
                     if b[0] == 'pics':
                         out.append({'file': f'kyotsu_l{n}_q{mark_label(q["marks"])}_pics.png', 'set': n, 'part': p['label'],
-                                    'label': f'第{n}回 {p["label"]}{(s.get("tag") or "")[:1]} {q_label(q["marks"])}', 'kind': 'choice',
+                                    'label': f'{set_name(n)} {p["label"]}{(s.get("tag") or "")[:1]} {q_label(q["marks"])}', 'kind': 'choice',
                                     'descs': b[1], 'prompt': q.get('prompt', ''), 'situation': q.get('situation', ''),
                                     'script': [l[1] for l in q.get('script', [])]})
     return out

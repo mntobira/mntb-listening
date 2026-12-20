@@ -1,3 +1,14 @@
+## 2026-12-18 2027年1月 共通テスト「完全予想問題」（英語リーディング・リスニング）を全員に配布
+
+| 場所 | 変更 | ファイル |
+|---|---|---|
+| マイPDF・共通テスト予想の棚 | 英語リーディング（25p）と英語リスニング（21p・スクリプト全訳つき）を追加。既存の予想問題PDFと同じ表紙・レイアウト。ガチャ・ショップには出ない | `src/data/kyotsu2027Prints.ts` `src/battle/core/growthItems.ts` `src/battle/core/printShelves.ts` `public/prints/print_kyotsu2027_*` |
+| アプリ起動時 | 起動画面を抜けた後、アカウント（ゲスト含む）ごとに1回だけマイPDFへ追加。受け取り済みの印は同期で端末をまたいで共有 | `src/hooks/useKyotsu2027Grant.ts` `src/battle/data/growthStore.ts` `src/App.tsx` |
+| ホームのプレゼント画面 | 届いた最初のホーム表示で1回だけ「プレゼントが届きました！」を重ねて出す（表紙2枚・マイPDFで見る／あとで見る）。縦も横も1画面・スクロールなし・ボタン44px・文字12px以上。見せた印（`present:kyotsu2027`）も同期で共有し、再起動しても自動では出ない | `src/components/Kyotsu2027PresentModal.tsx` `src/components/kyotsu-present.css` `src/components/Home.tsx` `src/battle/data/growthStore.ts` |
+| お知らせからの再表示 | 更新履歴のカードに「プレゼントをもう一度見る」ボタン（`action:'present_kyotsu2027'`）。押すとお知らせを閉じてプレゼント画面を開く | `src/components/UpdateNoticeModal.tsx` `src/data/updateNotices.ts` |
+| お知らせ | 更新履歴に1件追加 | `src/data/updateNotices.ts` |
+| 制作ツール | 問題データ（set6）・PDF生成・ElevenLabs台本PDF・画像生成指示書PDFの生成スクリプト | `scripts/gacha-prints/kyotsu_mock/` |
+
 ## 2026-12-18 TOEIC リスニング音声（ElevenLabs）120本を取り込み
 
 | 場所 | 変更 | ファイル |

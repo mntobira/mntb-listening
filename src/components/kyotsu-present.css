@@ -1,0 +1,56 @@
+/* 共通テスト2027 プレゼント画面：縦も横も1画面（スクロールなし）。文字は12px以上、ボタンは44px以上 */
+.kp-backdrop {
+  position: fixed; inset: 0; z-index: 130;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: rgba(28, 42, 57, .6);
+}
+.kp-card {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--mt-s2);
+  width: min(100%, 420px); max-height: 100%; overflow: hidden;
+  padding: var(--mt-s3) var(--mt-s4) var(--mt-s4);
+  border-radius: var(--mt-radius-xl); background: var(--mt-surface); color: var(--mt-ink);
+  box-shadow: var(--mt-shadow-2);
+}
+.kp-head { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.kp-gift { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--mt-r-pill); background: var(--mt-accent-soft); color: var(--mt-accent-ink); }
+.kp-head h2 { margin: 0; font-family: var(--mt-font-display); font-size: 20px; line-height: 1.25; color: var(--mt-ink-warm); }
+.kp-head p { margin: 0; font-size: 13px; font-weight: 700; color: var(--mt-brand); }
+.kp-covers { display: flex; justify-content: center; gap: var(--mt-s4); margin: 0; padding: 0; list-style: none; }
+.kp-covers li { display: grid; justify-items: center; gap: 2px; min-width: 0; }
+.kp-covers img { display: block; width: min(30vw, 112px); height: auto; aspect-ratio: 360 / 510; border: 1px solid var(--mt-line-strong); border-radius: var(--mt-r-sm); box-shadow: var(--mt-shadow-1); background: var(--mt-surface-2); }
+.kp-covers strong { font-size: 13px; line-height: 1.3; }
+.kp-covers small { font-size: 12px; line-height: 1.3; color: var(--mt-ink-3); }
+.kp-body { display: grid; gap: var(--mt-s2); min-width: 0; }
+.kp-lead { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.5; }
+.kp-note, .kp-hint { margin: 0; font-size: 12px; line-height: 1.45; color: var(--mt-ink-3); }
+.kp-actions { display: grid; gap: var(--mt-s2); }
+.kp-primary, .kp-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 var(--mt-s4); border-radius: var(--mt-radius-md);
+  font-size: 15px; font-weight: 800; cursor: pointer;
+}
+.kp-primary { border: 0; background: var(--mt-brand); color: var(--mt-on-brand); }
+.kp-primary:active { background: var(--mt-brand-strong); }
+.kp-secondary { border: 1px solid var(--mt-line-strong); background: var(--mt-surface); color: var(--mt-ink-2); }
+
+/* 横向き・低い画面：左に表紙、右に文とボタン */
+@media (orientation: landscape) and (max-height: 520px) {
+  .kp-card { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'head head' 'covers body'; width: min(100%, 640px); column-gap: var(--mt-s4); row-gap: var(--mt-s2); padding: var(--mt-s2) var(--mt-s4) var(--mt-s3); }
+  .kp-head { grid-area: head; grid-template-columns: auto 1fr; justify-items: start; column-gap: var(--mt-s3); text-align: left; }
+  .kp-gift { grid-row: 1 / span 2; width: 36px; height: 36px; }
+  .kp-head h2 { font-size: 18px; }
+  .kp-covers { grid-area: covers; gap: var(--mt-s3); }
+  .kp-covers img { width: min(14vw, 78px); }
+  .kp-body { grid-area: body; align-content: center; }
+  .kp-actions { grid-template-columns: 1fr 1fr; }
+}
+/* 縦向きでも低い端末（320×568 など）は表紙を小さく */
+@media (orientation: portrait) and (max-height: 700px) {
+  .kp-covers img { width: min(24vw, 84px); }
+  .kp-hint { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kp-card { animation: kp-pop .22s ease-out both; }
+  @keyframes kp-pop { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+}
