@@ -21,11 +21,17 @@ import {
   p7AnswerPositions, p7Offsets, placeP7Choices, plainP7, TOEIC_P7_CHAPTER_ID, type ToeicP7Q, type ToeicP7Set,
 } from '../../data/toeic/toeicPart7Kit';
 import { TOEIC_P7_ROUNDS } from '../../data/toeic/toeicPart7Rounds';
+import { TOEIC_LISTENING_CHAPTER_IDS } from '../../data/toeic/toeicListeningKit';
 import {
   isToeicListeningChapter, locateToeicListening, splitToeicListeningPages, TOEIC_LISTENING_PER_PAGE, toeicListeningExplanationFor,
 } from '../../data/toeic/toeicListeningPage';
 
 export { isToeicListeningChapter };
+
+/** TOEIC Part 1（写真描写）の単元か。マナトビリスニング第2問と同じ共通画面（QuizBody）で解く */
+export function isToeicPhotoChapter(chapterId: string | undefined | null): boolean {
+  return chapterId === TOEIC_LISTENING_CHAPTER_IDS[1];
+}
 
 /** 1ページに並べる問題の数。変えるとページ数も自動で変わる（30問 ÷ 6 = 5ページ） */
 export const QUESTIONS_PER_PAGE = 6;
@@ -35,7 +41,9 @@ export const LONG_CHOICE_CHARS = 18;
 
 /** TOEIC リスニング・Part 5・Part 6・Part 7 の単元か（演習画面をこのページ式に切り替える条件） */
 export function isToeicPageChapter(chapterId: string | undefined | null): boolean {
-  return isToeicListeningChapter(chapterId)
+  // Part 1（写真描写）は「写真が主役」なので、マナトビリスニング第2問（イラスト選択）と同じ
+  // 「1問ずつ・図を大きく・音源は問題の下」の共通画面で解く。ここ（ページ式）には含めない。
+  return (isToeicListeningChapter(chapterId) && !isToeicPhotoChapter(chapterId))
     || chapterId === TOEIC_P5_CHAPTER_ID
     || chapterId === TOEIC_P6_CHAPTER_ID
     || chapterId === TOEIC_P7_CHAPTER_ID;

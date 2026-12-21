@@ -1,3 +1,16 @@
+## 2026-12-21 TOEIC Part 1（写真描写）の演習画面を、マナトビリスニング第2問と同じ作りにした
+
+| 場所 | 変更 | ファイル |
+|---|---|---|
+| Part 1 の演習画面 | 3問ずつ縦に並べる「ページ式」をやめ、第2問と同じ共通画面にした。1画面に1問だけ出し、並びは「見出し（問1・全6問中1問目・写真に合う描写）→ 再生ボタン（0.75倍／標準）→ 写真を大きく → (A)〜(D) を1行に並べた回答ボタン → 前へ／解答と解説を見る」。スクロール不要（390×844、360×600 で確認） | `src/components/toeic/toeicPageModel.ts`, `src/data/toeic/toeicListeningData.ts`, `src/data/toeic/toeicPart1Kit.ts` |
+| 写真の枠 | 第2問のイラストと同じ部品（QuestionFigure）で出す。残りの高さいっぱいに広げる。写真ファイルがまだ無いときは、枠の大きさはそのままで「写真は準備中です」を出す（部品に `missingLabel` を追加。渡さない画面は今までどおり） | `src/components/QuestionFigure.tsx`, `src/components/ProblemPane.tsx`, `src/types/curriculum.ts` |
+| 音声 | MP3 を置いて `index.json` を更新しビルドし直すと自動で MP3 再生に切り替わる。無いあいだはブラウザの読み上げ（A〜D を順に読む）で代用する。Part 1 は1回読みなので「2回」ボタンは出ない | `src/data/toeic/toeicPart1Kit.ts` |
+| 解答後の解説 | 第2問と同じ解説画面になる（正誤、(A)〜(D) の英文、和訳、スクリプト） | `src/components/explanation/helpers.ts` |
+
+Part 2〜4 は今までのページ式のまま。
+
+**戻し方**：このコミットを revert する。
+
 ## 2026-12-21 TOEIC リスニングを Part 1〜4 に分け、Part 1（写真描写）を新設
 
 | 場所 | 変更 | ファイル |

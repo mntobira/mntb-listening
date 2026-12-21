@@ -586,6 +586,7 @@ export function ProblemPane({
                     */
                     caption={listeningMobileSplit ? undefined : activeStepSub.imageCaption}
                     alt={activeStepSub.imageCaption || undefined}
+                    missingLabel={activeStepSub.imageMissingLabel}
                     tone="light"
                     // 図が高さ上限に張り付いている（実測で余り 0px）ので、
                     // 上余白も 12px → 8px に詰めて図の取り分に回す。
