@@ -4,7 +4,7 @@
  */
 // AudioContext.resume() はユーザー操作の前にブラウザが拒むことが通常。次の操作・再生で再び resume するので、
 // このファイルの `.resume().catch(() => {})` は意図して捨てている。
-import { sharedAudioContext } from './sharedAudioContext';
+import { resumeSharedAudioReady, sharedAudioContext } from './sharedAudioContext';
 import { isAndroidAudio } from './audioPlatform';
 
 type Route = { context: AudioContext; gain: GainNode; source: MediaElementAudioSourceNode };
@@ -52,7 +52,7 @@ function applyTitleBgmVolume(audio: HTMLMediaElement, value: number, smooth = tr
     const t = route.context.currentTime;
     try {
       route.gain.gain.cancelScheduledValues(t);
-      if (smooth) route.gain.gain.setTargetAtTime(value, t, 0.02);
+      if (smooth && route.context.state === 'running') route.gain.gain.setTargetAtTime(value, t, 0.02);
       else route.gain.gain.setValueAtTime(value, t);
     } catch { route.gain.gain.value = value; }
   } else {
@@ -124,3 +124,18 @@ export function unlockTitleBgm(audio: HTMLMediaElement, volume: number): void {
   const context = routes.get(audio)?.context;
   if (context && context.state !== 'running' && context.state !== 'closed') void context.resume().catch(() => {});
 }
+
+/**
+ * Ensure the AudioContext routing a media element is actually running before
+ * calling audio.play(), avoiding WebKit/Chromium ring-buffer stutter ("broken CD").
+ * Android native bypasses Web Audio, so it returns true immediately.
+ */
+export async function ensureTitleBgmContextRunning(audio: HTMLMediaElement, timeoutMs = 300): Promise<boolean> {
+  if (isAndroidAudio()) return true;
+  const existing = routes.get(audio)?.context ?? sharedAudioContext();
+  if (!existing) return true;
+  if (existing.state === 'running') return true;
+  if (existing.state === 'closed') return false;
+  return (await resumeSharedAudioReady(timeoutMs)) !== null;
+}
+

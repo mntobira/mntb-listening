@@ -10,6 +10,7 @@ import { auth } from '../firebase';
 import './launch-screen.css';
 import { getDaysUntilExam, EXAM_DATE_LABEL } from '../utils/examCountdown';
 import { fadeOutLaunchSfx, launchCueSchedule, playLaunchSfx, preloadLaunchSfx, type LaunchSfx } from '../battle/audio/launchSfx';
+import { isAndroidAudio } from '../battle/audio/audioPlatform';
 import { resumeSharedAudio } from '../battle/audio/sharedAudioContext';
 import { readAudioPreferences } from '../battle/audio/audioPreferences';
 import { TOEIC_DISCLAIMER } from '../utils/toeicDisclaimer';
@@ -94,6 +95,7 @@ export function LaunchScreen({ onStart }: {
   const clearSfxTimers = () => { sfxTimers.current.forEach(t => window.clearTimeout(t)); sfxTimers.current = []; };
 
   const advancepastEmblem = () => {
+    fadeOutLaunchSfx(180);
     const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     setGate(g => (g === 'emblem' ? (reduce || saveData ? 'title' : 'op') : g));
@@ -135,15 +137,16 @@ export function LaunchScreen({ onStart }: {
 
   /** 自動再生制限で待機中のOP映像とBGMを、ユーザータップで 0.00s から同時に開始する */
   const startSyncedOpFromGesture = useCallback(() => {
+    if (opDoneRef.current) return;
     resumeSharedAudio();
     const el = opVideoRef.current;
-    if (el) {
-      try { el.currentTime = 0; } catch { /* ignore */ }
-    }
-    void startBgmFromBeginning();
-    if (el) {
-      el.play().catch(() => finishOpToTitle());
-    }
+    void startBgmFromBeginning().then(status => {
+      if (opDoneRef.current || status === 'blocked') return;
+      const video = opVideoRef.current ?? el;
+      if (!video) return;
+      try { if (video.currentTime > 0.02) video.currentTime = 0; } catch { /* ignore */ }
+      video.play().catch(() => finishOpToTitle());
+    });
   }, [finishOpToTitle, startBgmFromBeginning]);
 
   // OPムービー再生ライフサイクル＆0.00s完全同期スタート
@@ -192,7 +195,7 @@ export function LaunchScreen({ onStart }: {
     };
     el.addEventListener('playing', onPlay);
 
-    try { el.currentTime = 0; } catch { /* ignore */ }
+    try { if (el.currentTime > 0.02) el.currentTime = 0; } catch { /* ignore */ }
 
     void startBgmFromBeginning().then(status => {
       if (disposed) return;
@@ -200,10 +203,10 @@ export function LaunchScreen({ onStart }: {
       if (status === 'blocked' && !isHeadless) {
         // 音声が自動再生制限された場合、映像だけ無音で先に進んでしまうのを防ぎ 0.00s で待機する
         el.pause();
-        try { el.currentTime = 0; } catch { /* ignore */ }
+        try { if (el.currentTime > 0.02) el.currentTime = 0; } catch { /* ignore */ }
         return;
       }
-      try { el.currentTime = 0; } catch { /* ignore */ }
+      try { if (el.currentTime > 0.02) el.currentTime = 0; } catch { /* ignore */ }
       armWatchdogs();
       el.play().catch(() => {
         if (!disposed) finishOpToTitle();
@@ -231,9 +234,9 @@ export function LaunchScreen({ onStart }: {
     }
   }, [gate, stopTitleBgm]);
   useEffect(() => () => {
+    // タイトルBGMの停止・解放は useLaunchTitleBgm のアンマウント処理に任せる（StrictMode の再マウントを塞がない）
     fadeOutLaunchSfx();
-    stopTitleBgm();
-  }, [stopTitleBgm]);
+  }, []);
 
   const skipEmblem = () => {
     if (emblemPhase === 'out') return;
@@ -291,13 +294,13 @@ export function LaunchScreen({ onStart }: {
       <audio
         ref={titleBgmRef}
         src={TITLE_SCREEN_BGM_SRC}
-        preload="auto"
+        preload={isAndroidAudio() ? 'auto' : 'none'}
         playsInline
         onEnded={markTitleBgmEnded}
         data-title-screen-bgm=""
       />
       {gate === 'emblem' ? (
-        <main className="launch-emblem" data-phase={emblemPhase} data-skip={emblemSkipped || undefined} aria-label={`マナトビ 起動エンブレム（タップで進む）。${TOEIC_DISCLAIMER}`} role="button" tabIndex={0} onPointerDown={primeFromGesture} onClick={skipEmblem} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); skipEmblem(); } }}><div className="launch-emblem-inner"><img className="launch-emblem-applogo" src="/brand/app-icon-logo.webp" alt="マナトビ" width={640} height={640}/><h1>聞いて、解いて、<br/>競って、<em>これ1本</em>で。</h1></div><p className="launch-emblem-disclaimer">{TOEIC_DISCLAIMER}</p></main>
+        <main className="launch-emblem" data-phase={emblemPhase} data-skip={emblemSkipped || undefined} aria-label={`マナトビ 起動エンブレム（タップで進む）。${TOEIC_DISCLAIMER}`} role="button" tabIndex={0} onPointerDown={() => { if (emblemPhase !== 'out') primeFromGesture(); }} onClick={skipEmblem} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); skipEmblem(); } }}><div className="launch-emblem-inner"><img className="launch-emblem-applogo" src="/brand/app-icon-logo.webp" alt="マナトビ" width={640} height={640}/><h1>聞いて、解いて、<br/>競って、<em>これ1本</em>で。</h1></div><p className="launch-emblem-disclaimer">{TOEIC_DISCLAIMER}</p></main>
       ) : gate === 'op' ? (
         <main
           className={`launch-op-stage ${opFadingOut ? 'is-fading-out' : ''}`}
@@ -324,8 +327,7 @@ export function LaunchScreen({ onStart }: {
               const wasMuted = titleBgmMuted;
               toggleTitleBgm();
               if (wasMuted && needsSoundGesture && opVideoRef.current?.paused) {
-                try { opVideoRef.current.currentTime = 0; } catch { /* ignore */ }
-                void opVideoRef.current.play().catch(() => finishOpToTitle());
+                startSyncedOpFromGesture();
               }
             }} />
           </div>
