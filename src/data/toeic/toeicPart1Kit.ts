@@ -19,6 +19,7 @@
  * ※ TOEIC is a registered trademark of ETS. This product is not endorsed or approved by ETS.
  */
 import type { SubQuestion } from '../../types/curriculum';
+import audioIndex from '../../../public/audio/toeic_listening/index.json';
 import { answerPositions, TOEIC_MARKS, type ToeicLevel, type ToeicScene } from './toeicPart5Kit';
 import type { ToeicCue } from './toeicPart5NoteTypes';
 import {
@@ -33,6 +34,17 @@ import {
 
 /** 写真の置き場所（public 配下）。ファイル名は音声のトラックIDと同じ */
 export const TOEIC_P1_PHOTO_BASE = '/toeic_listening_p1';
+
+/**
+ * 収録済み MP3 があるトラックだけ、再生に使う URL を返す（無ければ undefined ＝ ブラウザの読み上げで代用）。
+ * MP3 を public/audio/toeic_listening/ に置いて import_mp3.py で index.json を更新し、ビルドし直すと自動で切り替わる。
+ */
+export function toeicP1AudioUrl(trackId: string): string | undefined {
+  const idx = audioIndex as { rev?: string; ids?: string[] };
+  if (!Array.isArray(idx.ids) || !idx.ids.includes(trackId)) return undefined;
+  const rev = idx.rev ? `?v=${encodeURIComponent(idx.rev)}` : '';
+  return `/audio/toeic_listening/${trackId}.mp3${rev}`;
+}
 
 /** Part 1 の1問ぶんの手書きデータ */
 export interface ToeicP1Item {
@@ -137,9 +149,11 @@ export function buildToeicP1Round(round: number, items: ToeicP1RoundData): Built
     const choiceLines = placed.texts.map((t, j) => `${TOEIC_MARKS[j]} ${t}`).join('\n');
     const trLines = placed.translations.map((t, j) => `${TOEIC_MARKS[j]} ${t}`).join(' ／ ');
 
+    const trackId = toeicListeningTrackId(round, 'p1', i);
     audioTracks.push({
       subId,
-      trackId: toeicListeningTrackId(round, 'p1', i),
+      trackId,
+      audioUrl: toeicP1AudioUrl(trackId),
       label: `問${i + 1}`,
       hint: `Part 1 写真描写（${item.t}）`,
       script: choiceLines,
@@ -150,11 +164,15 @@ export function buildToeicP1Round(round: number, items: ToeicP1RoundData): Built
 
     subQuestions.push({
       id: subId,
-      label: `問${i + 1}`,
+      // 第2問と同じ画面（見出しの右に短い設問文）。英文は音声だけで、画面には (A)〜(D) の記号だけを出す
+      label: `問${i + 1}　写真に合う描写`,
       type: 'multiple_choice',
       options: [...TOEIC_MARKS],
-      optionTexts: ['音声を聞いて選ぶ', '音声を聞いて選ぶ', '音声を聞いて選ぶ', '音声を聞いて選ぶ'],
       correctAnswer: TOEIC_MARKS[p],
+      // 写真は図として出す（第2問のイラストと同じ。ファイルが無いときは「写真は準備中です」の枠）
+      imageUrl: toeicP1PhotoUrl(round, i),
+      imageCaption: item.alt,
+      imageMissingLabel: '写真は準備中です',
       skill: item.k,
       scene: item.sc,
       detailedExplanation: { theme: `${item.k}（${item.t}）`, type: item.k, difficulty: item.d, steps: [] },

@@ -47,6 +47,8 @@ export interface SubQuestion {
   detailedExplanation?: DetailedExplanation | null;
   imageUrl?: string;
   imageCaption?: string;
+  /** 図のファイルが読み込めないときに枠の中へ出す一言（例：TOEIC Part 1 の「写真は準備中です」）。無ければ何も出さない */
+  imageMissingLabel?: string;
   /** 選択肢の本文（options と同じ並び） */
   optionTexts?: string[];
   /** 選択肢が図そのもののときの画像パス（options と同じ並び） */

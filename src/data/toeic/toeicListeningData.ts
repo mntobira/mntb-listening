@@ -102,9 +102,13 @@ export const toeicListeningData: { parts: ToeicPart[] } = {
 (() => {
   applyListeningPostProcess(toeicListeningData, { decisive: false });
   for (const c of toeicListeningData.parts.flatMap((p) => p.chapters)) {
+    // Part 1（写真描写）は、マナトビリスニング第2問と同じ「1問ずつ・写真を大きく・音源は問題の下」の画面で解く。
+    // 音源（audioTracks）を演習画面に残す。Part 2〜4 は従来のページ式で、音声バーが別に持つので audioTracks を外す。
+    const keepAudioInQuiz = c.id === TOEIC_LISTENING_CHAPTER_IDS[1];
     for (const problem of c.practiceProblems) {
       if (Array.isArray(problem.audioTracks)) {
         problem.explanationTracks = problem.audioTracks;
+        if (!keepAudioInQuiz) delete (problem as { audioTracks?: unknown }).audioTracks;
       }
       problem.stepwise = true;
     }

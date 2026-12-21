@@ -1,4 +1,5 @@
 import React from 'react';
+import { ImageOff } from 'lucide-react';
 
 /**
  * QuestionFigure
@@ -84,6 +85,12 @@ interface QuestionFigureProps {
    *   使う側（親）は flex コンテナで min-h-0 を持っていること。
    */
   fill?: boolean;
+  /**
+   * 図のファイルが読み込めなかったときに、枠の中へ出す一言（例：「写真は準備中です」）。
+   * 渡さなければ従来どおり（壊れた画像のまま）。TOEIC Part 1 の写真は画像を後から用意するため、
+   * ファイルが無い間も枠の大きさを保ったまま演習を続けられるようにする。
+   */
+  missingLabel?: string;
 }
 
 export function QuestionFigure({
@@ -95,7 +102,11 @@ export function QuestionFigure({
   className = 'mt-5',
   imgClassName = '',
   fill = false,
+  missingLabel,
 }: QuestionFigureProps) {
+  // 読み込みに失敗した URL（src が変わったら自動で再挑戦する）
+  const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
+  const missing = !!missingLabel && failedSrc === src;
   // 図番号ラベル（例: 「図3」）
   const figureLabel = typeof figureNumber === 'number' ? `図${figureNumber}` : '';
 
@@ -289,11 +300,25 @@ export function QuestionFigure({
           isWide ? 'overflow-x-auto md:overflow-x-visible' : ''
         }`}
       >
+        {missing ? (
+          <div
+            role="img"
+            aria-label={`${missingLabel}。${resolvedAlt}`}
+            data-figure-missing
+            className={`mx-auto flex flex-col items-center justify-center gap-2 rounded-[2px] border border-dashed border-slate-400 bg-slate-50 px-4 text-center text-sm font-bold text-slate-500 ${
+              fill ? 'h-full w-full min-h-0 max-w-full' : 'aspect-[4/3] w-full'
+            }`}
+          >
+            <ImageOff size={28} aria-hidden="true" />
+            <span>{missingLabel}</span>
+          </div>
+        ) : (
         <img
           src={src}
           alt={resolvedAlt}
           loading="lazy"
           decoding="async"
+          onError={() => { if (missingLabel) setFailedSrc(src); }}
           onLoad={(e) => {
             const el = e.currentTarget;
             if (el.naturalWidth > 0 && el.naturalHeight > 0) {
@@ -333,6 +358,7 @@ export function QuestionFigure({
                 : 'w-full h-auto max-w-full'
           } ${imgClassName}`}
         />
+        )}
       </div>
 
       {(caption || figureLabel) && (

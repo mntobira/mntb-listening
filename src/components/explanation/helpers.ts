@@ -1,6 +1,6 @@
 import type React from 'react';
 import { LISTENING_PICTURE_ASPECT } from '../../data/listeningPictureAspect';
-import { isToeicPageChapter } from '../toeic/toeicPageModel';
+import { isToeicPageChapter, isToeicPhotoChapter } from '../toeic/toeicPageModel';
 import type { AudioTrack, Problem, SubQuestion } from '../../types/curriculum';
 
 /**
@@ -21,7 +21,7 @@ export function isEnglishProseChapter(
  */
 export function isNoMathChapter(chapterId: string | undefined | null): boolean {
   const id = String(chapterId || '').trim();
-  return isToeicPageChapter(id) || /^(?:el\d+(?:_[A-Z])?|eg\d+_\d+|ev_\d+|er_\d+|eiken_)/.test(id);
+  return isToeicPageChapter(id) || isToeicPhotoChapter(id) || /^(?:el\d+(?:_[A-Z])?|eg\d+_\d+|ev_\d+|er_\d+|eiken_)/.test(id);
 }
 
 export interface DialogueTurnLine {

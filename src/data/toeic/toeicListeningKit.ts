@@ -254,6 +254,8 @@ export interface BuiltToeicListeningTrack {
   subId: string;
   subIds?: string[];
   trackId: string;
+  /** 収録済み MP3 の URL（Part 1 のみ。無ければ読み上げで代用） */
+  audioUrl?: string;
   label: string;
   hint: string;
   script: string;

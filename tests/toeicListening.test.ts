@@ -13,6 +13,7 @@ import {
 import {
   buildToeicP1Round,
   p1AnswerPositions,
+  toeicP1AudioUrl,
   toeicP1PhotoUrl,
   validateToeicP1Round,
 } from '../src/data/toeic/toeicPart1Kit';
@@ -29,6 +30,7 @@ import {
 } from '../src/data/toeic/toeicListeningPage';
 import {
   isToeicPageChapter,
+  isToeicPhotoChapter,
   perPageOf,
   resolveCues,
   splitToeicPages,
@@ -232,8 +234,11 @@ describe('TOEIC リスニング（Part 1〜4・全15回）', () => {
   it('Part ごとにページ分割・解説引き当て・採点前マスクが正しく動く', () => {
     Object.values(TOEIC_LISTENING_CHAPTER_IDS).forEach((id) => {
       expect(isToeicListeningChapter(id)).toBe(true);
-      expect(isToeicPageChapter(id)).toBe(true);
-      expect(perPageOf(id)).toBe(3);
+      // Part 1（写真描写）は第2問と同じ共通画面（1問ずつ）で解くので、ページ式ではない。Part 2〜4 はページ式
+      const isP1 = id === TOEIC_LISTENING_CHAPTER_IDS[1];
+      expect(isToeicPageChapter(id)).toBe(!isP1);
+      expect(isToeicPhotoChapter(id)).toBe(isP1);
+      if (!isP1) expect(perPageOf(id)).toBe(3);
     });
     // 旧単元 tpl_1 はもう単元ではない（保存済みの記録は新単元に引き継がれない）
     expect(isToeicListeningChapter('tpl_1')).toBe(false);
@@ -264,7 +269,9 @@ describe('TOEIC リスニング（Part 1〜4・全15回）', () => {
     const subs1 = p1Problems[0].subQuestions;
     expect(toeicListeningStem(subs1[0], false)).toContain('写真を見て');
     expect(toeicListeningStem(subs1[0], true)).toContain(TOEIC_P1_ROUNDS[0][0].alt);
-    expect(toeicListeningChoiceTexts(subs1[0], false)).toEqual(subs1[0].optionTexts);
+    // 画面には (A)〜(D) の記号だけ（本文は持たない）。第2問と同じ
+    expect(subs1[0].optionTexts).toBeUndefined();
+    expect(toeicListeningChoiceTexts(subs1[0], false)).toEqual([]);
     expect(toeicListeningChoiceTexts(subs1[0], true)).toHaveLength(4);
     expect(toeicListeningChoiceTexts(subs1[0], true)).toContain(TOEIC_P1_ROUNDS[0][0].c);
     expect(toeicListeningPhotoOf(subs1[0])).toEqual({
@@ -388,6 +395,46 @@ describe('TOEIC Part 1（写真描写・全15回・90問）の文章品質', () 
     TOEIC_P1_ROUNDS.forEach((round, r) => {
       expect(round.filter((it) => it.k === '写真描写（人物）').length, `第${r + 1}回 人物`).toBeGreaterThanOrEqual(2);
       expect(round.filter((it) => it.k === '写真描写（物・風景）').length, `第${r + 1}回 物・風景`).toBeGreaterThanOrEqual(2);
+    });
+  });
+});
+
+
+describe('TOEIC Part 1：マナトビリスニング第2問と同じ画面で解く', () => {
+  const p1 = toeicListeningData.parts.flatMap((pt) => pt.chapters).find((c) => c.id === TOEIC_LISTENING_CHAPTER_IDS[1])!.practiceProblems;
+  const p2 = toeicListeningData.parts.flatMap((pt) => pt.chapters).find((c) => c.id === TOEIC_LISTENING_CHAPTER_IDS[2])!.practiceProblems;
+
+  it('全90問が「1問ずつ・写真つき・音源は演習画面に残す」形になっている', () => {
+    expect(p1).toHaveLength(15);
+    p1.forEach((p, r) => {
+      expect(p.stepwise).toBe(true);
+      expect(p.readCount).toBe(1);
+      expect(p.audioTracks).toHaveLength(6);
+      p.subQuestions.forEach((sq, i) => {
+        expect(sq.options).toEqual([...TOEIC_MARKS]);
+        expect(sq.imageUrl).toBe(toeicP1PhotoUrl(r + 1, i));
+        expect(sq.imageCaption).toBeTruthy();
+        expect(sq.imageMissingLabel).toBe('写真は準備中です');
+        // 小問と音源が1対1で結びつく（再生ボタンが問ごとに出る）
+        expect(p.audioTracks?.find((t) => t.subId === sq.id)).toBeTruthy();
+        // 設問文は短い一言（見出しの右に載る＝写真の高さを削らない）
+        expect(sq.label).toMatch(/^問\d　写真に合う描写$/);
+      });
+    });
+  });
+
+  it('Part 2〜4 は従来どおり（演習画面には音源を持たず、解説用に explanationTracks へ移す）', () => {
+    p2.forEach((p) => {
+      expect(p.audioTracks).toBeUndefined();
+      expect(p.explanationTracks?.length).toBe(6);
+    });
+  });
+
+  it('収録済みMP3があるトラックだけ audioUrl が付く（無ければ読み上げで代用）', () => {
+    expect(toeicP1AudioUrl('tpl_r01_p1_q1')).toBeUndefined();
+    expect(toeicP1AudioUrl('tpl_r01_p2_q1')).toMatch(/^\/audio\/toeic_listening\/tpl_r01_p2_q1\.mp3/);
+    p1.flatMap((p) => p.audioTracks ?? []).forEach((t) => {
+      expect(t.turns?.length).toBe(4);
     });
   });
 });
