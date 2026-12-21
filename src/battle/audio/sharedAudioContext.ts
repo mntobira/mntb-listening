@@ -83,3 +83,37 @@ export function sharedAudioContextResumed(): AudioContext | null {
   resumeSharedAudio();
   return ctx;
 }
+
+/**
+ * 共有 AudioContext の resume を待ち、実際に 'running' になったときだけ返す。
+ * ブラウザが自動再生を黙って保留し、resume() の Promise が返らない場合があるため上限を設ける。
+ */
+export async function resumeSharedAudioReady(timeoutMs = 300): Promise<AudioContext | null> {
+  const ctx = sharedAudioContext();
+  if (!ctx) return null;
+  const state = () => ctx.state as AudioContextState | 'interrupted';
+  if (state() === 'closed') return null;
+  if (state() === 'running') return ctx;
+  await new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(finish, Math.max(0, timeoutMs));
+    try {
+      const p = ctx.resume();
+      if (p && typeof p.then === 'function') {
+        void p.then(finish, finish);
+      } else {
+        finish();
+      }
+    } catch {
+      finish();
+    }
+  });
+  return state() === 'running' ? ctx : null;
+}
+

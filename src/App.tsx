@@ -180,11 +180,14 @@ export default function App() {
   useKyotsu2027Grant(hasEntered);
   useEffect(() => installFriendPresence(), []);
   useEffect(() => {
+    // 起動画面（エンブレム／15秒OP）のタップで対戦用の効果音・BGM（計28本）を一斉デコードしない。
+    // 「はじめる」押下時に enter() 内で battleAudio().unlock() を呼ぶ。
+    if (!hasEntered) return;
     const unlock = () => battleAudio().unlock();
     window.addEventListener('pointerdown', unlock, { once: true });
     window.addEventListener('keydown', unlock, { once: true });
     return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); };
-  }, []);
+  }, [hasEntered]);
 
   // 閉じた場所から続けるための画面状態（復元と保存）は hooks/useAppPersistence.ts
   const {
