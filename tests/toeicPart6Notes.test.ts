@@ -108,8 +108,8 @@ describe('TOEIC Part 6：画面の計算', () => {
     expect(splitToeicPages('tp5_1', Array.from({ length: 30 }, (_, i) => ({ id: `q_tp5_1_r01_${i + 1}` }))).map((p) => p.length)).toEqual([6, 6, 6, 6, 6]);
   });
 
-  it('TOEIC の教科に リスニング・Part 5・Part 6・Part 7 の4つの単元が並ぶ', () => {
-    expect(getPartsOfSubject('toeic_part5').map((p) => p.id)).toEqual(['tpl', 'tp5', 'tp6', 'tp7']);
-    expect(getChaptersOfSubject('toeic_part5').map((c) => c.id)).toEqual(['tpl_1', 'tp5_1', 'tp6_1', 'tp7_1']);
+  it('TOEIC の教科に Part 1〜4（リスニング）・Part 5・Part 6・Part 7 の7つの単元が並ぶ', () => {
+    expect(getPartsOfSubject('toeic_part5').map((p) => p.id)).toEqual(['tp1', 'tp2', 'tp3', 'tp4', 'tp5', 'tp6', 'tp7']);
+    expect(getChaptersOfSubject('toeic_part5').map((c) => c.id)).toEqual(['tp1_1', 'tp2_1', 'tp3_1', 'tp4_1', 'tp5_1', 'tp6_1', 'tp7_1']);
   });
 });

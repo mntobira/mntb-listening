@@ -63,7 +63,7 @@ export function buildResultPages(baseQuestions: Problem[], singleQuestionIndex: 
   if (singleQuestionIndex !== undefined) return [];
   const out: ResultPage[] = [];
   baseQuestions.forEach((q, qIndex: number) => {
-    const isToeicListening = /^q_tpl_\d+_r\d+$/.test(String(q?.id || ''));
+    const isToeicListening = /^q_(?:tpl_\d+|tp[1-4]_1)_r\d+$/.test(String(q?.id || ''));
     const covered = new Set<string>();
     const tracks = textTracksOf(q);
     (q?.subQuestions || []).forEach((sq) => {
@@ -83,7 +83,7 @@ export function buildResultPages(baseQuestions: Problem[], singleQuestionIndex: 
 export function scopeQuestionsToFocus(picked: Problem[], focusSubQuestionId: string | null): Problem[] {
   if (!focusSubQuestionId) return picked;
   return picked.map((q): Problem => {
-    const isToeicListening = /^q_tpl_\d+_r\d+$/.test(String(q?.id || ''));
+    const isToeicListening = /^q_(?:tpl_\d+|tp[1-4]_1)_r\d+$/.test(String(q?.id || ''));
     const subs: SubQuestion[] = Array.isArray(q?.subQuestions) ? q.subQuestions : [];
     const hasAudio = Array.isArray(q?.audioTracks) && q.audioTracks.length > 0;
     const tracks = textTracksOf(q);

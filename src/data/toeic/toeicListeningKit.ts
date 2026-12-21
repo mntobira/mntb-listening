@@ -1,17 +1,19 @@
 /**
  * ===================================================================
- * TOEIC® L&R リスニング（Part 2・Part 3・Part 4）1回12問の型と組み立て道具（2026-11-12）
+ * TOEIC® L&R リスニング Part 2・3・4 の型と組み立て道具（2026-11-12 作成／2026-12-21 Part ごとの単元に分割）
  * ===================================================================
  *
  * ■ 位置づけ
  *   Part 5・Part 6・Part 7 と同じ「手書きの問題を、決まった場所に並べるだけ」の道具。
  *   スクリプト・設問・選択肢・解説はすべてマナトビのオリジナル（自動生成・市販転載なし）。
  *
- * ■ アプリでの1回（全15回＝Part 5・6・7 と同じ回数）
- *   ・Part 2 応答問題（質問・発言 → 3択 (A)〜(C)、画面には記号だけ出し音声で選択肢も聞く）… 6問（問1〜問6）
- *   ・Part 3 会話問題（2人の対話 → 設問3問・4択 (A)〜(D)）… 1セット3問（問7〜問9）
- *   ・Part 4 説明文問題（1人のアナウンス・留守電など → 設問3問・4択 (A)〜(D)）… 1セット3問（問10〜問12）
- *   ＝ 1回8トラック・12問（全15回で120トラック・180問）。
+ * ■ アプリでの構成（2026-12-21：Part ごとに別の単元。リーディングの Part 5・6・7 と同じ並び・全15回）
+ *   ・Part 1 写真描写（写真1枚 → 音声の描写 (A)〜(D)）… 1回6問（単元 tp1_1）※データは toeicPart1Kit.ts
+ *   ・Part 2 応答問題（質問・発言 → 3択 (A)〜(C)、画面には記号だけ出し音声で選択肢も聞く）… 1回6問（単元 tp2_1）
+ *   ・Part 3 会話問題（2人の対話 → 設問3問・4択 (A)〜(D)）… 1回1セット3問（単元 tp3_1）
+ *   ・Part 4 説明文問題（1人のアナウンス・留守電など → 設問3問・4択 (A)〜(D)）… 1回1セット3問（単元 tp4_1）
+ *   ・Part 2〜4 の問題データ（ToeicListeningRoundData）は、分割前と同じ「1回ぶんを1つのまとまり」で持ち、
+ *     Part ごとの単元が同じ回番号のものを取り出す。正解の位置・録音済み MP3 のトラックIDは分割前のまま。
  *
  * ■ 音源と読み上げ代替
  *   ・ElevenLabs で録音した MP3 は public/audio/toeic_listening/<id>.mp3 に置き、
@@ -26,6 +28,8 @@ import { answerPositions, TOEIC_MARKS, type ToeicLevel, type ToeicScene } from '
 import type { ToeicCue } from './toeicPart5NoteTypes';
 
 export type ToeicListeningSkill =
+  | '写真描写（人物）'
+  | '写真描写（物・風景）'
   | '疑問詞の応答'
   | 'Yes/No・選択の応答'
   | '依頼・提案・平叙文の応答'
@@ -120,11 +124,25 @@ export interface ToeicListeningRoundData {
   p4: ToeicP4Set;
 }
 
-export const TOEIC_LISTENING_CHAPTER_ID = 'tpl_1';
+/** リスニングの Part 番号（単元は Part ごとに1つ） */
+export type ToeicListeningPart = 1 | 2 | 3 | 4;
+/** Part ごとの単元ID（リーディングの tp5_1・tp6_1・tp7_1 と同じ形） */
+export const TOEIC_LISTENING_CHAPTER_IDS: Readonly<Record<ToeicListeningPart, string>> = {
+  1: 'tp1_1', 2: 'tp2_1', 3: 'tp3_1', 4: 'tp4_1',
+};
+export const TOEIC_P1_CHAPTER_ID = TOEIC_LISTENING_CHAPTER_IDS[1];
+export const TOEIC_P2_CHAPTER_ID = TOEIC_LISTENING_CHAPTER_IDS[2];
+export const TOEIC_P3_CHAPTER_ID = TOEIC_LISTENING_CHAPTER_IDS[3];
+export const TOEIC_P4_CHAPTER_ID = TOEIC_LISTENING_CHAPTER_IDS[4];
+export const TOEIC_LISTENING_P1_COUNT = 6;
 export const TOEIC_LISTENING_P2_COUNT = 6;
-export const TOEIC_LISTENING_QUESTIONS_PER_ROUND = 12;
-/** 1回12問の目安時間（9分＝540秒：Part 2 約3分＋Part 3 約3分＋Part 4 約3分） */
-export const TOEIC_LISTENING_TIME_LIMIT_SEC = 540;
+/** 1問あたりの制限時間の目安（秒）。1回の制限時間は 問数 × この秒数 */
+export const TOEIC_LISTENING_SEC_PER_QUESTION = 45;
+
+/** 回の問題ID（例：q_tp2_1_r01）。小問は末尾に _1 から番号を付ける */
+export function toeicListeningProblemId(part: ToeicListeningPart, round: number): string {
+  return `q_${TOEIC_LISTENING_CHAPTER_IDS[part]}_r${String(round).padStart(2, '0')}`;
+}
 
 /** 回番号と問題番号から Part 2 の3択 (A)〜(C) の正解位置（0〜2）を決める（各回 A/B/C が2回ずつ・3連続なし） */
 export function p2AnswerPositions(round: number): number[] {
@@ -198,9 +216,9 @@ export function placeTalkChoices(q: ToeicTalkQ, pos: number): { texts: string[];
 }
 
 /** トラックID（ElevenLabs の音声ファイル名と1対1対応） */
-export function toeicListeningTrackId(round: number, kind: 'p2' | 'p3' | 'p4', p2Index = 0): string {
+export function toeicListeningTrackId(round: number, kind: 'p1' | 'p2' | 'p3' | 'p4', index = 0): string {
   const r = String(round).padStart(2, '0');
-  if (kind === 'p2') return `tpl_r${r}_p2_q${p2Index + 1}`;
+  if (kind === 'p1' || kind === 'p2') return `tpl_r${r}_${kind}_q${index + 1}`;
   return `tpl_r${r}_${kind}`;
 }
 
@@ -282,30 +300,26 @@ export function validateToeicListeningRound(data: ToeicListeningRoundData): stri
   return issues;
 }
 
-export function buildToeicListeningRound(round: number, data: ToeicListeningRoundData): BuiltToeicListeningProblem {
-  const no = String(round).padStart(2, '0');
-  const base = `q_${TOEIC_LISTENING_CHAPTER_ID}_r${no}`;
+/** Part 2 の1回ぶん（応答6問・6トラック） */
+export function buildToeicP2Round(round: number, data: ToeicListeningRoundData): BuiltToeicListeningProblem {
+  const base = toeicListeningProblemId(2, round);
   const subIdOf = (i: number) => `${base}_${i + 1}`;
-
   const p2Pos = p2AnswerPositions(round);
-  const talkPos = talkAnswerPositions(round);
-
   const subQuestions: SubQuestion[] = [];
   const audioTracks: BuiltToeicListeningTrack[] = [];
   const bodies: string[] = [];
 
-  // Part 2: 問1〜問6（音声のみの3択：採点前は選択肢英文を伏せるため optionTexts は記号と同じ '(A)'〜'(C)' にし、解説で全文を出す）
+  // 音声のみの3択：採点前は選択肢英文を伏せるため optionTexts は伏せ字にし、解説で全文を出す
   data.p2.forEach((item, i) => {
     const pos = p2Pos[i] ?? 0;
     const placed = placeP2Choices(item, pos);
     const subId = subIdOf(i);
-    const trackId = toeicListeningTrackId(round, 'p2', i);
     const choiceLines = placed.texts.map((t, j) => `${TOEIC_P2_MARKS[j]} ${t}`).join('\n');
     const trLines = placed.translations.map((t, j) => `${TOEIC_P2_MARKS[j]} ${t}`).join(' ／ ');
 
     audioTracks.push({
       subId,
-      trackId,
+      trackId: toeicListeningTrackId(round, 'p2', i),
       label: `問${i + 1}`,
       hint: `Part 2 応答問題（${item.t}）`,
       script: `${item.sp}: ${item.q}\n${choiceLines}`,
@@ -333,91 +347,106 @@ export function buildToeicListeningRound(round: number, data: ToeicListeningRoun
     bodies.push(`問${i + 1}　正解は ${TOEIC_P2_MARKS[pos]}\n【質問】${item.q}（${item.qtr}）\n【ポイント】${item.why}\n【選択肢】\n${lines.join('\n')}`);
   });
 
-  // Part 3: 問7〜問9（会話1本に3問）
-  const p3SubIds = [subIdOf(6), subIdOf(7), subIdOf(8)];
-  audioTracks.push({
-    subId: p3SubIds[0],
-    subIds: p3SubIds,
-    trackId: toeicListeningTrackId(round, 'p3'),
-    label: '問7〜9（会話）',
+  return {
+    id: base,
+    category: `第${round}回 応答6問`,
+    readCount: 1,
+    timeLimitSec: TOEIC_LISTENING_P2_COUNT * TOEIC_LISTENING_SEC_PER_QUESTION,
+    audioTracks,
+    text:
+      `第${round}回　TOEIC Part 2 応答問題（6問）\n\n` +
+      `質問や発言を聞いて、最も適切な応答を (A)〜(C) から選びなさい。採点するとスクリプト・和訳・選択肢ごとの理由が開きます。`,
+    subQuestions,
+    explanation: `第${round}回の解説。流れた英文・和訳・語句と、選択肢ごとの理由を確認しよう。\n\n${bodies.join('\n\n')}`,
+    surroundingKnowledge: [],
+    deepDiveTopics: [],
+  };
+}
+
+/** Part 3・Part 4 に共通の組み立て（音声1本＋設問3問） */
+function buildTalkRound(
+  part: 3 | 4,
+  round: number,
+  set: { sc: ToeicScene; q: readonly [ToeicTalkQ, ToeicTalkQ, ToeicTalkQ] },
+  track: Omit<BuiltToeicListeningTrack, 'subId' | 'subIds' | 'trackId' | 'keyPhrases'>,
+  head: { category: string; text: string },
+): BuiltToeicListeningProblem {
+  const base = toeicListeningProblemId(part, round);
+  const subIdOf = (i: number) => `${base}_${i + 1}`;
+  // Part 3 は正解位置の 0〜2 番目、Part 4 は 3〜5 番目（分割前と同じ並びにして、正解の位置を変えない）
+  const talkPos = talkAnswerPositions(round).slice(part === 3 ? 0 : 3, part === 3 ? 3 : 6);
+  const subIds = [subIdOf(0), subIdOf(1), subIdOf(2)];
+  const subQuestions: SubQuestion[] = [];
+  const bodies: string[] = [];
+
+  set.q.forEach((q, qi) => {
+    const pos = talkPos[qi] ?? 0;
+    const placed = placeTalkChoices(q, pos);
+    subQuestions.push({
+      id: subIds[qi],
+      label: `問${qi + 1}`,
+      type: 'multiple_choice',
+      options: [...TOEIC_MARKS],
+      optionTexts: placed.texts,
+      correctAnswer: TOEIC_MARKS[pos],
+      skill: q.k,
+      scene: set.sc,
+      detailedExplanation: { theme: `${q.k}（${q.t}）`, type: q.k, difficulty: q.d, steps: [] },
+    });
+    const lines = placed.texts.map((t, j) =>
+      j === pos ? `${TOEIC_MARKS[j]} ${t}　○ 正解` : `${TOEIC_MARKS[j]} ${t}　× ${placed.reasons[j]}`,
+    );
+    bodies.push(`問${qi + 1}　正解は ${TOEIC_MARKS[pos]}\n【設問】${q.q}\n【ポイント】${q.why}\n【選択肢】\n${lines.join('\n')}`);
+  });
+
+  return {
+    id: base,
+    category: head.category,
+    readCount: 1,
+    timeLimitSec: 3 * TOEIC_LISTENING_SEC_PER_QUESTION,
+    audioTracks: [{
+      ...track,
+      subId: subIds[0],
+      subIds,
+      trackId: toeicListeningTrackId(round, part === 3 ? 'p3' : 'p4'),
+      keyPhrases: set.q.flatMap((q) => q.kw.map(([phrase, meaning]) => ({ phrase, meaning }))),
+    }],
+    text: head.text,
+    subQuestions,
+    explanation: `第${round}回の解説。流れた英文・和訳・語句と、選択肢ごとの理由を確認しよう。\n\n${bodies.join('\n\n')}`,
+    surroundingKnowledge: [],
+    deepDiveTopics: [],
+  };
+}
+
+/** Part 3 の1回ぶん（会話1本・設問3問） */
+export function buildToeicP3Round(round: number, data: ToeicListeningRoundData): BuiltToeicListeningProblem {
+  return buildTalkRound(3, round, data.p3, {
+    label: '問1〜3（会話）',
     hint: `Part 3 会話問題（${data.p3.situation}）`,
     script: data.p3.turns.map((t) => `${t.sp}: ${t.en}`).join('\n'),
     turns: data.p3.turns.map((t) => ({ who: t.sp, text: t.en })),
     translation: data.p3.turns.map((t) => `${t.sp === 'W' ? '女性' : '男性'}：${t.ja}`).join('\n'),
-    keyPhrases: data.p3.q.flatMap((q) => q.kw.map(([phrase, meaning]) => ({ phrase, meaning }))),
+  }, {
+    category: `第${round}回 会話3問`,
+    text:
+      `第${round}回　TOEIC Part 3 会話問題（3問）\n\n` +
+      `2人の会話を聞いて、問1〜問3の答えを選びなさい。採点するとスクリプト・和訳・選択肢ごとの理由が開きます。`,
   });
+}
 
-  data.p3.q.forEach((q, qi) => {
-    const qNo = 7 + qi;
-    const pos = talkPos[qi] ?? 0;
-    const placed = placeTalkChoices(q, pos);
-    subQuestions.push({
-      id: subIdOf(qNo - 1),
-      label: `問${qNo}`,
-      type: 'multiple_choice',
-      options: [...TOEIC_MARKS],
-      optionTexts: placed.texts,
-      correctAnswer: TOEIC_MARKS[pos],
-      skill: q.k,
-      scene: data.p3.sc,
-      detailedExplanation: { theme: `${q.k}（${q.t}）`, type: q.k, difficulty: q.d, steps: [] },
-    });
-    const lines = placed.texts.map((t, j) =>
-      j === pos ? `${TOEIC_MARKS[j]} ${t}　○ 正解` : `${TOEIC_MARKS[j]} ${t}　× ${placed.reasons[j]}`,
-    );
-    bodies.push(`問${qNo}　正解は ${TOEIC_MARKS[pos]}\n【設問】${q.q}\n【ポイント】${q.why}\n【選択肢】\n${lines.join('\n')}`);
-  });
-
-  // Part 4: 問10〜問12（説明文1本に3問）
-  const p4SubIds = [subIdOf(9), subIdOf(10), subIdOf(11)];
-  audioTracks.push({
-    subId: p4SubIds[0],
-    subIds: p4SubIds,
-    trackId: toeicListeningTrackId(round, 'p4'),
-    label: '問10〜12（説明文）',
+/** Part 4 の1回ぶん（説明文1本・設問3問） */
+export function buildToeicP4Round(round: number, data: ToeicListeningRoundData): BuiltToeicListeningProblem {
+  return buildTalkRound(4, round, data.p4, {
+    label: '問1〜3（説明文）',
     hint: `Part 4 説明文問題（${data.p4.genre}）`,
     script: data.p4.p.join('\n\n'),
     turns: data.p4.p.map((text) => ({ who: data.p4.sp, text })),
     translation: data.p4.tr.join('\n'),
-    keyPhrases: data.p4.q.flatMap((q) => q.kw.map(([phrase, meaning]) => ({ phrase, meaning }))),
+  }, {
+    category: `第${round}回 説明文3問`,
+    text:
+      `第${round}回　TOEIC Part 4 説明文問題（3問）\n\n` +
+      `アナウンスや説明を聞いて、問1〜問3の答えを選びなさい。採点するとスクリプト・和訳・選択肢ごとの理由が開きます。`,
   });
-
-  data.p4.q.forEach((q, qi) => {
-    const qNo = 10 + qi;
-    const pos = talkPos[3 + qi] ?? 0;
-    const placed = placeTalkChoices(q, pos);
-    subQuestions.push({
-      id: subIdOf(qNo - 1),
-      label: `問${qNo}`,
-      type: 'multiple_choice',
-      options: [...TOEIC_MARKS],
-      optionTexts: placed.texts,
-      correctAnswer: TOEIC_MARKS[pos],
-      skill: q.k,
-      scene: data.p4.sc,
-      detailedExplanation: { theme: `${q.k}（${q.t}）`, type: q.k, difficulty: q.d, steps: [] },
-    });
-    const lines = placed.texts.map((t, j) =>
-      j === pos ? `${TOEIC_MARKS[j]} ${t}　○ 正解` : `${TOEIC_MARKS[j]} ${t}　× ${placed.reasons[j]}`,
-    );
-    bodies.push(`問${qNo}　正解は ${TOEIC_MARKS[pos]}\n【設問】${q.q}\n【ポイント】${q.why}\n【選択肢】\n${lines.join('\n')}`);
-  });
-
-  const text =
-    `第${round}回　TOEIC リスニング演習（Part 2 応答6問・Part 3 会話3問・Part 4 説明文3問／計12問）\n\n` +
-    `音声を聞いて、最も適切な答えを選びなさい。採点するとスクリプト・和訳・選択肢ごとの理由が開きます。`;
-  const explanation = `第${round}回の解説。流れた英文・和訳・語句と、選択肢ごとの理由を確認しよう。\n\n${bodies.join('\n\n')}`;
-
-  return {
-    id: base,
-    category: `第${round}回 応答6・会話3・説明文3`,
-    readCount: 1,
-    timeLimitSec: TOEIC_LISTENING_TIME_LIMIT_SEC,
-    audioTracks,
-    text,
-    subQuestions,
-    explanation,
-    surroundingKnowledge: [],
-    deepDiveTopics: [],
-  };
 }

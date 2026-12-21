@@ -31,7 +31,7 @@ let currentEndCallback: (() => void) | null = null;
 let playSeq = 0;
 
 export function toeicListeningAudioUrl(trackId: string, rev = ''): string | null {
-  if (!/^tpl_r\d{2}_(?:p2_q[1-6]|p3|p4)$/.test(trackId)) return null;
+  if (!/^tpl_r\d{2}_(?:p[12]_q[1-6]|p3|p4)$/.test(trackId)) return null;
   return `${TOEIC_LISTENING_AUDIO_BASE}/${trackId}.mp3${rev ? `?v=${encodeURIComponent(rev)}` : ''}`;
 }
 

@@ -57,7 +57,9 @@ export interface StudySubject {
 const listening = getSubjectStats('english_listening');
 const grammar = getSubjectStats('english_grammar');
 const toeic = getSubjectStats('toeic_part5');
-const toeicL = getChapterIndexOfSubject('toeic_part5').find((c) => c.id === 'tpl_1')?.problemCount ?? 0;
+const toeicChapterCount = (id: string) => getChapterIndexOfSubject('toeic_part5').find((c) => c.id === id)?.problemCount ?? 0;
+// リスニングは Part 1〜4 の4単元に分かれている（2026-12-21）
+const toeicL = ['tp1_1', 'tp2_1', 'tp3_1', 'tp4_1'].reduce((n, id) => n + toeicChapterCount(id), 0);
 const toeicP6 = getChapterIndexOfSubject('toeic_part5').find((c) => c.id === 'tp6_1')?.problemCount ?? 0;
 const toeicP7 = getChapterIndexOfSubject('toeic_part5').find((c) => c.id === 'tp7_1')?.problemCount ?? 0;
 
@@ -109,7 +111,7 @@ export const STUDY_CATALOG: readonly StudySubject[] = [
         id: 'english_toeic', title: 'TOEIC® L&R TEST', icon: 'briefcase', badge: 'NEW', section: 'spotlight',
         // 2026-11-12 リスニングも追加し、Part番号ブランド表記を避けて形式ごとに案内
         description: 'リスニング・リーディング（穴埋め／読解）',
-        meta: `リスニング全${toeicL}回・短文穴埋め全${(toeic.questions ?? 0) - toeicL - toeicP6 - toeicP7}回・長文穴埋め全${toeicP6}回・読解全${toeicP7}回`,
+        meta: `リスニング（Part 1〜4）全${toeicL}回・短文穴埋め全${(toeic.questions ?? 0) - toeicL - toeicP6 - toeicP7}回・長文穴埋め全${toeicP6}回・読解全${toeicP7}回`,
         progressSubject: 'toeic_part5',
         action: { kind: 'units', subject: 'toeic_part5' },
       },

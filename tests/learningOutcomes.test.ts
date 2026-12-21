@@ -49,6 +49,8 @@ describe('学習成果・定着指標（learningOutcomes）', () => {
     expect(classifyOutcomeFormat('vocab_quiz')).toBe('vocab_quiz');
     expect(classifyOutcomeFormat('reading_comp')).toBe('reading_comp');
     expect(classifyOutcomeFormat('tpl_1')).toBe('toeic_listening');
+    expect(classifyOutcomeFormat('tp1_1')).toBe('toeic_listening');
+    expect(classifyOutcomeFormat('tp4_1')).toBe('toeic_listening');
     expect(classifyOutcomeFormat('tp5_1')).toBe('toeic_p5');
     expect(classifyOutcomeFormat('tp7_1')).toBe('toeic_reading');
   });
