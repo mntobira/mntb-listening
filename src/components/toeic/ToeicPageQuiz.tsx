@@ -41,7 +41,8 @@ import {
   countUnanswered, isToeicListeningChapter, isToeicPart6Chapter, isToeicPart7Chapter, p6SetOf, p6Snippet, p7EvidenceDoc, p7SetOf, p7Stem, pageFromStoredStep, pageScoreKey,
   perPageOf, prefersMobileSingleColumn, prefersSingleColumn, splitToeicPages, toeicExplanationFor,
 } from './toeicPageModel';
-import { toeicListeningChoiceTexts, toeicListeningPageAudioOf, toeicListeningStem } from '../../data/toeic/toeicListeningPage';
+import { toeicListeningChoiceTexts, toeicListeningPageAudioOf, toeicListeningPhotoOf, toeicListeningStem } from '../../data/toeic/toeicListeningPage';
+import { ToeicP1Photo } from './ToeicP1Photo';
 import { ToeicListeningAudioBar } from './ToeicListeningAudioBar';
 import { ToeicP6Passage } from './ToeicP6Passage';
 import { ToeicP7Passage } from './ToeicP7Passage';
@@ -448,8 +449,11 @@ export function ToeicPageQuiz({
       const ex = pageScored ? toeicExplanationFor(sq) : null;
       const correctText = ex?.choices.find((c) => c.correct)?.text ?? (texts[sq.options.indexOf(sq.correctAnswer)] ?? '');
       const labelId = `tp-q-${sq.id}`;
+      // Part 1 は問題ごとに写真を1枚出す（写真が主役なので設問文より先）
+      const photo = isListening ? toeicListeningPhotoOf(sq) : null;
       return (
         <article key={sq.id} id={`tp-item-${sq.id}`} className="tp-item" data-status={status} data-toeic-question={no}>
+          {photo && <ToeicP1Photo url={photo.url} alt={photo.alt} showCaption={pageScored} />}
           <p className="tp-sentence" id={labelId}>
             <span className="tp-no" aria-hidden="true">{no}</span>
             <span className="tp-sr">問{no}　</span>

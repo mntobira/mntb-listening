@@ -12,7 +12,7 @@ export function isEnglishProseChapter(
   allQuestions: readonly Pick<Problem, 'audioTracks' | 'explanationTracks'>[],
 ): boolean {
   const id = String(chapterId || '').trim();
-  if (/^(?:tp[l567]_\d+|el\d+(?:_[A-Z])?|eg\d+_\d+|ev_\d+|er_\d+|eiken_)/.test(id)) return true;
+  if (/^(?:tp[l1-7]_\d+|el\d+(?:_[A-Z])?|eg\d+_\d+|ev_\d+|er_\d+|eiken_)/.test(id)) return true;
   return allQuestions.some((q) => textTracksOf(q).length > 0);
 }
 

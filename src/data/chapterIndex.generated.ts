@@ -265,10 +265,28 @@ export const SUBJECT_INDEX: readonly SubjectIndexEntry[] = [
     "label": "TOEIC",
     "chapters": [
       {
-        "id": "tpl_1",
+        "id": "tp1_1",
         "problemCount": 15,
-        "abstractTitle": "リスニング 応答・会話・説明文",
-        "realTitle": "リスニング"
+        "abstractTitle": "Part 1 写真描写",
+        "realTitle": "Part 1"
+      },
+      {
+        "id": "tp2_1",
+        "problemCount": 15,
+        "abstractTitle": "Part 2 応答問題",
+        "realTitle": "Part 2"
+      },
+      {
+        "id": "tp3_1",
+        "problemCount": 15,
+        "abstractTitle": "Part 3 会話問題",
+        "realTitle": "Part 3"
+      },
+      {
+        "id": "tp4_1",
+        "problemCount": 15,
+        "abstractTitle": "Part 4 説明文問題",
+        "realTitle": "Part 4"
       },
       {
         "id": "tp5_1",
@@ -360,9 +378,9 @@ export const SUBJECT_STATS: Readonly<Record<string, SubjectStatsEntry>> = {
     "marks": 1163
   },
   "toeic_part5": {
-    "chapters": 4,
-    "questions": 60,
-    "marks": 1230
+    "chapters": 7,
+    "questions": 105,
+    "marks": 1320
   }
 };
 

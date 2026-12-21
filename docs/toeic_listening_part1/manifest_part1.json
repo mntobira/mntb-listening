@@ -1,0 +1,3605 @@
+{
+  "totalTracks": 90,
+  "entries": [
+    {
+      "round": 1,
+      "q": 1,
+      "trackId": "tpl_r01_p1_q1",
+      "photoFile": "tpl_r01_p1_q1.jpg",
+      "audioFile": "tpl_r01_p1_q1.mp3",
+      "titleJa": "第1回 問1（一人の動作）",
+      "altJa": "女性がカフェのカウンターでカップにコーヒーを注いでいる。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A woman in a green apron stands behind a cafe counter and pours coffee from a glass pot into a white cup. Warm morning light, shelves with mugs in the background. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A woman is pouring coffee into a cup.",
+      "correctLabel": "B",
+      "speaker": "女1",
+      "audioText": "Number 1. [long pause] A. A woman is paying at a register. [pause] B. A woman is pouring coffee into a cup. [pause] C. A cup is being washed in a sink. [pause] D. A man is carrying a tray of cups.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A woman is paying at a register.",
+          "ja": "女性がレジで支払いをしています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A woman is pouring coffee into a cup.",
+          "ja": "女性がカップにコーヒーを注いでいます。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A cup is being washed in a sink.",
+          "ja": "カップが流しで洗われています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A man is carrying a tray of cups.",
+          "ja": "男性がカップの載ったトレーを運んでいます。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "q": 2,
+      "trackId": "tpl_r01_p1_q2",
+      "photoFile": "tpl_r01_p1_q2.jpg",
+      "audioFile": "tpl_r01_p1_q2.mp3",
+      "titleJa": "第1回 問2（複数人の動作）",
+      "altJa": "作業用ヘルメットの男性2人が、工事現場で大きな図面を一緒に見ている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. Two men in hard hats and safety vests stand at a table at a building site and look at a large paper plan together. A half-built concrete building behind them. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Two men are looking at a document together.",
+      "correctLabel": "A",
+      "speaker": "男1",
+      "audioText": "Number 2. [long pause] A. Two men are looking at a document together. [pause] B. They are climbing up a ladder. [pause] C. One man is driving a truck. [pause] D. They are shaking hands in front of a gate.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Two men are looking at a document together.",
+          "ja": "2人の男性が一緒に書類を見ています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "They are climbing up a ladder.",
+          "ja": "彼らははしごを登っています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "One man is driving a truck.",
+          "ja": "1人の男性がトラックを運転しています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "They are shaking hands in front of a gate.",
+          "ja": "彼らは門の前で握手をしています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "q": 3,
+      "trackId": "tpl_r01_p1_q3",
+      "photoFile": "tpl_r01_p1_q3.jpg",
+      "audioFile": "tpl_r01_p1_q3.mp3",
+      "titleJa": "第1回 問3（物の位置関係）",
+      "altJa": "窓のそばの机の上に、卓上ランプとノートの山が置かれている。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A tidy wooden desk next to a window. A small reading lamp stands on the desk beside a stack of notebooks. No people in the picture. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A lamp is placed on a desk.",
+      "correctLabel": "C",
+      "speaker": "女1",
+      "audioText": "Number 3. [long pause] A. Notebooks are being carried out of a room. [pause] B. A window is being cleaned. [pause] C. A lamp is placed on a desk. [pause] D. Chairs are stacked in a corner.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Notebooks are being carried out of a room.",
+          "ja": "ノートが部屋から運び出されています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A window is being cleaned.",
+          "ja": "窓が掃除されています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A lamp is placed on a desk.",
+          "ja": "机の上にランプが置かれています。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "Chairs are stacked in a corner.",
+          "ja": "いすが隅に積まれています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "q": 4,
+      "trackId": "tpl_r01_p1_q4",
+      "photoFile": "tpl_r01_p1_q4.jpg",
+      "audioFile": "tpl_r01_p1_q4.mp3",
+      "titleJa": "第1回 問4（屋外の風景）",
+      "altJa": "公園の小道で、木製のベンチのそばに自転車が止めてある。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A bicycle leans beside a wooden bench on a quiet park path lined with trees. Nobody is in the picture. Soft afternoon light. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A bicycle is parked next to a bench.",
+      "correctLabel": "C",
+      "speaker": "男1",
+      "audioText": "Number 4. [long pause] A. A cyclist is riding along the path. [pause] B. Some benches are being painted. [pause] C. A bicycle is parked next to a bench. [pause] D. Tourists are gathered around a fountain.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A cyclist is riding along the path.",
+          "ja": "自転車に乗る人が小道を走っています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Some benches are being painted.",
+          "ja": "ベンチがいくつか塗られています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A bicycle is parked next to a bench.",
+          "ja": "自転車がベンチの隣に止めてあります。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "Tourists are gathered around a fountain.",
+          "ja": "観光客が噴水の周りに集まっています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "q": 5,
+      "trackId": "tpl_r01_p1_q5",
+      "photoFile": "tpl_r01_p1_q5.jpg",
+      "audioFile": "tpl_r01_p1_q5.mp3",
+      "titleJa": "第1回 問5（一人の動作）",
+      "altJa": "エプロン姿の男性が、市場の屋台で野菜を木箱に並べている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A man in a dark apron stands at an outdoor market stall and arranges tomatoes and peppers into neat rows in wooden crates. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A man is arranging vegetables at a stall.",
+      "correctLabel": "D",
+      "speaker": "女1",
+      "audioText": "Number 5. [long pause] A. A man is weighing fish on a scale. [pause] B. A customer is paying with a card. [pause] C. Boxes are being loaded onto a truck. [pause] D. A man is arranging vegetables at a stall.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A man is weighing fish on a scale.",
+          "ja": "男性が魚をはかりで量っています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A customer is paying with a card.",
+          "ja": "客がカードで支払っています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Boxes are being loaded onto a truck.",
+          "ja": "箱がトラックに積まれています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A man is arranging vegetables at a stall.",
+          "ja": "男性が屋台で野菜を並べています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "q": 6,
+      "trackId": "tpl_r01_p1_q6",
+      "photoFile": "tpl_r01_p1_q6.jpg",
+      "audioFile": "tpl_r01_p1_q6.mp3",
+      "titleJa": "第1回 問6（物の状態）",
+      "altJa": "誰もいない会議室で、長い机の周りにいすが並び、奥にスクリーンが下りている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. An empty meeting room. Six chairs are placed around a long table. A projector screen hangs down on the far wall. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Chairs are arranged around a table.",
+      "correctLabel": "B",
+      "speaker": "男1",
+      "audioText": "Number 6. [long pause] A. People are taking seats at a meeting. [pause] B. Chairs are arranged around a table. [pause] C. A screen is being rolled up. [pause] D. Papers are scattered on the floor.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "People are taking seats at a meeting.",
+          "ja": "人々が会議の席に着いています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Chairs are arranged around a table.",
+          "ja": "いすが机の周りに並べられています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A screen is being rolled up.",
+          "ja": "スクリーンが巻き上げられています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Papers are scattered on the floor.",
+          "ja": "書類が床に散らばっています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "q": 1,
+      "trackId": "tpl_r02_p1_q1",
+      "photoFile": "tpl_r02_p1_q1.jpg",
+      "audioFile": "tpl_r02_p1_q1.mp3",
+      "titleJa": "第2回 問1（一人の動作）",
+      "altJa": "女性がオフィスの机でノートパソコンに入力している。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A woman in a blouse sits at an office desk and types on a laptop. A monitor and a notepad are beside her. Bright open-plan office. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A woman is typing on a laptop.",
+      "correctLabel": "A",
+      "speaker": "男1",
+      "audioText": "Number 1. [long pause] A. A woman is typing on a laptop. [pause] B. A woman is answering a telephone. [pause] C. A woman is printing some documents. [pause] D. A woman is watering a plant.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A woman is typing on a laptop.",
+          "ja": "女性がノートパソコンで入力しています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "A woman is answering a telephone.",
+          "ja": "女性が電話に出ています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A woman is printing some documents.",
+          "ja": "女性が書類を印刷しています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A woman is watering a plant.",
+          "ja": "女性が植木に水をやっています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "q": 2,
+      "trackId": "tpl_r02_p1_q2",
+      "photoFile": "tpl_r02_p1_q2.jpg",
+      "audioFile": "tpl_r02_p1_q2.mp3",
+      "titleJa": "第2回 問2（複数人の動作）",
+      "altJa": "リュックを背負った3人が、森の中の石の道を一列に歩いている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. Three people wearing backpacks walk in a line along a stone path through a green forest. Seen from behind and the side. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Some people are walking along a path.",
+      "correctLabel": "C",
+      "speaker": "女1",
+      "audioText": "Number 2. [long pause] A. Some people are setting up a tent. [pause] B. A guide is handing out maps. [pause] C. Some people are walking along a path. [pause] D. Hikers are resting on a log.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Some people are setting up a tent.",
+          "ja": "数人がテントを張っています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A guide is handing out maps.",
+          "ja": "案内係が地図を配っています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Some people are walking along a path.",
+          "ja": "数人が小道に沿って歩いています。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "Hikers are resting on a log.",
+          "ja": "ハイカーが丸太の上で休んでいます。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "q": 3,
+      "trackId": "tpl_r02_p1_q3",
+      "photoFile": "tpl_r02_p1_q3.jpg",
+      "audioFile": "tpl_r02_p1_q3.mp3",
+      "titleJa": "第2回 問3（物の位置関係）",
+      "altJa": "倉庫の通路で、高い棚に段ボール箱が並び、床に黄色いハンドリフトが置いてある。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A warehouse aisle with tall metal shelves. Cardboard boxes are stacked on the shelves in tidy rows. A yellow pallet jack stands on the floor in the aisle. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Boxes are stacked on some shelves.",
+      "correctLabel": "C",
+      "speaker": "男1",
+      "audioText": "Number 3. [long pause] A. Workers are loading a truck. [pause] B. The shelves are being repaired. [pause] C. Boxes are stacked on some shelves. [pause] D. A forklift is lifting a pallet.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Workers are loading a truck.",
+          "ja": "作業員がトラックに荷を積んでいます。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "The shelves are being repaired.",
+          "ja": "棚が修理されています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Boxes are stacked on some shelves.",
+          "ja": "箱が棚に積まれています。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "A forklift is lifting a pallet.",
+          "ja": "フォークリフトがパレットを持ち上げています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "q": 4,
+      "trackId": "tpl_r02_p1_q4",
+      "photoFile": "tpl_r02_p1_q4.jpg",
+      "audioFile": "tpl_r02_p1_q4.mp3",
+      "titleJa": "第2回 問4（屋外の風景）",
+      "altJa": "夕方、穏やかな川に石の橋がかかり、橋の街灯がともっている。岸には小舟がつながれている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A wide stone bridge crosses a calm river in the early evening. Lamps along the bridge are lit. A few boats are tied at the riverbank. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A bridge extends over a river.",
+      "correctLabel": "D",
+      "speaker": "女1",
+      "audioText": "Number 4. [long pause] A. Cars are crossing a bridge. [pause] B. A boat is passing under the bridge. [pause] C. Workers are painting the railing. [pause] D. A bridge extends over a river.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Cars are crossing a bridge.",
+          "ja": "車が橋を渡っています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A boat is passing under the bridge.",
+          "ja": "船が橋の下を通っています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Workers are painting the railing.",
+          "ja": "作業員が手すりを塗っています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A bridge extends over a river.",
+          "ja": "橋が川の上に延びています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "q": 5,
+      "trackId": "tpl_r02_p1_q5",
+      "photoFile": "tpl_r02_p1_q5.jpg",
+      "audioFile": "tpl_r02_p1_q5.mp3",
+      "titleJa": "第2回 問5（受け身（物への作業））",
+      "altJa": "作業場で男性が、いすの脚の木材にやすりをかけている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. In a bright workshop, a man in a work apron holds a wooden chair leg and sands it with a block of sandpaper. Other chair parts lie on the bench. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A man is sanding a piece of wood.",
+      "correctLabel": "D",
+      "speaker": "男1",
+      "audioText": "Number 5. [long pause] A. A man is cutting a board with a saw. [pause] B. A chair is being delivered to a store. [pause] C. A man is painting a wall. [pause] D. A man is sanding a piece of wood.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A man is cutting a board with a saw.",
+          "ja": "男性がのこぎりで板を切っています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A chair is being delivered to a store.",
+          "ja": "いすが店に配達されています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A man is painting a wall.",
+          "ja": "男性が壁を塗っています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A man is sanding a piece of wood.",
+          "ja": "男性が木材にやすりをかけています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "q": 6,
+      "trackId": "tpl_r02_p1_q6",
+      "photoFile": "tpl_r02_p1_q6.jpg",
+      "audioFile": "tpl_r02_p1_q6.mp3",
+      "titleJa": "第2回 問6（物の状態）",
+      "altJa": "パン屋の店内で、ガラスのカウンターの奥の棚にパンが並んでいる。客はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. The inside of a bakery. Fresh loaves and rolls are displayed on wooden racks behind a glass counter. Nobody is in the shop. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Some bread is displayed on racks.",
+      "correctLabel": "B",
+      "speaker": "女1",
+      "audioText": "Number 6. [long pause] A. A baker is kneading some dough. [pause] B. Some bread is displayed on racks. [pause] C. Customers are waiting in line. [pause] D. A delivery van is parked outside.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A baker is kneading some dough.",
+          "ja": "パン職人が生地をこねています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Some bread is displayed on racks.",
+          "ja": "パンが棚に陳列されています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "Customers are waiting in line.",
+          "ja": "客が列に並んで待っています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A delivery van is parked outside.",
+          "ja": "配達用のバンが外に止まっています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "q": 1,
+      "trackId": "tpl_r03_p1_q1",
+      "photoFile": "tpl_r03_p1_q1.jpg",
+      "audioFile": "tpl_r03_p1_q1.mp3",
+      "titleJa": "第3回 問1（一人の動作）",
+      "altJa": "図書館で女性が、棚から1冊の本を取り出そうとしている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A woman in a library stands at a tall bookshelf and pulls one book out from a row. Rows of books fill the shelves. A reading table is behind her. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A woman is taking a book from a shelf.",
+      "correctLabel": "D",
+      "speaker": "男1",
+      "audioText": "Number 1. [long pause] A. A woman is returning a book to a desk. [pause] B. A woman is reading by a window. [pause] C. A woman is moving a ladder. [pause] D. A woman is taking a book from a shelf.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A woman is returning a book to a desk.",
+          "ja": "女性が本をカウンターに返しています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A woman is reading by a window.",
+          "ja": "女性が窓辺で読書をしています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A woman is moving a ladder.",
+          "ja": "女性がはしごを動かしています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A woman is taking a book from a shelf.",
+          "ja": "女性が棚から本を取っています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "q": 2,
+      "trackId": "tpl_r03_p1_q2",
+      "photoFile": "tpl_r03_p1_q2.jpg",
+      "audioFile": "tpl_r03_p1_q2.mp3",
+      "titleJa": "第3回 問2（複数人の動作）",
+      "altJa": "同僚4人が丸い机を囲み、1人がノートパソコンの図を指して、ほかの人がのぞき込んでいる。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. Four colleagues sit around a round table in an office. One woman points at a chart on a laptop screen while the others lean in and watch. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "One of the women is pointing at a screen.",
+      "correctLabel": "B",
+      "speaker": "女1",
+      "audioText": "Number 2. [long pause] A. The colleagues are leaving the office. [pause] B. One of the women is pointing at a screen. [pause] C. A man is distributing handouts. [pause] D. Everyone is writing on a whiteboard.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "The colleagues are leaving the office.",
+          "ja": "同僚たちがオフィスを出ようとしています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "One of the women is pointing at a screen.",
+          "ja": "女性の1人が画面を指さしています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A man is distributing handouts.",
+          "ja": "男性が資料を配っています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Everyone is writing on a whiteboard.",
+          "ja": "全員がホワイトボードに書いています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "q": 3,
+      "trackId": "tpl_r03_p1_q3",
+      "photoFile": "tpl_r03_p1_q3.jpg",
+      "audioFile": "tpl_r03_p1_q3.mp3",
+      "titleJa": "第3回 問3（物の状態）",
+      "altJa": "ホテルの長い廊下で、両側に客室のドアが並び、1つのドアの近くに荷物用カートがある。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A long hotel corridor with a patterned carpet. Several doors with brass numbers are on both sides. A small luggage cart stands near one door. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A luggage cart is near a door.",
+      "correctLabel": "C",
+      "speaker": "男1",
+      "audioText": "Number 3. [long pause] A. A guest is opening a door. [pause] B. Carpet is being installed. [pause] C. A luggage cart is near a door. [pause] D. Suitcases are piled in an elevator.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A guest is opening a door.",
+          "ja": "宿泊客がドアを開けています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Carpet is being installed.",
+          "ja": "じゅうたんが敷かれています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A luggage cart is near a door.",
+          "ja": "荷物用カートがドアの近くにあります。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "Suitcases are piled in an elevator.",
+          "ja": "スーツケースがエレベーターに積まれています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "q": 4,
+      "trackId": "tpl_r03_p1_q4",
+      "photoFile": "tpl_r03_p1_q4.jpg",
+      "audioFile": "tpl_r03_p1_q4.mp3",
+      "titleJa": "第3回 問4（屋外の風景）",
+      "altJa": "港に、コンテナを積んだ貨物船が停泊し、岸壁に背の高いクレーンが並んでいる。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A cargo ship loaded with colorful containers is docked at a harbor. Tall cranes stand along the quay. A few containers sit stacked on the ground. No people visible. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A ship is docked at a harbor.",
+      "correctLabel": "A",
+      "speaker": "女1",
+      "audioText": "Number 4. [long pause] A. A ship is docked at a harbor. [pause] B. A ship is sailing across the ocean. [pause] C. Passengers are boarding a ferry. [pause] D. Fishermen are mending a net.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A ship is docked at a harbor.",
+          "ja": "船が港に停泊しています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "A ship is sailing across the ocean.",
+          "ja": "船が海を横切って進んでいます。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Passengers are boarding a ferry.",
+          "ja": "乗客がフェリーに乗り込んでいます。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Fishermen are mending a net.",
+          "ja": "漁師が網を繕っています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "q": 5,
+      "trackId": "tpl_r03_p1_q5",
+      "photoFile": "tpl_r03_p1_q5.jpg",
+      "audioFile": "tpl_r03_p1_q5.mp3",
+      "titleJa": "第3回 問5（一人の動作）",
+      "altJa": "シャツにネクタイの男性が、教室の前でホワイトボードにマーカーで書いている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A young man in a shirt and tie stands at the front of a small classroom and writes on a whiteboard with a marker. Several empty desks in front of him. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A man is writing on a whiteboard.",
+      "correctLabel": "D",
+      "speaker": "男1",
+      "audioText": "Number 5. [long pause] A. A man is erasing a chalkboard. [pause] B. A man is handing a pen to a student. [pause] C. A man is rearranging the desks. [pause] D. A man is writing on a whiteboard.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A man is erasing a chalkboard.",
+          "ja": "男性が黒板を消しています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A man is handing a pen to a student.",
+          "ja": "男性が生徒にペンを渡しています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A man is rearranging the desks.",
+          "ja": "男性が机を並べ替えています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A man is writing on a whiteboard.",
+          "ja": "男性がホワイトボードに書いています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "q": 6,
+      "trackId": "tpl_r03_p1_q6",
+      "photoFile": "tpl_r03_p1_q6.jpg",
+      "audioFile": "tpl_r03_p1_q6.mp3",
+      "titleJa": "第3回 問6（物の位置関係）",
+      "altJa": "台所のコンロの上に大きな鍋が置かれ、そばに木のスプーンがある。壁には鍋がつり下げてある。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A neat kitchen with a stove. A large silver pot sits on the front burner and a wooden spoon rests beside it. Pans hang on hooks on the wall above. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A pot is sitting on a stove.",
+      "correctLabel": "A",
+      "speaker": "女1",
+      "audioText": "Number 6. [long pause] A. A pot is sitting on a stove. [pause] B. A chef is chopping some onions. [pause] C. Plates are stacked in a sink. [pause] D. Pans are being hung on a wall.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A pot is sitting on a stove.",
+          "ja": "鍋がコンロの上に置かれています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "A chef is chopping some onions.",
+          "ja": "料理人が玉ねぎを切っています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Plates are stacked in a sink.",
+          "ja": "皿が流しに重ねられています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Pans are being hung on a wall.",
+          "ja": "鍋が壁につるされているところです。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "q": 1,
+      "trackId": "tpl_r04_p1_q1",
+      "photoFile": "tpl_r04_p1_q1.jpg",
+      "audioFile": "tpl_r04_p1_q1.mp3",
+      "titleJa": "第4回 問1（一人の動作）",
+      "altJa": "女性がスーパーの通路でカートを押し、棚のシリアルの箱に手を伸ばしている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A woman in a casual jacket pushes a shopping cart down a supermarket aisle and reaches for a box of cereal on a shelf. Colorful products on both sides. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A woman is reaching for a box on a shelf.",
+      "correctLabel": "B",
+      "speaker": "男1",
+      "audioText": "Number 1. [long pause] A. A woman is loading bags into a car. [pause] B. A woman is reaching for a box on a shelf. [pause] C. A woman is scanning items at a checkout. [pause] D. A woman is mopping the floor.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A woman is loading bags into a car.",
+          "ja": "女性が袋を車に積んでいます。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A woman is reaching for a box on a shelf.",
+          "ja": "女性が棚の箱に手を伸ばしています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A woman is scanning items at a checkout.",
+          "ja": "女性がレジで商品を読み取っています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A woman is mopping the floor.",
+          "ja": "女性が床をモップがけしています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "q": 2,
+      "trackId": "tpl_r04_p1_q2",
+      "photoFile": "tpl_r04_p1_q2.jpg",
+      "audioFile": "tpl_r04_p1_q2.mp3",
+      "titleJa": "第4回 問2（複数人の動作）",
+      "altJa": "研修室で5人が半円に立ち、前に立つ名札の女性に向かって拍手している。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. Five office workers stand in a semicircle in a bright training room and clap their hands while a woman with a name tag stands at the front smiling. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Some people are applauding in a room.",
+      "correctLabel": "A",
+      "speaker": "女1",
+      "audioText": "Number 2. [long pause] A. Some people are applauding in a room. [pause] B. Some people are carrying chairs. [pause] C. A group is sitting at a long table. [pause] D. The workers are signing a form.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Some people are applauding in a room.",
+          "ja": "数人が部屋で拍手をしています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "Some people are carrying chairs.",
+          "ja": "数人がいすを運んでいます。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A group is sitting at a long table.",
+          "ja": "一団が長い机に座っています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "The workers are signing a form.",
+          "ja": "従業員が用紙に署名しています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "q": 3,
+      "trackId": "tpl_r04_p1_q3",
+      "photoFile": "tpl_r04_p1_q3.jpg",
+      "audioFile": "tpl_r04_p1_q3.mp3",
+      "titleJa": "第4回 問3（物の状態）",
+      "altJa": "夜の小さな店の入口。ドアに札が下がり、店内の明かりがついている。道には人がいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. The front of a small shop at night. The glass door has a hanging sign. Warm lights are on inside. The street is empty and wet from rain. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "The lights are on in a shop.",
+      "correctLabel": "B",
+      "speaker": "男1",
+      "audioText": "Number 3. [long pause] A. A shop owner is locking the door. [pause] B. The lights are on in a shop. [pause] C. The street is crowded with shoppers. [pause] D. A window is being decorated.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A shop owner is locking the door.",
+          "ja": "店主がドアに鍵をかけています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "The lights are on in a shop.",
+          "ja": "店の明かりがついています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "The street is crowded with shoppers.",
+          "ja": "通りは買い物客で混んでいます。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A window is being decorated.",
+          "ja": "窓が飾りつけられています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "q": 4,
+      "trackId": "tpl_r04_p1_q4",
+      "photoFile": "tpl_r04_p1_q4.jpg",
+      "audioFile": "tpl_r04_p1_q4.mp3",
+      "titleJa": "第4回 問4（屋外の風景）",
+      "altJa": "街の広場の木々の向こうにガラス張りの高いビルがそびえ、石の階段が入口へ続いている。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A tall glass office tower rises behind a row of small trees on a city plaza. Stone steps lead up to the entrance. A few pigeons stand on the steps. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Steps lead up to a building.",
+      "correctLabel": "A",
+      "speaker": "女1",
+      "audioText": "Number 4. [long pause] A. Steps lead up to a building. [pause] B. A crowd is gathering in a plaza. [pause] C. A crane is lifting a glass panel. [pause] D. The trees are being trimmed.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Steps lead up to a building.",
+          "ja": "階段がビルへ続いています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "A crowd is gathering in a plaza.",
+          "ja": "人々が広場に集まっています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A crane is lifting a glass panel.",
+          "ja": "クレーンがガラス板をつり上げています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "The trees are being trimmed.",
+          "ja": "木が刈り込まれています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "q": 5,
+      "trackId": "tpl_r04_p1_q5",
+      "photoFile": "tpl_r04_p1_q5.jpg",
+      "audioFile": "tpl_r04_p1_q5.mp3",
+      "titleJa": "第4回 問5（受け身（物への作業））",
+      "altJa": "作業員2人が歩道にひざをつき、四角い敷石を並べて敷いている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. Two workers in orange vests kneel on a sidewalk and lay square paving stones into a pattern. A pile of stones and a rubber mallet beside them. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Some workers are laying stones on a sidewalk.",
+      "correctLabel": "C",
+      "speaker": "男1",
+      "audioText": "Number 5. [long pause] A. Some workers are painting a fence. [pause] B. Pedestrians are crossing a street. [pause] C. Some workers are laying stones on a sidewalk. [pause] D. A truck is dumping gravel.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Some workers are painting a fence.",
+          "ja": "作業員たちがさくを塗っています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Pedestrians are crossing a street.",
+          "ja": "歩行者が道を渡っています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Some workers are laying stones on a sidewalk.",
+          "ja": "作業員たちが歩道に石を敷いています。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "A truck is dumping gravel.",
+          "ja": "トラックが砂利を降ろしています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "q": 6,
+      "trackId": "tpl_r04_p1_q6",
+      "photoFile": "tpl_r04_p1_q6.jpg",
+      "audioFile": "tpl_r04_p1_q6.mp3",
+      "titleJa": "第4回 問6（物の位置関係）",
+      "altJa": "オフィスの廊下の掲示板に色つきの紙が何枚も留められ、横の床に鉢植えがある。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A bulletin board in an office hallway. Several colored notices are pinned in a grid. A potted plant stands on the floor beside the board. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Notices are posted on a board.",
+      "correctLabel": "D",
+      "speaker": "女1",
+      "audioText": "Number 6. [long pause] A. A man is reading a notice. [pause] B. A plant is being moved to a desk. [pause] C. Some notices are lying on the floor. [pause] D. Notices are posted on a board.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A man is reading a notice.",
+          "ja": "男性がお知らせを読んでいます。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A plant is being moved to a desk.",
+          "ja": "植木が机に移されています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Some notices are lying on the floor.",
+          "ja": "お知らせが床に落ちています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Notices are posted on a board.",
+          "ja": "お知らせが掲示板に貼られています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "q": 1,
+      "trackId": "tpl_r05_p1_q1",
+      "photoFile": "tpl_r05_p1_q1.jpg",
+      "audioFile": "tpl_r05_p1_q1.mp3",
+      "titleJa": "第5回 問1（一人の動作）",
+      "altJa": "空港のカウンターで、スーツケースを持った男性が係員に書類を手渡している。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A man with a suitcase stands at an airport check-in counter and hands a passport to an attendant in a uniform. Bright terminal with large windows. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A man is handing a document to an attendant.",
+      "correctLabel": "C",
+      "speaker": "女1",
+      "audioText": "Number 1. [long pause] A. A man is boarding an airplane. [pause] B. A man is dragging his luggage up some stairs. [pause] C. A man is handing a document to an attendant. [pause] D. An attendant is cleaning a window.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A man is boarding an airplane.",
+          "ja": "男性が飛行機に乗り込んでいます。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A man is dragging his luggage up some stairs.",
+          "ja": "男性が荷物を引いて階段を上っています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A man is handing a document to an attendant.",
+          "ja": "男性が係員に書類を手渡しています。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "An attendant is cleaning a window.",
+          "ja": "係員が窓を掃除しています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "q": 2,
+      "trackId": "tpl_r05_p1_q2",
+      "photoFile": "tpl_r05_p1_q2.jpg",
+      "audioFile": "tpl_r05_p1_q2.mp3",
+      "titleJa": "第5回 問2（複数人の動作）",
+      "altJa": "飲食店のカウンターの中で、エプロンの女性2人が、1人は注文を書き、もう1人は皿をトレーに載せている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. Two women in aprons stand behind a restaurant counter. One writes an order on a notepad while the other places plates on a tray. Open kitchen in the background. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "One of the women is writing on a notepad.",
+      "correctLabel": "D",
+      "speaker": "男1",
+      "audioText": "Number 2. [long pause] A. The women are washing dishes together. [pause] B. Both women are talking on the phone. [pause] C. A customer is ordering at the counter. [pause] D. One of the women is writing on a notepad.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "The women are washing dishes together.",
+          "ja": "女性たちが一緒に皿を洗っています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Both women are talking on the phone.",
+          "ja": "2人とも電話で話しています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A customer is ordering at the counter.",
+          "ja": "客がカウンターで注文しています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "One of the women is writing on a notepad.",
+          "ja": "女性の1人がメモ帳に書いています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "q": 3,
+      "trackId": "tpl_r05_p1_q3",
+      "photoFile": "tpl_r05_p1_q3.jpg",
+      "audioFile": "tpl_r05_p1_q3.mp3",
+      "titleJa": "第5回 問3（物の状態）",
+      "altJa": "工場のベルトコンベヤーの上を、小さなプラスチックのボトルが並んで流れている。作業員は見えない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A bright factory floor with a long conveyor belt carrying rows of small plastic bottles. No workers are visible near the belt. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Bottles are moving along a conveyor belt.",
+      "correctLabel": "B",
+      "speaker": "女1",
+      "audioText": "Number 3. [long pause] A. Workers are inspecting each bottle. [pause] B. Bottles are moving along a conveyor belt. [pause] C. The bottles are packed in boxes. [pause] D. A machine is being repaired.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Workers are inspecting each bottle.",
+          "ja": "作業員が1本ずつボトルを検査しています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Bottles are moving along a conveyor belt.",
+          "ja": "ボトルがベルトコンベヤーで運ばれています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "The bottles are packed in boxes.",
+          "ja": "ボトルが箱に詰められています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A machine is being repaired.",
+          "ja": "機械が修理されています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "q": 4,
+      "trackId": "tpl_r05_p1_q4",
+      "photoFile": "tpl_r05_p1_q4.jpg",
+      "audioFile": "tpl_r05_p1_q4.mp3",
+      "titleJa": "第5回 問4（屋外の風景）",
+      "altJa": "昼間の駅のホームに電車が止まり、ドアが開いている。ホームの端には黄色い線がある。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A railway station platform in daylight. A train stands at the platform with its doors open. Yellow lines mark the edge. A few benches along the platform. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A train is stopped at a platform.",
+      "correctLabel": "C",
+      "speaker": "男1",
+      "audioText": "Number 4. [long pause] A. Passengers are stepping off a train. [pause] B. A train is leaving the station. [pause] C. A train is stopped at a platform. [pause] D. Tickets are being checked at a gate.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Passengers are stepping off a train.",
+          "ja": "乗客が電車から降りています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A train is leaving the station.",
+          "ja": "電車が駅を出発しようとしています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A train is stopped at a platform.",
+          "ja": "電車がホームに止まっています。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "Tickets are being checked at a gate.",
+          "ja": "改札で切符が確認されています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "q": 5,
+      "trackId": "tpl_r05_p1_q5",
+      "photoFile": "tpl_r05_p1_q5.jpg",
+      "audioFile": "tpl_r05_p1_q5.mp3",
+      "titleJa": "第5回 問5（一人の動作）",
+      "altJa": "保護メガネと手袋の男性が、作業台で金属の部品のボルトをレンチで締めている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A man wearing safety goggles and gloves stands at a workbench and tightens a bolt on a metal part with a wrench. Tools hang on a pegboard behind him. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A man is using a tool on a machine part.",
+      "correctLabel": "B",
+      "speaker": "女1",
+      "audioText": "Number 5. [long pause] A. A man is carrying a heavy box. [pause] B. A man is using a tool on a machine part. [pause] C. A man is hanging a tool on a wall. [pause] D. A man is cleaning a window.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A man is carrying a heavy box.",
+          "ja": "男性が重い箱を運んでいます。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A man is using a tool on a machine part.",
+          "ja": "男性が機械の部品に道具を使っています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A man is hanging a tool on a wall.",
+          "ja": "男性が道具を壁にかけています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A man is cleaning a window.",
+          "ja": "男性が窓を掃除しています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "q": 6,
+      "trackId": "tpl_r05_p1_q6",
+      "photoFile": "tpl_r05_p1_q6.jpg",
+      "audioFile": "tpl_r05_p1_q6.mp3",
+      "titleJa": "第5回 問6（物の位置関係）",
+      "altJa": "ロビーの受付の近くで、小さな丸い机をはさんで2脚のひじかけいすが向かい合っている。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A lobby with a reception desk. Two armchairs face each other across a small round table with magazines. A large painting hangs on the wall behind. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Two armchairs face each other.",
+      "correctLabel": "A",
+      "speaker": "男1",
+      "audioText": "Number 6. [long pause] A. Two armchairs face each other. [pause] B. Visitors are waiting at a desk. [pause] C. A painting is being hung on a wall. [pause] D. Magazines are being handed out.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Two armchairs face each other.",
+          "ja": "2脚のひじかけいすが向かい合っています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "Visitors are waiting at a desk.",
+          "ja": "訪問者が受付で待っています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A painting is being hung on a wall.",
+          "ja": "絵が壁にかけられているところです。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Magazines are being handed out.",
+          "ja": "雑誌が配られています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "q": 1,
+      "trackId": "tpl_r06_p1_q1",
+      "photoFile": "tpl_r06_p1_q1.jpg",
+      "audioFile": "tpl_r06_p1_q1.mp3",
+      "titleJa": "第6回 問1（一人の動作）",
+      "altJa": "作業服の男性が、中庭の舗装した地面を長いほうきで掃いている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A man in a gray uniform sweeps leaves from a paved courtyard with a long broom. Autumn trees and a low brick wall in the background. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A man is sweeping a courtyard.",
+      "correctLabel": "D",
+      "speaker": "女1",
+      "audioText": "Number 1. [long pause] A. A man is planting a tree. [pause] B. A man is raking a lawn. [pause] C. A man is pushing a wheelbarrow. [pause] D. A man is sweeping a courtyard.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A man is planting a tree.",
+          "ja": "男性が木を植えています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A man is raking a lawn.",
+          "ja": "男性が芝生をかき集めています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A man is pushing a wheelbarrow.",
+          "ja": "男性が一輪車を押しています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A man is sweeping a courtyard.",
+          "ja": "男性が中庭を掃いています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "q": 2,
+      "trackId": "tpl_r06_p1_q2",
+      "photoFile": "tpl_r06_p1_q2.jpg",
+      "audioFile": "tpl_r06_p1_q2.mp3",
+      "titleJa": "第6回 問2（複数人の動作）",
+      "altJa": "オフィスのプリンターの前に男女が並び、男性は紙の束を持ち、女性はプリンターのボタンを押している。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. Two colleagues, a man and a woman, stand side by side at a printer in an office. The man holds a stack of paper and the woman presses a button on the printer. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A woman is pressing a button on a machine.",
+      "correctLabel": "B",
+      "speaker": "男1",
+      "audioText": "Number 2. [long pause] A. A man is plugging in a cable. [pause] B. A woman is pressing a button on a machine. [pause] C. They are moving a desk. [pause] D. They are sitting at a computer.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A man is plugging in a cable.",
+          "ja": "男性がケーブルをつないでいます。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A woman is pressing a button on a machine.",
+          "ja": "女性が機械のボタンを押しています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "They are moving a desk.",
+          "ja": "2人が机を動かしています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "They are sitting at a computer.",
+          "ja": "2人がコンピューターの前に座っています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "q": 3,
+      "trackId": "tpl_r06_p1_q3",
+      "photoFile": "tpl_r06_p1_q3.jpg",
+      "audioFile": "tpl_r06_p1_q3.mp3",
+      "titleJa": "第6回 問3（物の状態）",
+      "altJa": "衣料品店の中で、金属のラックにシャツが整然とつり下げられている。客も店員もいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A clothing store interior. Rows of shirts hang neatly on metal racks. A few shoes are displayed on a low shelf. No customers or staff are visible. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Shirts are hanging on racks.",
+      "correctLabel": "C",
+      "speaker": "女1",
+      "audioText": "Number 3. [long pause] A. A clerk is folding some sweaters. [pause] B. A customer is trying on a jacket. [pause] C. Shirts are hanging on racks. [pause] D. Shirts are being packed into boxes.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A clerk is folding some sweaters.",
+          "ja": "店員がセーターをたたんでいます。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A customer is trying on a jacket.",
+          "ja": "客が上着を試着しています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Shirts are hanging on racks.",
+          "ja": "シャツがラックにかかっています。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "Shirts are being packed into boxes.",
+          "ja": "シャツが箱に詰められています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "q": 4,
+      "trackId": "tpl_r06_p1_q4",
+      "photoFile": "tpl_r06_p1_q4.jpg",
+      "audioFile": "tpl_r06_p1_q4.mp3",
+      "titleJa": "第6回 問4（屋外の風景）",
+      "altJa": "午後の屋外のカフェで、パラソルのついた丸い机がいくつかあり、いすが机の下に入っている。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A small outdoor cafe terrace in the afternoon. Several round tables with umbrellas. A few chairs are tucked under the tables. No people in the picture. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Umbrellas are open over some tables.",
+      "correctLabel": "D",
+      "speaker": "男1",
+      "audioText": "Number 4. [long pause] A. Waiters are serving some drinks. [pause] B. The umbrellas are being folded. [pause] C. Diners are seated at every table. [pause] D. Umbrellas are open over some tables.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Waiters are serving some drinks.",
+          "ja": "給仕係が飲み物を出しています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "The umbrellas are being folded.",
+          "ja": "パラソルがたたまれているところです。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Diners are seated at every table.",
+          "ja": "食事の客がすべての机に着いています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Umbrellas are open over some tables.",
+          "ja": "パラソルがいくつかの机の上で開いています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "q": 5,
+      "trackId": "tpl_r06_p1_q5",
+      "photoFile": "tpl_r06_p1_q5.jpg",
+      "audioFile": "tpl_r06_p1_q5.mp3",
+      "titleJa": "第6回 問5（一人の動作）",
+      "altJa": "女性が歩道に立ち、色とりどりの市場の屋台に向けてカメラを構えている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A woman holds a camera up to her eye and photographs a row of colorful market stalls on a street. She is seen from the side, standing on the pavement. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A woman is taking a picture of some stalls.",
+      "correctLabel": "A",
+      "speaker": "女1",
+      "audioText": "Number 5. [long pause] A. A woman is taking a picture of some stalls. [pause] B. A woman is painting a picture of a street. [pause] C. A woman is hanging a poster on a stall. [pause] D. A woman is buying fruit at a market.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A woman is taking a picture of some stalls.",
+          "ja": "女性が屋台の写真を撮っています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "A woman is painting a picture of a street.",
+          "ja": "女性が通りの絵を描いています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A woman is hanging a poster on a stall.",
+          "ja": "女性が屋台にポスターをはっています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A woman is buying fruit at a market.",
+          "ja": "女性が市場で果物を買っています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 6,
+      "q": 6,
+      "trackId": "tpl_r06_p1_q6",
+      "photoFile": "tpl_r06_p1_q6.jpg",
+      "audioFile": "tpl_r06_p1_q6.mp3",
+      "titleJa": "第6回 問6（物の位置関係）",
+      "altJa": "オフィスビルの横の駐車場に、枠線の中に車が何台か止まり、入口の近くのラックに自転車が1台つないである。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A parking lot beside an office building. Several cars are parked in marked spaces. One bicycle is locked to a metal rack near the entrance. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Some vehicles are parked in a lot.",
+      "correctLabel": "C",
+      "speaker": "男1",
+      "audioText": "Number 6. [long pause] A. Some drivers are getting into their cars. [pause] B. A truck is backing out of a space. [pause] C. Some vehicles are parked in a lot. [pause] D. Parking lines are being painted.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Some drivers are getting into their cars.",
+          "ja": "運転手が車に乗り込んでいます。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A truck is backing out of a space.",
+          "ja": "トラックが駐車枠からバックで出ています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Some vehicles are parked in a lot.",
+          "ja": "数台の乗り物が駐車場に止めてあります。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "Parking lines are being painted.",
+          "ja": "駐車の線が引かれています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "q": 1,
+      "trackId": "tpl_r07_p1_q1",
+      "photoFile": "tpl_r07_p1_q1.jpg",
+      "audioFile": "tpl_r07_p1_q1.mp3",
+      "titleJa": "第7回 問1（一人の動作）",
+      "altJa": "花屋で女性が、チューリップの花束を茶色の紙で包んでいる。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A woman stands in a flower shop and wraps a bouquet of tulips in brown paper. Buckets of flowers are in the background. Warm lighting. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A woman is wrapping some flowers.",
+      "correctLabel": "A",
+      "speaker": "男1",
+      "audioText": "Number 1. [long pause] A. A woman is wrapping some flowers. [pause] B. A woman is cutting some grass. [pause] C. A woman is carrying a ladder. [pause] D. A woman is taking a flower pot outside.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A woman is wrapping some flowers.",
+          "ja": "女性が花を包んでいます。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "A woman is cutting some grass.",
+          "ja": "女性が草を刈っています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A woman is carrying a ladder.",
+          "ja": "女性がはしごを運んでいます。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A woman is taking a flower pot outside.",
+          "ja": "女性が植木鉢を外へ出しています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "q": 2,
+      "trackId": "tpl_r07_p1_q2",
+      "photoFile": "tpl_r07_p1_q2.jpg",
+      "audioFile": "tpl_r07_p1_q2.mp3",
+      "titleJa": "第7回 問2（複数人の動作）",
+      "altJa": "ヘルメットをかぶった2人が、湖のそばの道を並んで自転車で走っている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. Two people in helmets ride bicycles side by side along a lakeside road. Trees and calm water are on one side of the road. Bright daytime. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Two people are riding bicycles along a lake.",
+      "correctLabel": "D",
+      "speaker": "女1",
+      "audioText": "Number 2. [long pause] A. Two people are pushing bicycles uphill. [pause] B. Some people are fishing from a boat. [pause] C. A man is repairing a bicycle tire. [pause] D. Two people are riding bicycles along a lake.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Two people are pushing bicycles uphill.",
+          "ja": "2人が自転車を押して坂を上っています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Some people are fishing from a boat.",
+          "ja": "数人が船から釣りをしています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A man is repairing a bicycle tire.",
+          "ja": "男性が自転車のタイヤを直しています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Two people are riding bicycles along a lake.",
+          "ja": "2人が湖に沿って自転車に乗っています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "q": 3,
+      "trackId": "tpl_r07_p1_q3",
+      "photoFile": "tpl_r07_p1_q3.jpg",
+      "audioFile": "tpl_r07_p1_q3.mp3",
+      "titleJa": "第7回 問3（物の状態）",
+      "altJa": "机の上に開いたノートパソコンとコーヒーのマグカップ、ファイルの束がある。席には誰もいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. An open laptop and a coffee mug sit on a desk beside a stack of folders. The laptop screen shows a colorful chart. Nobody is at the desk. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A laptop is open on a desk.",
+      "correctLabel": "A",
+      "speaker": "男1",
+      "audioText": "Number 3. [long pause] A. A laptop is open on a desk. [pause] B. A man is typing on a keyboard. [pause] C. Some folders are being shelved. [pause] D. A mug is being filled with coffee.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A laptop is open on a desk.",
+          "ja": "ノートパソコンが机の上で開いています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "A man is typing on a keyboard.",
+          "ja": "男性がキーボードを打っています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Some folders are being shelved.",
+          "ja": "ファイルが棚に戻されています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A mug is being filled with coffee.",
+          "ja": "マグカップにコーヒーが注がれています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "q": 4,
+      "trackId": "tpl_r07_p1_q4",
+      "photoFile": "tpl_r07_p1_q4.jpg",
+      "audioFile": "tpl_r07_p1_q4.mp3",
+      "titleJa": "第7回 問4（屋外の風景）",
+      "altJa": "緑の畑の中を、遠くの丘に向かって道がカーブしている。道ばたにさくと標識がある。人も車もいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A country road curves through green fields toward distant hills. A wooden fence runs along one side. A single road sign stands near a bend. No people or cars. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A road curves through a field.",
+      "correctLabel": "D",
+      "speaker": "女1",
+      "audioText": "Number 4. [long pause] A. Some cars are stopped at a light. [pause] B. Farmers are harvesting crops. [pause] C. A fence is being built along a road. [pause] D. A road curves through a field.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Some cars are stopped at a light.",
+          "ja": "数台の車が信号で止まっています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Farmers are harvesting crops.",
+          "ja": "農家が作物を収穫しています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A fence is being built along a road.",
+          "ja": "さくが道沿いに作られています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A road curves through a field.",
+          "ja": "道が畑の中でカーブしています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "q": 5,
+      "trackId": "tpl_r07_p1_q5",
+      "photoFile": "tpl_r07_p1_q5.jpg",
+      "audioFile": "tpl_r07_p1_q5.mp3",
+      "titleJa": "第7回 問5（受け身（物への作業））",
+      "altJa": "作業服の男性が脚立に乗り、廊下の白い壁に額縁の絵をかけている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A man in work clothes stands on a stepladder and hangs a framed picture on a white wall in a corridor. He holds the frame with both hands. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A man is hanging a picture on a wall.",
+      "correctLabel": "B",
+      "speaker": "男1",
+      "audioText": "Number 5. [long pause] A. A man is painting a wall white. [pause] B. A man is hanging a picture on a wall. [pause] C. A man is stepping off a ladder. [pause] D. A picture is leaning against a door.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A man is painting a wall white.",
+          "ja": "男性が壁を白く塗っています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A man is hanging a picture on a wall.",
+          "ja": "男性が壁に絵をかけています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A man is stepping off a ladder.",
+          "ja": "男性がはしごから降りています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A picture is leaning against a door.",
+          "ja": "絵がドアに立てかけてあります。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 7,
+      "q": 6,
+      "trackId": "tpl_r07_p1_q6",
+      "photoFile": "tpl_r07_p1_q6.jpg",
+      "audioFile": "tpl_r07_p1_q6.mp3",
+      "titleJa": "第7回 問6（物の位置関係）",
+      "altJa": "屋根の下のレンタル自転車置き場に、同じ形の自転車が並んで立ち、ハンドルにヘルメットがかかっている。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A row of identical bicycles stands upright in a bike rental stand under a roof. Helmets hang from handlebars. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Bicycles are lined up under a roof.",
+      "correctLabel": "C",
+      "speaker": "女1",
+      "audioText": "Number 6. [long pause] A. Some bicycles are being washed. [pause] B. Customers are choosing helmets. [pause] C. Bicycles are lined up under a roof. [pause] D. Bicycles are scattered on the ground.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Some bicycles are being washed.",
+          "ja": "自転車が洗われています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Customers are choosing helmets.",
+          "ja": "客がヘルメットを選んでいます。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Bicycles are lined up under a roof.",
+          "ja": "自転車が屋根の下に並んでいます。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "Bicycles are scattered on the ground.",
+          "ja": "自転車が地面に散らばっています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "q": 1,
+      "trackId": "tpl_r08_p1_q1",
+      "photoFile": "tpl_r08_p1_q1.jpg",
+      "audioFile": "tpl_r08_p1_q1.mp3",
+      "titleJa": "第8回 問1（一人の動作）",
+      "altJa": "静かな部屋で、男性が机に向かい、ノートパソコンを見ながらノートに書き込んでいる。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A young man sits at a table in a quiet room and takes notes in a notebook while looking at a laptop screen. A water bottle and a pen are on the table. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A man is taking notes at a table.",
+      "correctLabel": "B",
+      "speaker": "女1",
+      "audioText": "Number 1. [long pause] A. A man is drinking from a bottle. [pause] B. A man is taking notes at a table. [pause] C. A man is closing a window. [pause] D. A man is leaving a room.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A man is drinking from a bottle.",
+          "ja": "男性がボトルから飲んでいます。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A man is taking notes at a table.",
+          "ja": "男性が机でメモを取っています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A man is closing a window.",
+          "ja": "男性が窓を閉めています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A man is leaving a room.",
+          "ja": "男性が部屋を出ようとしています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "q": 2,
+      "trackId": "tpl_r08_p1_q2",
+      "photoFile": "tpl_r08_p1_q2.jpg",
+      "audioFile": "tpl_r08_p1_q2.mp3",
+      "titleJa": "第8回 問2（複数人の動作）",
+      "altJa": "電器店のカウンターで、青いシャツの店員が男女の客にタブレットを見せている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A man and a woman stand at a counter in an electronics store. A salesperson in a blue shirt shows them a tablet computer. The customers look at the screen. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A salesperson is showing a tablet to customers.",
+      "correctLabel": "B",
+      "speaker": "男1",
+      "audioText": "Number 2. [long pause] A. Customers are paying for a television. [pause] B. A salesperson is showing a tablet to customers. [pause] C. A salesperson is plugging in a lamp. [pause] D. The customers are carrying boxes out of a store.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Customers are paying for a television.",
+          "ja": "客がテレビの代金を払っています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A salesperson is showing a tablet to customers.",
+          "ja": "店員が客にタブレットを見せています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A salesperson is plugging in a lamp.",
+          "ja": "店員がランプのプラグを差し込んでいます。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "The customers are carrying boxes out of a store.",
+          "ja": "客が箱を店の外へ運んでいます。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "q": 3,
+      "trackId": "tpl_r08_p1_q3",
+      "photoFile": "tpl_r08_p1_q3.jpg",
+      "audioFile": "tpl_r08_p1_q3.mp3",
+      "titleJa": "第8回 問3（物の状態）",
+      "altJa": "作業場の作業台の上の板に、手工具がつり下げてあり、台には手袋と巻き尺がある。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A workbench in a workshop. Several hand tools hang on a board above it. A pair of gloves and a measuring tape lie on the bench. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Tools are hanging above a bench.",
+      "correctLabel": "A",
+      "speaker": "女1",
+      "audioText": "Number 3. [long pause] A. Tools are hanging above a bench. [pause] B. A worker is sharpening a blade. [pause] C. Gloves are being thrown away. [pause] D. Tools are packed in a toolbox.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Tools are hanging above a bench.",
+          "ja": "道具が作業台の上につり下げられています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "A worker is sharpening a blade.",
+          "ja": "作業員が刃を研いでいます。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Gloves are being thrown away.",
+          "ja": "手袋が捨てられています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Tools are packed in a toolbox.",
+          "ja": "道具が工具箱に収められています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "q": 4,
+      "trackId": "tpl_r08_p1_q4",
+      "photoFile": "tpl_r08_p1_q4.jpg",
+      "audioFile": "tpl_r08_p1_q4.mp3",
+      "titleJa": "第8回 問4（屋外の風景）",
+      "altJa": "公園の遊び場に、すべり台とブランコがあり、道には落ち葉が積もっている。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A playground in a city park. A slide and a pair of swings stand on soft ground. Fallen leaves cover the path. No children or adults are visible. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Leaves are covering a path.",
+      "correctLabel": "D",
+      "speaker": "男1",
+      "audioText": "Number 4. [long pause] A. Children are playing on a slide. [pause] B. A gardener is raking leaves. [pause] C. The swings are being repaired. [pause] D. Leaves are covering a path.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Children are playing on a slide.",
+          "ja": "子どもたちがすべり台で遊んでいます。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A gardener is raking leaves.",
+          "ja": "庭師が落ち葉をかき集めています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "The swings are being repaired.",
+          "ja": "ブランコが修理されています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Leaves are covering a path.",
+          "ja": "落ち葉が小道を覆っています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "q": 5,
+      "trackId": "tpl_r08_p1_q5",
+      "photoFile": "tpl_r08_p1_q5.jpg",
+      "audioFile": "tpl_r08_p1_q5.mp3",
+      "titleJa": "第8回 問5（一人の動作）",
+      "altJa": "小さな録音スタジオで、ヘッドホンの女性がマイクの前で紙を読んでいる。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A woman wearing headphones sits in front of a microphone in a small recording studio and reads from a sheet of paper. A mixing board is in front of her. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A woman is speaking into a microphone.",
+      "correctLabel": "C",
+      "speaker": "女1",
+      "audioText": "Number 5. [long pause] A. A woman is adjusting a camera. [pause] B. A woman is listening to a speaker. [pause] C. A woman is speaking into a microphone. [pause] D. A woman is unpacking a microphone.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A woman is adjusting a camera.",
+          "ja": "女性がカメラを調整しています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A woman is listening to a speaker.",
+          "ja": "女性がスピーカーを聞いています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A woman is speaking into a microphone.",
+          "ja": "女性がマイクに向かって話しています。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "A woman is unpacking a microphone.",
+          "ja": "女性がマイクを箱から出しています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 8,
+      "q": 6,
+      "trackId": "tpl_r08_p1_q6",
+      "photoFile": "tpl_r08_p1_q6.jpg",
+      "audioFile": "tpl_r08_p1_q6.mp3",
+      "titleJa": "第8回 問6（物の位置関係）",
+      "altJa": "診療所の受付に、ガラスのドアのそばの鉢植えと、受付台にひもでつないだペン付きの板がある。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A reception area of a clinic. A potted plant stands beside a glass door. A clipboard with a pen on a string is attached to the front desk. Nobody is present. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A plant is next to a glass door.",
+      "correctLabel": "A",
+      "speaker": "男1",
+      "audioText": "Number 6. [long pause] A. A plant is next to a glass door. [pause] B. A receptionist is answering a phone. [pause] C. A door is being opened by a patient. [pause] D. A pen is lying on the floor.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A plant is next to a glass door.",
+          "ja": "植物がガラスのドアの隣にあります。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "A receptionist is answering a phone.",
+          "ja": "受付係が電話に出ています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A door is being opened by a patient.",
+          "ja": "ドアが患者によって開けられています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A pen is lying on the floor.",
+          "ja": "ペンが床に落ちています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 9,
+      "q": 1,
+      "trackId": "tpl_r09_p1_q1",
+      "photoFile": "tpl_r09_p1_q1.jpg",
+      "audioFile": "tpl_r09_p1_q1.mp3",
+      "titleJa": "第9回 問1（一人の動作）",
+      "altJa": "帽子の配達員が、両手で段ボール箱を抱えて、家の玄関の前に立っている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A delivery man in a cap carries a cardboard box to the front door of a house. He holds the box with both hands and looks at the number on the door. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A man is carrying a package to a door.",
+      "correctLabel": "B",
+      "speaker": "男1",
+      "audioText": "Number 1. [long pause] A. A man is opening a mailbox. [pause] B. A man is carrying a package to a door. [pause] C. A man is knocking on a window. [pause] D. A man is driving a delivery van.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A man is opening a mailbox.",
+          "ja": "男性が郵便受けを開けています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A man is carrying a package to a door.",
+          "ja": "男性が荷物をドアまで運んでいます。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A man is knocking on a window.",
+          "ja": "男性が窓をたたいています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A man is driving a delivery van.",
+          "ja": "男性が配達用のバンを運転しています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 9,
+      "q": 2,
+      "trackId": "tpl_r09_p1_q2",
+      "photoFile": "tpl_r09_p1_q2.jpg",
+      "audioFile": "tpl_r09_p1_q2.mp3",
+      "titleJa": "第9回 問2（複数人の動作）",
+      "altJa": "会議室でビジネス服の3人が、フリップチャートを囲んでいる。1人の男性が書き、ほかの2人がそれを見ている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. Three people in business clothes stand around a flip chart in a meeting room. One man writes on the chart while a woman and another man watch him. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Some people are watching a man write.",
+      "correctLabel": "A",
+      "speaker": "女1",
+      "audioText": "Number 2. [long pause] A. Some people are watching a man write. [pause] B. Some people are folding a chart. [pause] C. Everyone is writing in a notebook. [pause] D. A woman is erasing the chart.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Some people are watching a man write.",
+          "ja": "数人が男性が書くのを見ています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "Some people are folding a chart.",
+          "ja": "数人が図表を折りたたんでいます。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Everyone is writing in a notebook.",
+          "ja": "全員がノートに書いています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A woman is erasing the chart.",
+          "ja": "女性が図表を消しています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 9,
+      "q": 3,
+      "trackId": "tpl_r09_p1_q3",
+      "photoFile": "tpl_r09_p1_q3.jpg",
+      "audioFile": "tpl_r09_p1_q3.mp3",
+      "titleJa": "第9回 問3（物の状態）",
+      "altJa": "会議室の長い机の中央に、トレーに載ったグラスと水差しが置かれている。部屋は片付いていて、誰もいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A conference room with a long table. Several glasses and a water pitcher are set on a tray at the center of the table. The room is empty and tidy. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Some glasses are set on a tray.",
+      "correctLabel": "C",
+      "speaker": "女1",
+      "audioText": "Number 3. [long pause] A. Participants are drinking water. [pause] B. A pitcher is being filled. [pause] C. Some glasses are set on a tray. [pause] D. A tray is being carried into a room.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Participants are drinking water.",
+          "ja": "参加者が水を飲んでいます。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A pitcher is being filled.",
+          "ja": "水差しに水が入れられています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Some glasses are set on a tray.",
+          "ja": "グラスがトレーに置かれています。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "A tray is being carried into a room.",
+          "ja": "トレーが部屋に運び込まれています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 9,
+      "q": 4,
+      "trackId": "tpl_r09_p1_q4",
+      "photoFile": "tpl_r09_p1_q4.jpg",
+      "audioFile": "tpl_r09_p1_q4.mp3",
+      "titleJa": "第9回 問4（屋外の風景）",
+      "altJa": "夕暮れの通りで、ビルの壁に大きな広告板があり、その下を車がライトをつけて走っている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A street at dusk. A large billboard on the side of a building shows a plain blue-and-white design with no readable words. Cars pass below with their lights on. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A billboard is mounted on a building.",
+      "correctLabel": "D",
+      "speaker": "男1",
+      "audioText": "Number 4. [long pause] A. A poster is being pasted on a fence. [pause] B. Pedestrians are crossing at a crosswalk. [pause] C. A crane is removing a sign. [pause] D. A billboard is mounted on a building.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A poster is being pasted on a fence.",
+          "ja": "ポスターがさくに貼られています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Pedestrians are crossing at a crosswalk.",
+          "ja": "歩行者が横断歩道を渡っています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A crane is removing a sign.",
+          "ja": "クレーンが看板を外しています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A billboard is mounted on a building.",
+          "ja": "広告板がビルに取り付けられています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 9,
+      "q": 5,
+      "trackId": "tpl_r09_p1_q5",
+      "photoFile": "tpl_r09_p1_q5.jpg",
+      "audioFile": "tpl_r09_p1_q5.mp3",
+      "titleJa": "第9回 問5（受け身（物への作業））",
+      "altJa": "食品工場で、白衣と帽子の2人が作業台に立ち、1人はクッキーをトレーに並べ、もう1人は機械で袋を封じている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. Two workers in white coats and hairnets stand at a steel table in a food factory. One places cookies in a plastic tray while the other seals a bag with a machine. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "One worker is placing cookies in a tray.",
+      "correctLabel": "B",
+      "speaker": "女1",
+      "audioText": "Number 5. [long pause] A. Both workers are mixing dough. [pause] B. One worker is placing cookies in a tray. [pause] C. A worker is washing a steel table. [pause] D. The cookies are being delivered to a shop.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Both workers are mixing dough.",
+          "ja": "2人とも生地を混ぜています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "One worker is placing cookies in a tray.",
+          "ja": "作業員の1人がクッキーをトレーに並べています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A worker is washing a steel table.",
+          "ja": "作業員が作業台を洗っています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "The cookies are being delivered to a shop.",
+          "ja": "クッキーが店に配達されています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 9,
+      "q": 6,
+      "trackId": "tpl_r09_p1_q6",
+      "photoFile": "tpl_r09_p1_q6.jpg",
+      "audioFile": "tpl_r09_p1_q6.mp3",
+      "titleJa": "第9回 問6（物の位置関係）",
+      "altJa": "オフィスビルの階段に長い手すりがあり、踊り場の壁に消火器が取り付けてある。階段に人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A staircase inside an office building. A long handrail runs along one side. A fire extinguisher is mounted on the wall at the landing. Nobody is on the stairs. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A railing runs along a staircase.",
+      "correctLabel": "C",
+      "speaker": "男1",
+      "audioText": "Number 6. [long pause] A. Employees are climbing the stairs. [pause] B. A carpet is being rolled out. [pause] C. A railing runs along a staircase. [pause] D. A ladder is leaning against a wall.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Employees are climbing the stairs.",
+          "ja": "従業員が階段を上っています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A carpet is being rolled out.",
+          "ja": "じゅうたんが広げられています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A railing runs along a staircase.",
+          "ja": "手すりが階段に沿って続いています。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "A ladder is leaning against a wall.",
+          "ja": "はしごが壁に立てかけてあります。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 10,
+      "q": 1,
+      "trackId": "tpl_r10_p1_q1",
+      "photoFile": "tpl_r10_p1_q1.jpg",
+      "audioFile": "tpl_r10_p1_q1.mp3",
+      "titleJa": "第10回 問1（一人の動作）",
+      "altJa": "黄色いレインコートの女性が、雨の歩道でかさを差して立っている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A woman in a yellow raincoat stands on a city sidewalk holding an open umbrella. Rain falls lightly and the pavement is wet. Buildings blurred behind her. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A woman is holding an umbrella.",
+      "correctLabel": "B",
+      "speaker": "女1",
+      "audioText": "Number 1. [long pause] A. A woman is closing a car door. [pause] B. A woman is holding an umbrella. [pause] C. A woman is hailing a taxi. [pause] D. A woman is wiping a window.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A woman is closing a car door.",
+          "ja": "女性が車のドアを閉めています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A woman is holding an umbrella.",
+          "ja": "女性がかさを持っています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A woman is hailing a taxi.",
+          "ja": "女性がタクシーを止めようとしています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A woman is wiping a window.",
+          "ja": "女性が窓をふいています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 10,
+      "q": 2,
+      "trackId": "tpl_r10_p1_q2",
+      "photoFile": "tpl_r10_p1_q2.jpg",
+      "audioFile": "tpl_r10_p1_q2.mp3",
+      "titleJa": "第10回 問2（複数人の動作）",
+      "altJa": "スーツの男性2人が、ガラス張りのオフィスの廊下を話しながら歩いている。1人はかばんを、もう1人はコーヒーを持っている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. Two men in suits walk through a glass-walled office corridor. One carries a briefcase and the other holds a cup of coffee. They are talking as they walk. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Two men are walking down a corridor.",
+      "correctLabel": "D",
+      "speaker": "男1",
+      "audioText": "Number 2. [long pause] A. Two men are riding an escalator. [pause] B. A man is locking a briefcase. [pause] C. Both men are drinking coffee. [pause] D. Two men are walking down a corridor.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Two men are riding an escalator.",
+          "ja": "2人の男性がエスカレーターに乗っています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A man is locking a briefcase.",
+          "ja": "男性がかばんに鍵をかけています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Both men are drinking coffee.",
+          "ja": "2人とも コーヒーを飲んでいます。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Two men are walking down a corridor.",
+          "ja": "2人の男性が廊下を歩いています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 10,
+      "q": 3,
+      "trackId": "tpl_r10_p1_q3",
+      "photoFile": "tpl_r10_p1_q3.jpg",
+      "audioFile": "tpl_r10_p1_q3.mp3",
+      "titleJa": "第10回 問3（物の状態）",
+      "altJa": "倉庫の前庭で、大きなシャッターのそばに木製パレットが積み重なり、段ボール箱がラップで巻かれている。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A stack of wooden pallets stands beside a large garage door in a warehouse yard. A few cardboard boxes are tied together with plastic wrap. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Wooden pallets are piled up outside.",
+      "correctLabel": "C",
+      "speaker": "男1",
+      "audioText": "Number 3. [long pause] A. A truck is being unloaded. [pause] B. Workers are opening a garage door. [pause] C. Wooden pallets are piled up outside. [pause] D. Boxes are being wrapped in plastic.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A truck is being unloaded.",
+          "ja": "トラックから荷が降ろされています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Workers are opening a garage door.",
+          "ja": "作業員がシャッターを開けています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Wooden pallets are piled up outside.",
+          "ja": "木製のパレットが外に積み上げられています。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "Boxes are being wrapped in plastic.",
+          "ja": "箱がラップで包まれているところです。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 10,
+      "q": 4,
+      "trackId": "tpl_r10_p1_q4",
+      "photoFile": "tpl_r10_p1_q4.jpg",
+      "audioFile": "tpl_r10_p1_q4.mp3",
+      "titleJa": "第10回 問4（屋外の風景）",
+      "altJa": "丘から見た小さな港町。赤い屋根の白い家が並び、曲がりくねった道が、つないだ船のある港へ下っている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A small harbor town seen from a hill. Rows of white houses with red roofs line a winding street that leads down to a few moored boats. No people visible. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Houses are lined along a hillside street.",
+      "correctLabel": "D",
+      "speaker": "女1",
+      "audioText": "Number 4. [long pause] A. A road is being paved. [pause] B. Fishing boats are leaving the dock. [pause] C. Tourists are walking up a hill. [pause] D. Houses are lined along a hillside street.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A road is being paved.",
+          "ja": "道路が舗装されています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Fishing boats are leaving the dock.",
+          "ja": "漁船が岸壁を離れています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Tourists are walking up a hill.",
+          "ja": "観光客が丘を上っています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Houses are lined along a hillside street.",
+          "ja": "家が坂道に沿って並んでいます。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 10,
+      "q": 5,
+      "trackId": "tpl_r10_p1_q5",
+      "photoFile": "tpl_r10_p1_q5.jpg",
+      "audioFile": "tpl_r10_p1_q5.mp3",
+      "titleJa": "第10回 問5（受け身（物への作業））",
+      "altJa": "赤いベストの店員が低い踏み台に乗り、スーパーの棚の一番上に箱を置いている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A store clerk in a red vest stands on a low stool and places boxes of cereal on the top shelf of a supermarket aisle. Shopping carts are in the background. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A clerk is stocking a shelf.",
+      "correctLabel": "A",
+      "speaker": "男1",
+      "audioText": "Number 5. [long pause] A. A clerk is stocking a shelf. [pause] B. A clerk is sweeping an aisle. [pause] C. A customer is pushing a cart. [pause] D. Shelves are being assembled.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A clerk is stocking a shelf.",
+          "ja": "店員が棚に商品を補充しています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "A clerk is sweeping an aisle.",
+          "ja": "店員が通路を掃いています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A customer is pushing a cart.",
+          "ja": "客がカートを押しています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Shelves are being assembled.",
+          "ja": "棚が組み立てられています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 10,
+      "q": 6,
+      "trackId": "tpl_r10_p1_q6",
+      "photoFile": "tpl_r10_p1_q6.jpg",
+      "audioFile": "tpl_r10_p1_q6.mp3",
+      "titleJa": "第10回 問6（物の位置関係）",
+      "altJa": "片付いたオフィスに机が並び、どの机にもモニターとキーボードがあり、いすが机の下に入っている。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A tidy office with several desks in a row. Each desk has a monitor and a keyboard, and a rolling chair is pushed in under each desk. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Chairs are tucked under desks.",
+      "correctLabel": "C",
+      "speaker": "女1",
+      "audioText": "Number 6. [long pause] A. Employees are moving their desks. [pause] B. Monitors are being turned off. [pause] C. Chairs are tucked under desks. [pause] D. Keyboards are stored in drawers.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Employees are moving their desks.",
+          "ja": "従業員が机を動かしています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Monitors are being turned off.",
+          "ja": "モニターが消されています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Chairs are tucked under desks.",
+          "ja": "いすが机の下に入れてあります。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "Keyboards are stored in drawers.",
+          "ja": "キーボードが引き出しにしまわれています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 11,
+      "q": 1,
+      "trackId": "tpl_r11_p1_q1",
+      "photoFile": "tpl_r11_p1_q1.jpg",
+      "audioFile": "tpl_r11_p1_q1.mp3",
+      "titleJa": "第11回 問1（一人の動作）",
+      "altJa": "講堂で女性が演台に立ち、座っている聴衆に向かって話している。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A woman stands at a podium in a lecture hall and speaks to a seated audience. A projector screen shows a simple diagram behind her. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A woman is giving a presentation.",
+      "correctLabel": "A",
+      "speaker": "男1",
+      "audioText": "Number 1. [long pause] A. A woman is giving a presentation. [pause] B. A woman is interviewing a candidate. [pause] C. A woman is setting up some chairs. [pause] D. A woman is turning off a projector.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A woman is giving a presentation.",
+          "ja": "女性が発表をしています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "A woman is interviewing a candidate.",
+          "ja": "女性が応募者に面接をしています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A woman is setting up some chairs.",
+          "ja": "女性がいすを並べています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A woman is turning off a projector.",
+          "ja": "女性がプロジェクターを消しています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 11,
+      "q": 2,
+      "trackId": "tpl_r11_p1_q2",
+      "photoFile": "tpl_r11_p1_q2.jpg",
+      "audioFile": "tpl_r11_p1_q2.mp3",
+      "titleJa": "第11回 問2（複数人の動作）",
+      "altJa": "屋内プールのふちに、水着と帽子の人たちが並び、ポロシャツの指導員が板を持って話している。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. Several people in swimsuits and caps stand along the edge of an indoor pool. A coach in a polo shirt holds a clipboard and speaks to them. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Some people are standing at the edge of a pool.",
+      "correctLabel": "B",
+      "speaker": "女1",
+      "audioText": "Number 2. [long pause] A. Some people are diving into the water. [pause] B. Some people are standing at the edge of a pool. [pause] C. A coach is rinsing a towel. [pause] D. All the swimmers are floating on their backs.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Some people are diving into the water.",
+          "ja": "数人が水に飛び込んでいます。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Some people are standing at the edge of a pool.",
+          "ja": "数人がプールのふちに立っています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A coach is rinsing a towel.",
+          "ja": "指導員がタオルをすすいでいます。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "All the swimmers are floating on their backs.",
+          "ja": "泳ぐ人は全員あお向けに浮いています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 11,
+      "q": 3,
+      "trackId": "tpl_r11_p1_q3",
+      "photoFile": "tpl_r11_p1_q3.jpg",
+      "audioFile": "tpl_r11_p1_q3.mp3",
+      "titleJa": "第11回 問3（物の状態）",
+      "altJa": "秋の服を着た3体のマネキンが、きれいなショーウインドーに飾られている。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A neat shop display window with three mannequins dressed in autumn clothes. The window glass is clean and the street outside is quiet. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Mannequins are displayed in a window.",
+      "correctLabel": "C",
+      "speaker": "男1",
+      "audioText": "Number 3. [long pause] A. Shoppers are looking at clothes. [pause] B. A window is being washed. [pause] C. Mannequins are displayed in a window. [pause] D. Mannequins are being delivered.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Shoppers are looking at clothes.",
+          "ja": "買い物客が服を見ています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A window is being washed.",
+          "ja": "窓が洗われています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Mannequins are displayed in a window.",
+          "ja": "マネキンがショーウインドーに飾られています。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "Mannequins are being delivered.",
+          "ja": "マネキンが配達されています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 11,
+      "q": 4,
+      "trackId": "tpl_r11_p1_q4",
+      "photoFile": "tpl_r11_p1_q4.jpg",
+      "audioFile": "tpl_r11_p1_q4.mp3",
+      "titleJa": "第11回 問4（屋外の風景）",
+      "altJa": "夕暮れの空港で、旅客機が搭乗用の階段のそばに止まり、荷物用のカートが並んでいる。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. An airport runway at sunset. A passenger airplane sits on the tarmac near a boarding stairway. Luggage carts are parked beside it. No people visible. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "An airplane is parked on a runway.",
+      "correctLabel": "A",
+      "speaker": "女1",
+      "audioText": "Number 4. [long pause] A. An airplane is parked on a runway. [pause] B. An airplane is taking off. [pause] C. Passengers are climbing some stairs. [pause] D. Luggage is being loaded.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "An airplane is parked on a runway.",
+          "ja": "飛行機が滑走路に止まっています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "An airplane is taking off.",
+          "ja": "飛行機が離陸しています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Passengers are climbing some stairs.",
+          "ja": "乗客が階段を上っています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Luggage is being loaded.",
+          "ja": "荷物が積み込まれています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 11,
+      "q": 5,
+      "trackId": "tpl_r11_p1_q5",
+      "photoFile": "tpl_r11_p1_q5.jpg",
+      "audioFile": "tpl_r11_p1_q5.mp3",
+      "titleJa": "第11回 問5（一人の動作）",
+      "altJa": "白衣の女性が、研究室の作業台で顕微鏡をのぞいている。横には試験管立てとノートがある。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A woman in a lab coat looks into a microscope at a laboratory bench. Test tubes in a rack and a notebook are next to her. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A woman is looking into a microscope.",
+      "correctLabel": "D",
+      "speaker": "男1",
+      "audioText": "Number 5. [long pause] A. A woman is pouring liquid into a tube. [pause] B. A woman is washing her hands. [pause] C. A woman is carrying a notebook. [pause] D. A woman is looking into a microscope.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A woman is pouring liquid into a tube.",
+          "ja": "女性が試験管に液体を注いでいます。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A woman is washing her hands.",
+          "ja": "女性が手を洗っています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A woman is carrying a notebook.",
+          "ja": "女性がノートを持ち運んでいます。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A woman is looking into a microscope.",
+          "ja": "女性が顕微鏡をのぞいています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 11,
+      "q": 6,
+      "trackId": "tpl_r11_p1_q6",
+      "photoFile": "tpl_r11_p1_q6.jpg",
+      "audioFile": "tpl_r11_p1_q6.mp3",
+      "titleJa": "第11回 問6（物の位置関係）",
+      "altJa": "家の裏の小さな庭で、木の机の上の植木鉢のそばにじょうろがあり、芝生にホースが巻いてある。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A small garden behind a house. A watering can sits on a wooden table next to some flower pots. A garden hose is coiled on the grass. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A watering can is on a table.",
+      "correctLabel": "D",
+      "speaker": "女1",
+      "audioText": "Number 6. [long pause] A. A gardener is watering some flowers. [pause] B. A hose is being rolled up. [pause] C. Flower pots are stacked on the grass. [pause] D. A watering can is on a table.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A gardener is watering some flowers.",
+          "ja": "庭師が花に水をやっています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A hose is being rolled up.",
+          "ja": "ホースが巻き取られています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Flower pots are stacked on the grass.",
+          "ja": "植木鉢が芝生の上に積まれています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A watering can is on a table.",
+          "ja": "じょうろが机の上にあります。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 12,
+      "q": 1,
+      "trackId": "tpl_r12_p1_q1",
+      "photoFile": "tpl_r12_p1_q1.jpg",
+      "audioFile": "tpl_r12_p1_q1.mp3",
+      "titleJa": "第12回 問1（一人の動作）",
+      "altJa": "シャツの男性が机に向かい、壁のカレンダーを見ながら電話で話している。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A man in a shirt sits at a desk and talks on a telephone while looking at a calendar on the wall. A desktop computer is beside him. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A man is talking on the phone.",
+      "correctLabel": "D",
+      "speaker": "女1",
+      "audioText": "Number 1. [long pause] A. A man is plugging in a computer. [pause] B. A man is hanging up a calendar. [pause] C. A man is opening a drawer. [pause] D. A man is talking on the phone.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A man is plugging in a computer.",
+          "ja": "男性がコンピューターのプラグを差し込んでいます。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A man is hanging up a calendar.",
+          "ja": "男性がカレンダーをかけています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A man is opening a drawer.",
+          "ja": "男性が引き出しを開けています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A man is talking on the phone.",
+          "ja": "男性が電話で話しています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 12,
+      "q": 2,
+      "trackId": "tpl_r12_p1_q2",
+      "photoFile": "tpl_r12_p1_q2.jpg",
+      "audioFile": "tpl_r12_p1_q2.mp3",
+      "titleJa": "第12回 問2（複数人の動作）",
+      "altJa": "果物売り場で、女性と男性がかごのりんごを選んでいる。女性は紙袋を持っている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A woman and a man stand at a produce stand and choose apples from a basket. The woman holds a paper bag. Piles of fruit in crates are around them. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Two people are choosing some fruit.",
+      "correctLabel": "A",
+      "speaker": "男1",
+      "audioText": "Number 2. [long pause] A. Two people are choosing some fruit. [pause] B. Two people are weighing some vegetables. [pause] C. A man is paying a cashier. [pause] D. A woman is unloading crates from a truck.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Two people are choosing some fruit.",
+          "ja": "2人が果物を選んでいます。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "Two people are weighing some vegetables.",
+          "ja": "2人が野菜の重さを量っています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A man is paying a cashier.",
+          "ja": "男性がレジ係に支払っています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A woman is unloading crates from a truck.",
+          "ja": "女性がトラックから箱を降ろしています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 12,
+      "q": 3,
+      "trackId": "tpl_r12_p1_q3",
+      "photoFile": "tpl_r12_p1_q3.jpg",
+      "audioFile": "tpl_r12_p1_q3.mp3",
+      "titleJa": "第12回 問3（物の状態）",
+      "altJa": "小さな図書室で、長い木の棚に本が整然と並び、誰もいないひじかけいすの上で読書灯がついている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A small library reading room. Books are neatly lined up on a long wooden shelf. A reading lamp is switched on over an empty armchair. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Books are lined up on a shelf.",
+      "correctLabel": "B",
+      "speaker": "女1",
+      "audioText": "Number 3. [long pause] A. A librarian is shelving some books. [pause] B. Books are lined up on a shelf. [pause] C. A lamp is being turned off. [pause] D. An armchair is occupied by a reader.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A librarian is shelving some books.",
+          "ja": "司書が本を棚に戻しています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Books are lined up on a shelf.",
+          "ja": "本が棚に並んでいます。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A lamp is being turned off.",
+          "ja": "ランプが消されようとしています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "An armchair is occupied by a reader.",
+          "ja": "ひじかけいすに読者が座っています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 12,
+      "q": 4,
+      "trackId": "tpl_r12_p1_q4",
+      "photoFile": "tpl_r12_p1_q4.jpg",
+      "audioFile": "tpl_r12_p1_q4.mp3",
+      "titleJa": "第12回 問4（屋外の風景）",
+      "altJa": "山道で、岩の壁に掘られたトンネルの入口に向かって、ライトをつけた車が数台走っている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A mountain road with a tunnel entrance cut into a rock wall. A few cars with their headlights on travel toward the tunnel. Pine trees line both sides. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Cars are approaching a tunnel.",
+      "correctLabel": "C",
+      "speaker": "男1",
+      "audioText": "Number 4. [long pause] A. Cars are emerging from a tunnel. [pause] B. Trees are being cut down. [pause] C. Cars are approaching a tunnel. [pause] D. A bus is parked near a rock wall.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Cars are emerging from a tunnel.",
+          "ja": "車がトンネルから出てきています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Trees are being cut down.",
+          "ja": "木が切り倒されています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Cars are approaching a tunnel.",
+          "ja": "車がトンネルに近づいています。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "A bus is parked near a rock wall.",
+          "ja": "バスが岩壁の近くに止まっています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 12,
+      "q": 5,
+      "trackId": "tpl_r12_p1_q5",
+      "photoFile": "tpl_r12_p1_q5.jpg",
+      "audioFile": "tpl_r12_p1_q5.mp3",
+      "titleJa": "第12回 問5（受け身（物への作業））",
+      "altJa": "作業着の男性が、止めたバンのそばにひざをつき、タイヤの空気圧をはかっている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A man in a work jacket kneels beside a parked delivery van and checks a tire with a pressure gauge. The van doors are closed. A garage in the background. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A man is checking a tire.",
+      "correctLabel": "A",
+      "speaker": "女1",
+      "audioText": "Number 5. [long pause] A. A man is checking a tire. [pause] B. A man is changing a light bulb. [pause] C. A man is washing a van. [pause] D. A man is loading a box into the van.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A man is checking a tire.",
+          "ja": "男性がタイヤを点検しています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "A man is changing a light bulb.",
+          "ja": "男性が電球を交換しています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A man is washing a van.",
+          "ja": "男性がバンを洗っています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A man is loading a box into the van.",
+          "ja": "男性が箱をバンに積んでいます。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 12,
+      "q": 6,
+      "trackId": "tpl_r12_p1_q6",
+      "photoFile": "tpl_r12_p1_q6.jpg",
+      "audioFile": "tpl_r12_p1_q6.mp3",
+      "titleJa": "第12回 問6（物の位置関係）",
+      "altJa": "会社のロビーの受付台に、来訪者用の名札入れと電話があり、台の後ろに大きなヤシの鉢植えがある。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A reception desk in a corporate lobby. A visitor badge holder and a telephone sit on the desk. A large potted palm stands behind the desk. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A plant is positioned behind a desk.",
+      "correctLabel": "B",
+      "speaker": "男1",
+      "audioText": "Number 6. [long pause] A. A visitor is signing in at a desk. [pause] B. A plant is positioned behind a desk. [pause] C. A telephone is being installed. [pause] D. A plant is placed in front of the entrance.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A visitor is signing in at a desk.",
+          "ja": "来訪者が受付で記帳しています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A plant is positioned behind a desk.",
+          "ja": "植物が受付台の後ろに置かれています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A telephone is being installed.",
+          "ja": "電話が取り付けられています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A plant is placed in front of the entrance.",
+          "ja": "植物が入口の前に置かれています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 13,
+      "q": 1,
+      "trackId": "tpl_r13_p1_q1",
+      "photoFile": "tpl_r13_p1_q1.jpg",
+      "audioFile": "tpl_r13_p1_q1.mp3",
+      "titleJa": "第13回 問1（一人の動作）",
+      "altJa": "服売り場で女性が、シャツを自分の体に当てて大きさを確かめている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A woman in a casual coat stands in front of a clothing rack and holds a shirt up to herself to check the size. A mirror is on the wall beside her. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A woman is holding a shirt up.",
+      "correctLabel": "C",
+      "speaker": "女1",
+      "audioText": "Number 1. [long pause] A. A woman is ironing some clothes. [pause] B. A woman is putting on a coat. [pause] C. A woman is holding a shirt up. [pause] D. A woman is paying at a counter.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A woman is ironing some clothes.",
+          "ja": "女性が服にアイロンをかけています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A woman is putting on a coat.",
+          "ja": "女性がコートを着ようとしています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A woman is holding a shirt up.",
+          "ja": "女性がシャツを持ち上げています。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "A woman is paying at a counter.",
+          "ja": "女性がカウンターで支払っています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 13,
+      "q": 2,
+      "trackId": "tpl_r13_p1_q2",
+      "photoFile": "tpl_r13_p1_q2.jpg",
+      "audioFile": "tpl_r13_p1_q2.mp3",
+      "titleJa": "第13回 問2（複数人の動作）",
+      "altJa": "作業場で、同じ灰色のベストの4人が輪になり、真ん中で指導員が何かを実演して見せている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. Four trainees in matching gray vests stand in a circle in a workshop. Each one holds a small tool. An instructor demonstrates something in the middle of the circle. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Some people are gathered around an instructor.",
+      "correctLabel": "D",
+      "speaker": "男1",
+      "audioText": "Number 2. [long pause] A. The trainees are packing their bags. [pause] B. An instructor is handing out certificates. [pause] C. All the trainees are sitting on the floor. [pause] D. Some people are gathered around an instructor.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "The trainees are packing their bags.",
+          "ja": "研修生がかばんに荷物を詰めています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "An instructor is handing out certificates.",
+          "ja": "指導員が修了証を配っています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "All the trainees are sitting on the floor.",
+          "ja": "研修生は全員が床に座っています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Some people are gathered around an instructor.",
+          "ja": "数人が指導員の周りに集まっています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 13,
+      "q": 3,
+      "trackId": "tpl_r13_p1_q3",
+      "photoFile": "tpl_r13_p1_q3.jpg",
+      "audioFile": "tpl_r13_p1_q3.mp3",
+      "titleJa": "第13回 問3（物の状態）",
+      "altJa": "静かな部屋の窓のカーテンが半分開き、窓ぎわの花びんに花がさしてある。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A window with half-open curtains in a quiet room. A vase of flowers stands on the windowsill. Sunlight comes through the glass. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Flowers are in a vase on a windowsill.",
+      "correctLabel": "C",
+      "speaker": "女1",
+      "audioText": "Number 3. [long pause] A. A woman is closing the curtains. [pause] B. A vase is being carried out of a room. [pause] C. Flowers are in a vase on a windowsill. [pause] D. Curtains are lying on the floor.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A woman is closing the curtains.",
+          "ja": "女性がカーテンを閉めています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A vase is being carried out of a room.",
+          "ja": "花びんが部屋の外へ運ばれています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Flowers are in a vase on a windowsill.",
+          "ja": "花が窓台の花びんにさしてあります。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "Curtains are lying on the floor.",
+          "ja": "カーテンが床に落ちています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 13,
+      "q": 4,
+      "trackId": "tpl_r13_p1_q4",
+      "photoFile": "tpl_r13_p1_q4.jpg",
+      "audioFile": "tpl_r13_p1_q4.mp3",
+      "titleJa": "第13回 問4（屋外の風景）",
+      "altJa": "昼間の大きな交差点を上から見た写真。赤信号で数台の車が止まり、横断歩道を何人かが渡っている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A wide city intersection seen from above at midday. Several cars wait at a red traffic light and a few pedestrians cross at a marked crosswalk. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Some pedestrians are crossing a street.",
+      "correctLabel": "B",
+      "speaker": "男1",
+      "audioText": "Number 4. [long pause] A. Cars are driving through an intersection. [pause] B. Some pedestrians are crossing a street. [pause] C. A crowd is waiting for a bus. [pause] D. Lines are being painted on a road.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Cars are driving through an intersection.",
+          "ja": "車が交差点を通り抜けています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "Some pedestrians are crossing a street.",
+          "ja": "数人の歩行者が道を渡っています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A crowd is waiting for a bus.",
+          "ja": "人々がバスを待っています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Lines are being painted on a road.",
+          "ja": "道路に線が引かれています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 13,
+      "q": 5,
+      "trackId": "tpl_r13_p1_q5",
+      "photoFile": "tpl_r13_p1_q5.jpg",
+      "audioFile": "tpl_r13_p1_q5.mp3",
+      "titleJa": "第13回 問5（受け身（物への作業））",
+      "altJa": "ヘルメットと手袋の女性が足場に立ち、広い部屋の天井に照明を取り付けている。床にははしごと工具箱がある。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A woman in a helmet and gloves stands on a scaffold and installs a ceiling light in a large hall. A ladder and a toolbox are on the floor below. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A woman is installing a light on a ceiling.",
+      "correctLabel": "B",
+      "speaker": "女1",
+      "audioText": "Number 5. [long pause] A. A woman is climbing down a ladder. [pause] B. A woman is installing a light on a ceiling. [pause] C. A woman is washing a ceiling. [pause] D. A light is being taken out of a box.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A woman is climbing down a ladder.",
+          "ja": "女性がはしごを降りています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A woman is installing a light on a ceiling.",
+          "ja": "女性が天井に照明を取り付けています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A woman is washing a ceiling.",
+          "ja": "女性が天井を洗っています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A light is being taken out of a box.",
+          "ja": "照明が箱から取り出されています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 13,
+      "q": 6,
+      "trackId": "tpl_r13_p1_q6",
+      "photoFile": "tpl_r13_p1_q6.jpg",
+      "audioFile": "tpl_r13_p1_q6.mp3",
+      "titleJa": "第13回 問6（物の位置関係）",
+      "altJa": "病院の廊下で、給水機の近くの壁ぎわに車いすが置かれ、天井から出口を示す表示が下がっている。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A hallway in a hospital. A wheelchair stands by a wall near a drinking fountain. A sign on the ceiling points toward an exit. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A wheelchair is parked by a wall.",
+      "correctLabel": "A",
+      "speaker": "男1",
+      "audioText": "Number 6. [long pause] A. A wheelchair is parked by a wall. [pause] B. A patient is being pushed down a hall. [pause] C. A nurse is filling a cup. [pause] D. A sign is being fixed to a ceiling.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A wheelchair is parked by a wall.",
+          "ja": "車いすが壁ぎわに置かれています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "A patient is being pushed down a hall.",
+          "ja": "患者が廊下を押されて進んでいます。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A nurse is filling a cup.",
+          "ja": "看護師がコップに水をくんでいます。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A sign is being fixed to a ceiling.",
+          "ja": "表示が天井に取り付けられています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 14,
+      "q": 1,
+      "trackId": "tpl_r14_p1_q1",
+      "photoFile": "tpl_r14_p1_q1.jpg",
+      "audioFile": "tpl_r14_p1_q1.mp3",
+      "titleJa": "第14回 問1（一人の動作）",
+      "altJa": "旅行用の上着の女性が駅のホームに立ち、大きな時刻表の板を見上げている。片手に小さなスーツケースを持っている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A woman in a travel jacket stands on a train platform and looks at a large timetable board. She holds a small suitcase with one hand. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A woman is looking at a schedule.",
+      "correctLabel": "D",
+      "speaker": "男1",
+      "audioText": "Number 1. [long pause] A. A woman is buying a ticket. [pause] B. A woman is boarding a train. [pause] C. A woman is checking a suitcase. [pause] D. A woman is looking at a schedule.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A woman is buying a ticket.",
+          "ja": "女性が切符を買っています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A woman is boarding a train.",
+          "ja": "女性が電車に乗り込んでいます。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A woman is checking a suitcase.",
+          "ja": "女性がスーツケースを預けています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A woman is looking at a schedule.",
+          "ja": "女性が時刻表を見ています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 14,
+      "q": 2,
+      "trackId": "tpl_r14_p1_q2",
+      "photoFile": "tpl_r14_p1_q2.jpg",
+      "audioFile": "tpl_r14_p1_q2.mp3",
+      "titleJa": "第14回 問2（複数人の動作）",
+      "altJa": "小さなスタジオで、三脚のカメラの後ろに2人が立ち、1人はカメラを調整し、もう1人は照明を、いすの男性に向けている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. Two people stand behind a camera on a tripod in a small studio. One adjusts the camera while the other holds a lighting panel toward a young man seated on a stool. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "One of the people is adjusting a camera.",
+      "correctLabel": "C",
+      "speaker": "女1",
+      "audioText": "Number 2. [long pause] A. Both people are sitting on stools. [pause] B. A man is packing up a tripod. [pause] C. One of the people is adjusting a camera. [pause] D. Both of them are talking to the camera.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Both people are sitting on stools.",
+          "ja": "2人とも丸いすに座っています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A man is packing up a tripod.",
+          "ja": "男性が三脚を片付けています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "One of the people is adjusting a camera.",
+          "ja": "1人がカメラを調整しています。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "Both of them are talking to the camera.",
+          "ja": "2人ともカメラに向かって話しています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 14,
+      "q": 3,
+      "trackId": "tpl_r14_p1_q3",
+      "photoFile": "tpl_r14_p1_q3.jpg",
+      "audioFile": "tpl_r14_p1_q3.mp3",
+      "titleJa": "第14回 問3（物の状態）",
+      "altJa": "工場の大きな金属の機械の側面に赤いボタンがあり、床のまわりに黄色い線が引かれている。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A large metal machine in a factory with a bright red button on its side. A yellow line is painted around it on the floor. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A line is painted around a machine.",
+      "correctLabel": "A",
+      "speaker": "女1",
+      "audioText": "Number 3. [long pause] A. A line is painted around a machine. [pause] B. A worker is pressing a button. [pause] C. A machine is being lifted by a crane. [pause] D. Some boxes are piled beside a machine.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A line is painted around a machine.",
+          "ja": "機械の周りに線が引かれています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "A worker is pressing a button.",
+          "ja": "作業員がボタンを押しています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A machine is being lifted by a crane.",
+          "ja": "機械がクレーンでつり上げられています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Some boxes are piled beside a machine.",
+          "ja": "箱が機械のそばに積まれています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 14,
+      "q": 4,
+      "trackId": "tpl_r14_p1_q4",
+      "photoFile": "tpl_r14_p1_q4.jpg",
+      "audioFile": "tpl_r14_p1_q4.mp3",
+      "titleJa": "第14回 問4（屋外の風景）",
+      "altJa": "引き潮の浜辺で、小さな波が砂に寄せ、木の見張り台のそばに空のビーチチェアが並んでいる。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A beach at low tide. Small waves reach the sand and a row of empty beach chairs stands near a wooden lifeguard tower. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Some beach chairs are lined up on a beach.",
+      "correctLabel": "C",
+      "speaker": "男1",
+      "audioText": "Number 4. [long pause] A. Swimmers are entering the water. [pause] B. A tower is being painted. [pause] C. Some beach chairs are lined up on a beach. [pause] D. Chairs are piled in a corner.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Swimmers are entering the water.",
+          "ja": "泳ぐ人が水に入っています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A tower is being painted.",
+          "ja": "見張り台が塗られています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Some beach chairs are lined up on a beach.",
+          "ja": "ビーチチェアが浜辺に並んでいます。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "Chairs are piled in a corner.",
+          "ja": "いすが隅に積まれています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 14,
+      "q": 5,
+      "trackId": "tpl_r14_p1_q5",
+      "photoFile": "tpl_r14_p1_q5.jpg",
+      "audioFile": "tpl_r14_p1_q5.mp3",
+      "titleJa": "第14回 問5（一人の動作）",
+      "altJa": "スーツの男性がオフィスのコピー機の前で、ガラスの上に紙を置いている。排出トレーにはすでに複写の束がある。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A man in a suit stands at a copy machine in an office and places a sheet of paper on the glass. A stack of copies is already in the output tray. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A man is using a copy machine.",
+      "correctLabel": "D",
+      "speaker": "女1",
+      "audioText": "Number 5. [long pause] A. A man is repairing a printer. [pause] B. A man is sorting mail. [pause] C. A man is shredding some papers. [pause] D. A man is using a copy machine.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A man is repairing a printer.",
+          "ja": "男性がプリンターを修理しています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A man is sorting mail.",
+          "ja": "男性が郵便物を仕分けています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A man is shredding some papers.",
+          "ja": "男性が書類を裁断しています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A man is using a copy machine.",
+          "ja": "男性がコピー機を使っています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 14,
+      "q": 6,
+      "trackId": "tpl_r14_p1_q6",
+      "photoFile": "tpl_r14_p1_q6.jpg",
+      "audioFile": "tpl_r14_p1_q6.mp3",
+      "titleJa": "第14回 問6（物の位置関係）",
+      "altJa": "レストランの外で、入口の横の歩道に黒板のメニューが立ち、窓に自転車が立てかけてある。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. The outside of a restaurant. A chalkboard menu stands on the sidewalk next to the entrance. A bicycle is leaning against the window. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A menu board stands near an entrance.",
+      "correctLabel": "B",
+      "speaker": "男1",
+      "audioText": "Number 6. [long pause] A. A server is writing on a menu. [pause] B. A menu board stands near an entrance. [pause] C. A bicycle is being ridden past a window. [pause] D. A door is being opened for a guest.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A server is writing on a menu.",
+          "ja": "給仕係がメニューに書いています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A menu board stands near an entrance.",
+          "ja": "メニューの黒板が入口の近くに立っています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A bicycle is being ridden past a window.",
+          "ja": "自転車が窓の前を走っています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A door is being opened for a guest.",
+          "ja": "客のためにドアが開けられています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 15,
+      "q": 1,
+      "trackId": "tpl_r15_p1_q1",
+      "photoFile": "tpl_r15_p1_q1.jpg",
+      "audioFile": "tpl_r15_p1_q1.mp3",
+      "titleJa": "第15回 問1（一人の動作）",
+      "altJa": "白いエプロンの男性が台所で、大きな鍋を木のスプーンでかき混ぜている。鍋からは湯気が上がっている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A man in a white apron stands in a kitchen and stirs a large pot with a wooden spoon. Steam rises from the pot. Vegetables are cut on a board beside him. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A man is stirring a pot.",
+      "correctLabel": "B",
+      "speaker": "女1",
+      "audioText": "Number 1. [long pause] A. A man is chopping vegetables. [pause] B. A man is stirring a pot. [pause] C. A man is serving some soup. [pause] D. A man is cleaning a stove.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A man is chopping vegetables.",
+          "ja": "男性が野菜を切っています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A man is stirring a pot.",
+          "ja": "男性が鍋をかき混ぜています。",
+          "correct": true
+        },
+        {
+          "label": "C",
+          "en": "A man is serving some soup.",
+          "ja": "男性がスープを配っています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A man is cleaning a stove.",
+          "ja": "男性がコンロを掃除しています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 15,
+      "q": 2,
+      "trackId": "tpl_r15_p1_q2",
+      "photoFile": "tpl_r15_p1_q2.jpg",
+      "audioFile": "tpl_r15_p1_q2.mp3",
+      "titleJa": "第15回 問2（複数人の動作）",
+      "altJa": "ゴム長靴と手袋の2人が川岸を歩きながら、ごみを大きな袋に拾い集めている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. Two people in rubber boots and gloves walk along a riverbank and pick up litter into a large plastic bag. Trees and a calm river are behind them. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Some people are collecting litter.",
+      "correctLabel": "A",
+      "speaker": "男1",
+      "audioText": "Number 2. [long pause] A. Some people are collecting litter. [pause] B. Some people are fishing in a river. [pause] C. Volunteers are planting trees. [pause] D. Two people are launching a boat.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Some people are collecting litter.",
+          "ja": "数人がごみを拾い集めています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "Some people are fishing in a river.",
+          "ja": "数人が川で釣りをしています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Volunteers are planting trees.",
+          "ja": "ボランティアが木を植えています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Two people are launching a boat.",
+          "ja": "2人がボートを水に出しています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 15,
+      "q": 3,
+      "trackId": "tpl_r15_p1_q3",
+      "photoFile": "tpl_r15_p1_q3.jpg",
+      "audioFile": "tpl_r15_p1_q3.mp3",
+      "titleJa": "第15回 問3（物の状態）",
+      "altJa": "会議室のホワイトボードに、色つきの付せんが列になって貼られ、下の受け皿にマーカーが置いてある。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A meeting room whiteboard filled with colorful sticky notes arranged in columns. A marker lies on the tray under the board. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "Sticky notes are attached to a board.",
+      "correctLabel": "A",
+      "speaker": "女1",
+      "audioText": "Number 3. [long pause] A. Sticky notes are attached to a board. [pause] B. A man is writing on a board. [pause] C. A marker is being capped. [pause] D. Some notes are falling off a wall.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "Sticky notes are attached to a board.",
+          "ja": "付せんがボードに貼られています。",
+          "correct": true
+        },
+        {
+          "label": "B",
+          "en": "A man is writing on a board.",
+          "ja": "男性がボードに書いています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A marker is being capped.",
+          "ja": "マーカーにふたがされています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "Some notes are falling off a wall.",
+          "ja": "付せんが壁からはがれ落ちています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 15,
+      "q": 4,
+      "trackId": "tpl_r15_p1_q4",
+      "photoFile": "tpl_r15_p1_q4.jpg",
+      "audioFile": "tpl_r15_p1_q4.mp3",
+      "titleJa": "第15回 問4（屋外の風景）",
+      "altJa": "倉庫の積み込み場に貨物トラックが止まり、後ろの扉が開いて中の箱が見える。そばにフォークリフトがある。人はいない。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A cargo truck parked at the loading area of a warehouse. Its back door is open and some boxes are visible inside. A forklift stands next to the dock. No people. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A truck door is open at a loading dock.",
+      "correctLabel": "D",
+      "speaker": "男1",
+      "audioText": "Number 4. [long pause] A. A driver is closing a truck door. [pause] B. A forklift is carrying a box. [pause] C. A truck is leaving a warehouse. [pause] D. A truck door is open at a loading dock.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A driver is closing a truck door.",
+          "ja": "運転手がトラックの扉を閉めています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A forklift is carrying a box.",
+          "ja": "フォークリフトが箱を運んでいます。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A truck is leaving a warehouse.",
+          "ja": "トラックが倉庫を出ていくところです。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A truck door is open at a loading dock.",
+          "ja": "積み込み場でトラックの扉が開いています。",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "round": 15,
+      "q": 5,
+      "trackId": "tpl_r15_p1_q5",
+      "photoFile": "tpl_r15_p1_q5.jpg",
+      "audioFile": "tpl_r15_p1_q5.mp3",
+      "titleJa": "第15回 問5（受け身（物への作業））",
+      "altJa": "印刷所で、バイザーとエプロンの女性が長い机の前に立ち、断裁機で大きな紙を切っている。そばに紙の束がある。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A woman in a visor and apron stands at a long table in a printing shop and cuts a large sheet of paper with a paper cutter. Stacks of paper sit nearby. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A woman is cutting some paper.",
+      "correctLabel": "C",
+      "speaker": "女1",
+      "audioText": "Number 5. [long pause] A. A woman is folding a poster. [pause] B. A woman is loading a printer. [pause] C. A woman is cutting some paper. [pause] D. A woman is stacking boxes.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A woman is folding a poster.",
+          "ja": "女性がポスターを折りたたんでいます。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A woman is loading a printer.",
+          "ja": "女性がプリンターに紙をセットしています。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "A woman is cutting some paper.",
+          "ja": "女性が紙を切っています。",
+          "correct": true
+        },
+        {
+          "label": "D",
+          "en": "A woman is stacking boxes.",
+          "ja": "女性が箱を積み重ねています。",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "round": 15,
+      "q": 6,
+      "trackId": "tpl_r15_p1_q6",
+      "photoFile": "tpl_r15_p1_q6.jpg",
+      "audioFile": "tpl_r15_p1_q6.mp3",
+      "titleJa": "第15回 問6（物の位置関係）",
+      "altJa": "誰もいない教室で、机が並び、窓のそばの棚に地球儀があり、ドアのそばのフックにリュックがかかっている。",
+      "imagePrompt": "Realistic documentary-style color photograph, natural lighting, sharp focus, ordinary everyday scene, landscape 4:3 composition. A school classroom with rows of desks and a globe on a shelf near a window. A backpack hangs on a hook by the door. The room is empty. No text, no letters, no numbers, no logos, no signs with writing, no watermark. Generic anonymous people, no celebrities, no real landmarks.",
+      "correctEn": "A backpack is hanging by a door.",
+      "correctLabel": "D",
+      "speaker": "男1",
+      "audioText": "Number 6. [long pause] A. A student is carrying a backpack. [pause] B. A globe is being placed on a desk. [pause] C. Desks are stacked against a wall. [pause] D. A backpack is hanging by a door.",
+      "choices": [
+        {
+          "label": "A",
+          "en": "A student is carrying a backpack.",
+          "ja": "生徒がリュックを持っています。",
+          "correct": false
+        },
+        {
+          "label": "B",
+          "en": "A globe is being placed on a desk.",
+          "ja": "地球儀が机に置かれているところです。",
+          "correct": false
+        },
+        {
+          "label": "C",
+          "en": "Desks are stacked against a wall.",
+          "ja": "机が壁ぎわに積まれています。",
+          "correct": false
+        },
+        {
+          "label": "D",
+          "en": "A backpack is hanging by a door.",
+          "ja": "リュックがドアのそばにかかっています。",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

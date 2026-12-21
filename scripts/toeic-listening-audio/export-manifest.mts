@@ -123,7 +123,7 @@ for (let r = 1; r <= 15; r += 1) {
 
 const manifest = {
   generatedAt: '2026-11-12',
-  chapterId: 'tpl_1',
+  chapterId: 'tp2_1〜tp4_1（Part 1 は export-part1.mts）',
   rounds: 15,
   questionsPerRound: 12,
   totalQuestions: 180,

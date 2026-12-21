@@ -16,7 +16,7 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 DEST_DIR = os.path.join(ROOT, 'public/audio/toeic_listening')
 INDEX_PATH = os.path.join(DEST_DIR, 'index.json')
-VALID_ID = re.compile(r'^(tpl_r\d{2}_(?:p2_q[1-6]|p3|p4))\.mp3$', re.IGNORECASE)
+VALID_ID = re.compile(r'^(tpl_r\d{2}_(?:p[12]_q[1-6]|p3|p4))\.mp3$', re.IGNORECASE)
 
 
 def sync_index() -> list[str]:
@@ -53,7 +53,7 @@ def main() -> None:
             copied += 1
         print(f'[import_mp3] コピー完了: {copied} ファイル -> {DEST_DIR}')
     ids = sync_index()
-    print(f'[import_mp3] index.json 更新完了: 収録済み {len(ids)} / 120 トラック')
+    print(f'[import_mp3] index.json 更新完了: 収録済み {len(ids)} / 210 トラック')
 
 
 if __name__ == '__main__':

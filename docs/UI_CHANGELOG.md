@@ -1,3 +1,17 @@
+## 2026-12-21 TOEIC リスニングを Part 1〜4 に分け、Part 1（写真描写）を新設
+
+| 場所 | 変更 | ファイル |
+|---|---|---|
+| TOEIC のタブ | 「リスニング」1本だったものを「Part 1」「Part 2」「Part 3」「Part 4」の4つに分けた（Part 5〜7 と同じ見え方）。Part 1 は1回6問、Part 2 は1回6問、Part 3・4 は1回3問。全15回 | `src/data/toeic/toeicListeningData.ts` `toeicListeningPage.ts` `src/components/ChapterSelection.tsx` |
+| Part 1（写真描写） | 写真を1枚出し、音声で (A)〜(D) を聞いて選ぶ。90問（15回×6問）。写真ファイルが無いときは「写真は準備中です」の枠を出して演習は続けられる。採点後に写真の内容の説明を出す | `src/components/toeic/ToeicP1Photo.tsx` `ToeicPageQuiz.tsx` `toeic-page.css` `src/data/toeic/toeicPart1*.ts` |
+| 音声 | Part 2〜4 のファイル名は今までどおり。Part 1 は `tpl_rNN_p1_q1〜q6.mp3`（90本）。取り込みスクリプトも Part 1 に対応（合計210本） | `scripts/toeic-listening-audio/import_mp3.py` |
+| 画像・音声のプロンプトPDF | Part 1 の写真90枚ぶんの画像生成プロンプトと、ElevenLabs v4 の音声台本90本ぶんの2つのPDFを作る道具を追加 | `scripts/toeic-listening-audio/export-part1.mts` `build_part1_pdfs.py` `docs/toeic_listening_part1/` |
+| 写し込みチェック | Part 1 の追加解説も、英文法・ほかの問題の文章と5語連続で一致しないか確かめる | `scripts/check-toeic-notes.mts` |
+
+**注意（保存データ）**：単元ID が `tpl_1` から `tp1_1`〜`tp4_1` に変わったため、以前 `tpl_1` で解いた記録は新しい Part 2〜4 には引き継がれない。
+
+**戻し方**：この変更のコミットを revert する。写真・音声ファイルは別に入れるものなので、revert しても消えない。
+
 ## 2026-12-20 共通テスト2027完全予想問題：リスニング音声をアプリで再生・PDFを本番の冊子レイアウトに
 
 | 場所 | 変更 | ファイル |

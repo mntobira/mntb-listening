@@ -5,6 +5,7 @@
  * 2026-11-01: Part 6 の空所も同じように調べる。
  * 2026-11-02: Part 7 の設問も同じように調べる。
  * 2026-11-12: リスニング（Part 2・Part 3・Part 4）も同じように調べる。
+ * 2026-12-21: Part 1（写真描写）も同じように調べる。
  * 使い方: npx tsx scripts/check-toeic-notes.mts   （一致があれば終了コード 1）
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -15,6 +16,7 @@ import { TOEIC_P5_ROUNDS } from '../src/data/toeic/toeicPart5Rounds';
 import { TOEIC_P6_ROUNDS } from '../src/data/toeic/toeicPart6Rounds';
 import { TOEIC_P7_ROUNDS } from '../src/data/toeic/toeicPart7Rounds';
 import { TOEIC_LISTENING_ROUNDS } from '../src/data/toeic/toeicListeningRounds';
+import { TOEIC_P1_ROUNDS } from '../src/data/toeic/toeicPart1Rounds';
 
 const N = 5;
 const seg = new Intl.Segmenter('ja', { granularity: 'word' });
@@ -58,7 +60,7 @@ function walk(dir: string) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) { walk(p); continue; }
     if (!/\.(ts|tsx)$/.test(name)) continue;
-    if (/toeicPart5Notes|toeicPart5Round\d+|toeicPart6Round\d+|toeicPart7Round\d+|toeicListeningRounds|egV3Items\.generated/.test(p)) continue;
+    if (/toeicPart5Notes|toeicPart5Round\d+|toeicPart6Round\d+|toeicPart7Round\d+|toeicListeningRounds|toeicPart1Rounds\d+_\d+|egV3Items\.generated/.test(p)) continue;
     const src = readFileSync(p, 'utf8');
     for (const m of src.matchAll(/(['"`])((?:\\.|(?!\1).)*[\u3040-\u30ff\u4e00-\u9fff](?:\\.|(?!\1).)*)\1/g)) {
       for (const g of grams(m[2])) if (!other.has(g)) other.set(g, p.replace(/^.*?src\//, 'src/'));
@@ -129,6 +131,15 @@ TOEIC_LISTENING_ROUNDS.forEach((round, r) => {
     itemText.get(g)!.add(p4Self);
   }
 });
+
+TOEIC_P1_ROUNDS.forEach((round, r) => round.forEach((it, i) => {
+  const self = `pl-p1-${r + 1}-${i + 1}`;
+  const texts = [it.alt, it.why, ...it.w.flatMap((x) => [x[1], x[2]]), ...it.kw.map((x) => `${x[0]} ${x[1]}`)];
+  for (const t of texts) for (const g of grams(t || '')) {
+    if (!itemText.has(g)) itemText.set(g, new Set());
+    itemText.get(g)!.add(self);
+  }
+}));
 
 // 3) 照合
 const seenInNotes = new Map<string, string>();
@@ -221,6 +232,27 @@ TOEIC_LISTENING_ROUNDS.forEach((round, r) => {
   round.p3.q.forEach((q, qi) => checkNote(`Listening 第${r + 1}回 Part3 設問${qi + 1}`, `pl-p3-${r + 1}`, q));
   round.p4.q.forEach((q, qi) => checkNote(`Listening 第${r + 1}回 Part4 設問${qi + 1}`, `pl-p4-${r + 1}`, q));
 });
+
+TOEIC_P1_ROUNDS.forEach((round, r) => round.forEach((it, i) => {
+  const id = `Listening 第${r + 1}回 Part1 問${i + 1}`;
+  const self = `pl-p1-${r + 1}-${i + 1}`;
+  for (const key of ['h', 'r', 'tip'] as const) {
+    const text = it[key];
+    if (!text) continue;
+    checked++;
+    const own = new Set<string>();
+    for (const g of grams(text)) {
+      if (own.has(g)) continue;
+      own.add(g);
+      const owners = itemText.get(g);
+      if (grammar.has(g)) hits.push(`${id} ${key}: 「${g}」が ${grammar.get(g)} の解説と一致`);
+      else if (other.has(g)) hits.push(`${id} ${key}: 「${g}」が ${other.get(g)} と一致`);
+      else if (owners && !owners.has(self)) hits.push(`${id} ${key}: 「${g}」が TOEIC のほかの問題データ（${[...owners][0]}）と一致`);
+      else if (seenInNotes.has(g) && !seenInNotes.get(g)!.startsWith(id)) internal.push(`${id} ${key}: 「${g}」が ${seenInNotes.get(g)} と一致`);
+      if (!seenInNotes.has(g)) seenInNotes.set(g, `${id} ${key}`);
+    }
+  }
+}));
 
 console.log(`[check-toeic-notes] 調べた文 ${checked} 件／英文法の5語並び ${grammar.size}／ほかの文字列の5語並び ${other.size}`);
 console.log(`[check-toeic-notes] 5語連続の一致 ${hits.length} 件`);

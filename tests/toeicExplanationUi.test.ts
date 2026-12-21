@@ -3,7 +3,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { toeicPart5Data } from '../src/data/toeic/toeicPart5Data';
 import { TOEIC_LISTENING_ROUNDS } from '../src/data/toeic/toeicListeningRounds';
-import { buildToeicListeningRound } from '../src/data/toeic/toeicListeningKit';
+import { buildToeicP2Round, buildToeicP3Round } from '../src/data/toeic/toeicListeningKit';
+import { buildToeicP1Round } from '../src/data/toeic/toeicPart1Kit';
+import { TOEIC_P1_ROUNDS } from '../src/data/toeic/toeicPart1Rounds';
 import { ToeicReviewCard } from '../src/components/explanation/ToeicReviewCard';
 import { StemWithBlank, ToeicExplanationPanel } from '../src/components/toeic/ToeicExplanationPanel';
 import { toeicExplanationFor } from '../src/components/toeic/toeicPageModel';
@@ -21,7 +23,10 @@ describe('英語・TOEIC 解説の書体・数式抑止・対話整形ヘルパ�
     expect(isEnglishProseChapter('tp5_1', [])).toBe(true);
     expect(isEnglishProseChapter('tp6_1', [])).toBe(true);
     expect(isEnglishProseChapter('tp7_1', [])).toBe(true);
-    expect(isEnglishProseChapter('tpl_1', [])).toBe(true);
+    expect(isEnglishProseChapter('tp1_1', [])).toBe(true);
+    expect(isEnglishProseChapter('tp2_1', [])).toBe(true);
+    expect(isEnglishProseChapter('tp3_1', [])).toBe(true);
+    expect(isEnglishProseChapter('tp4_1', [])).toBe(true);
     expect(isEnglishProseChapter('eg1_1', [])).toBe(true);
     expect(isEnglishProseChapter('ev_1', [])).toBe(true);
     expect(isEnglishProseChapter('er_1', [])).toBe(true);
@@ -29,7 +34,8 @@ describe('英語・TOEIC 解説の書体・数式抑止・対話整形ヘルパ�
     expect(isEnglishProseChapter('chem_1', [])).toBe(false);
 
     expect(isNoMathChapter('tp5_1')).toBe(true);
-    expect(isNoMathChapter('tpl_1')).toBe(true);
+    expect(isNoMathChapter('tp1_1')).toBe(true);
+    expect(isNoMathChapter('tp4_1')).toBe(true);
     expect(isNoMathChapter('eg1_1')).toBe(true);
     expect(isNoMathChapter('el1_A')).toBe(true);
     expect(isNoMathChapter('math1_1')).toBe(false);
@@ -61,18 +67,22 @@ describe('英語・TOEIC 解説の書体・数式抑止・対話整形ヘルパ�
   });
 });
 
-describe('TOEIC リスニング（tpl_1）の解説ページ分割・絞り込み', () => {
-  const round1 = buildToeicListeningRound(1, TOEIC_LISTENING_ROUNDS[0]);
+describe('TOEIC リスニング（Part 1〜4）の解説ページ分割・絞り込み', () => {
+  const p1 = buildToeicP1Round(1, TOEIC_P1_ROUNDS[0]);
+  const p2 = buildToeicP2Round(1, TOEIC_LISTENING_ROUNDS[0]);
+  const p3 = buildToeicP3Round(1, TOEIC_LISTENING_ROUNDS[0]);
 
-  it('tpl_1 は Part 3 / Part 4 の共有トラック問も含め、全12問が1問＝1ページに分かれる', () => {
-    const pages = buildResultPages([round1], undefined);
-    expect(pages).toHaveLength(12);
-    expect(pages.map((p) => p.sq.id)).toEqual(round1.subQuestions.map((sq) => sq.id));
+  it('Part 1・2 は6問、Part 3 は共有トラック問も含め3問が、1問＝1ページに分かれる', () => {
+    expect(buildResultPages([p1], undefined).map((p) => p.sq.id)).toEqual(p1.subQuestions.map((sq) => sq.id));
+    expect(buildResultPages([p2], undefined)).toHaveLength(6);
+    const pages = buildResultPages([p3], undefined);
+    expect(pages).toHaveLength(3);
+    expect(pages.map((p) => p.sq.id)).toEqual(p3.subQuestions.map((sq) => sq.id));
   });
 
-  it('tpl_1 で focusSubQuestionId を指定したときは、対象1問だけに絞られる', () => {
-    const targetId = round1.subQuestions[7].id;
-    const scoped = scopeQuestionsToFocus([round1], targetId);
+  it('Part 3 で focusSubQuestionId を指定したときは、対象1問だけに絞られる', () => {
+    const targetId = p3.subQuestions[1].id;
+    const scoped = scopeQuestionsToFocus([p3], targetId);
     expect(scoped).toHaveLength(1);
     expect(scoped[0].subQuestions.map((s) => s.id)).toEqual([targetId]);
   });

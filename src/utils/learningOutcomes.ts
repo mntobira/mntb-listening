@@ -160,7 +160,7 @@ export function classifyOutcomeFormat(chapterIdOrKind: string, subject?: string)
   const id = (chapterIdOrKind || '').trim();
   if (id === 'vocab_quiz' || subject === 'english_vocab') return 'vocab_quiz';
   if (id === 'reading_comp') return 'reading_comp';
-  if (/^tpl_/i.test(id)) return 'toeic_listening';
+  if (/^tpl_/i.test(id) || /^tp[1-4]_/i.test(id)) return 'toeic_listening';
   if (/^tp5_/i.test(id)) return 'toeic_p5';
   if (/^tp[67]_/i.test(id)) return 'toeic_reading';
   if (/^el[12](_|$)/i.test(id)) return 'listening_short';

@@ -122,7 +122,7 @@ export function calcToeicPageElapsedProgress(
  */
 export const TOEIC_P7_SECONDS: Record<ToeicTimePresetId, number> = { standard: 50, slow: 60, advanced: 40 };
 
-/** TOEIC リスニング（Part 2・3・4）の時間の目安（1問あたり：音声再生＋解答選択の合計目安） */
+/** TOEIC リスニング（Part 1〜4）の時間の目安（1問あたり：音声再生＋解答選択の合計目安） */
 export const TOEIC_LISTENING_SECONDS: Record<ToeicTimePresetId, number> = { standard: 35, slow: 42, advanced: 28 };
 
 export function buildToeicListeningPageBudgets(
