@@ -69,6 +69,9 @@ import { safeSetItem } from '../utils/storageGuard';
 import { safeGetItem } from '../utils/safeLocalStorage';
 import { resolveQuizRange } from '../utils/quizRange';
 import { logRejection } from '../utils/reportError';
+import { recordQuizLifecycle, recordAnswerChange } from '../utils/solveStats';
+import { useExplanationReadTimer } from '../hooks/useExplanationReadTimer';
+import { classifyOutcomeFormat } from '../utils/learningOutcomes';
 import type { Chapter, Problem, SubQuestion } from '../types/curriculum';
 
 interface QuizProps {
@@ -200,6 +203,12 @@ function QuizBody({ mode, chapter, onFinish, onBack, onReturnToBattle, isGuest, 
   const [stepIndex, setStepIndex] = useState(() =>
     parseStoredNonNegativeInteger(safeGetItem(quizStepKey(chapter.id, mode))),
   );
+
+  // 解き方の記録：解説を開いていた秒数（匿名・運営だけが見る）
+  useExplanationReadTimer(showingExplanation, classifyOutcomeFormat(chapter.id));
+
+  // 解き方の記録：この単元を開いた回数（匿名・運営だけが見る）
+  useEffect(() => { recordQuizLifecycle('open', classifyOutcomeFormat(chapter.id)); }, [chapter.id, mode]);
 
   // 一人で学ぶ：この単元を開いてからもらったマナコイン・XP を数え直す（結果画面に出す）
   useEffect(() => {
@@ -442,6 +451,11 @@ function QuizBody({ mode, chapter, onFinish, onBack, onReturnToBattle, isGuest, 
   };
 
   const handleOptionSelect = (sqId: string, option: string) => {
+    // 解き方の記録：すでに選んでいた別の選択肢に変えた回数（複数選択・並べ替えは対象外）
+    const before = answers[sqId];
+    if (before && option && before !== option && !/[・、,]| > /.test(before + option)) {
+      recordAnswerChange(classifyOutcomeFormat(chapter.id));
+    }
     setAnswers(prev => ({ ...prev, [sqId]: option }));
   };
 
@@ -706,6 +720,8 @@ function QuizBody({ mode, chapter, onFinish, onBack, onReturnToBattle, isGuest, 
   const handleExit = () => {
     if (!showingExplanation) {
       clearAnswersForQuestionIfUnscored(currentQuestionIndex);
+      // 途中でやめた（問題を見たまま・まだ採点していない）ことを数える
+      recordQuizLifecycle('quit', classifyOutcomeFormat(chapter.id));
     }
     onBack();
   };

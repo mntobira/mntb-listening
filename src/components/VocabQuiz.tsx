@@ -11,6 +11,7 @@ import { hasVocabAudio, stopVocabAudio } from '../utils/vocabAudio';
 import { TobiraBuddy } from './TobiraBuddy';
 import { trackEvent } from '../utils/analytics';
 import { recordOutcomeAttempts } from '../utils/learningOutcomes';
+import { recordSolve, recordQuizLifecycle } from '../utils/solveStats';
 import { schedulePush } from '../utils/studySync';
 
 /**
@@ -85,6 +86,7 @@ export function VocabQuiz({ uid, known, onMark, onWordbook }: { uid: string; kno
       );
       schedulePush();
     } catch { /* 成果記録の失敗で演習は止めない */ }
+    try { recordSolve({ mode: 'vocab', format: 'vocab_quiz', answered: results.length, correct: results.filter((r) => r.correct).length }); } catch { /* 数えられなくても演習は止めない */ }
     const nextRec = applyQuizResult(rec, results, scopeKey(scope));
     writeQuizRecord(uid, nextRec); setRec(nextRec);
   };
@@ -97,6 +99,7 @@ export function VocabQuiz({ uid, known, onMark, onWordbook }: { uid: string; kno
     primeAudio();
     const { items } = buildRangeQuiz(list, prefs, { mastered, missed: rec.missed, dir, seed: Date.now(), numbers });
     trackEvent('vocab_quiz_start');
+    recordQuizLifecycle('open', 'vocab_quiz');
     begin(items, { kind: 'range', level, from, to });
   };
   /** 範囲の語を全部（✓ 済みの語も含めて）出す。順番と向きは設定どおり */
@@ -104,6 +107,7 @@ export function VocabQuiz({ uid, known, onMark, onWordbook }: { uid: string; kno
     primeAudio();
     const { items } = buildRangeQuiz(list, { count: 'all', order: prefs.order, only: 'all' }, { mastered, missed: rec.missed, dir, seed: Date.now(), numbers });
     trackEvent('vocab_quiz_start');
+    recordQuizLifecycle('open', 'vocab_quiz');
     begin(items, { kind: 'range', level, from, to });
   };
   /** ★2026-12-15★ 単語帳で ✓ をつけた語だけを出す（範囲の中。問題数・順番・向きは設定どおり） */

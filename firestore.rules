@@ -894,6 +894,29 @@ service cloud.firestore {
     }
 
     // ============================================================
+    // 解き方の記録（solve_sessions）2026-12-19  src/utils/solveStats.ts
+    //   usage_sessions と同じタイミングで1回の利用につき1件。uid・名前・メール・入力文は入れない。
+    //   m＝形式別/モード別/リスニングの聞き方の回数、qn/qok/qt/qw＝問題ごとの解答数・正解数・秒・間違いの選択肢。
+    //   書けるのは誰でも・読めるのは運営だけ・書き換え/削除不可。大きさは件数の上限で抑える。
+    // ============================================================
+    match /solve_sessions/{id} {
+      function solveMap(m, n) { return m is map && m.size() <= n; }
+      allow create: if request.resource.data.keys().hasOnly([
+            'day', 'platform', 'appVersion', 'install', 'signedIn', 'm', 'qn', 'qok', 'qt', 'qw', 'createdAt'])
+        && request.resource.data.day is string && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.platform in ['web', 'ios', 'android']
+        && request.resource.data.appVersion is string && request.resource.data.appVersion.size() <= 40
+        && request.resource.data.install is string && request.resource.data.install.matches('^[A-Za-z0-9_-]{16}$')
+        && request.resource.data.signedIn is bool
+        && solveMap(request.resource.data.m, 150)
+        && solveMap(request.resource.data.qn, 40) && solveMap(request.resource.data.qok, 40)
+        && solveMap(request.resource.data.qt, 40) && solveMap(request.resource.data.qw, 40)
+        && request.resource.data.createdAt == request.time;
+      allow read: if isFeedbackAdmin();
+      allow update, delete: if false;
+    }
+
+    // ============================================================
     // 使われ方の記録（usage_sessions）2026-10-19  src/utils/analytics.ts
     //   1回の利用につき1件。uid・名前・メールは入れない（install はランダムな端末ID）。
     //   書けるのは誰でも（ログイン前の画面の使われ方も知りたい）。読めるのは運営だけ。

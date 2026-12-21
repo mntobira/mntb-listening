@@ -171,7 +171,7 @@ export function ProfileModal({ onClose, initialTab, isBgmEnabled, setIsBgmEnable
                           運営メールでログインしているときだけ見える。 */}
                       {onOpenFeedbackAdmin && isFeedbackAdmin(auth.currentUser) && (
                         <button onClick={onOpenFeedbackAdmin} className="compact-action bg-[#FBE0E9]/60 text-[#D9466E] border border-[#F4A9C4]/60">
-                          <ClipboardList size={15} />フィードバック管理（返信）
+                          <ClipboardList size={15} />運営の管理画面（返信・学習データ）
                         </button>
                       )}
                       {/* C3（2026-10-29）：ログアウトと切り替えは横に並べて縦を詰める */}

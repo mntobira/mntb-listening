@@ -43,6 +43,15 @@ export function setAnalyticsEnabled(on: boolean): void {
   if (!on) resetSession();
 }
 
+/** 匿名の端末ID（solveStats など同じ「使われ方の記録」の仲間も同じ番号を使う） */
+export function getInstallId(): string { return installId(); }
+
+/** 「今の利用ぶんを送る」ときに一緒に動かす処理（solveStats.ts が登録する。循環 import を避けるため） */
+const flushHooks: Array<() => Promise<unknown> | void> = [];
+export function onUsageFlush(fn: () => Promise<unknown> | void): void {
+  if (!flushHooks.includes(fn)) flushHooks.push(fn);
+}
+
 function installId(): string {
   const s = safeLocalStorage();
   let id = s?.getItem(INSTALL_KEY) || '';
@@ -117,6 +126,7 @@ function resetSession() { session = fresh(); currentScreen = null; }
 
 /** 今の利用ぶんを送って、数え直す */
 export async function flushUsage(): Promise<boolean> {
+  for (const h of flushHooks) { try { void Promise.resolve(h()).catch(() => {}); } catch { /* 他の記録の失敗で止めない */ } }
   if (!analyticsEnabled() || (!FIREBASE_CONFIGURED && !USE_EMULATORS)) { resetSession(); return false; }
   const resume = currentScreen?.name;
   const summary = buildSummary();
