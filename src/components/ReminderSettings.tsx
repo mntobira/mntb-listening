@@ -52,7 +52,7 @@ function Row({ label, sub, checked, onChange, icon }: { label: string; sub?: Rea
 export function AnalyticsSetting() {
   const [on, setOn] = useState(() => analyticsEnabled());
   return <div className="ps-reminders">
-    <Row label="使われ方の記録" sub={<>利用画面・エラーを匿名で送り、改善に活用します（名前・<span className="ps-nowrap">メール</span>は送りません）</>} checked={on}
+    <Row label="使われ方の記録" sub={<>利用画面・エラー・解き方の傾向を匿名で送り、改善や統計情報の提供に活用します（名前・<span className="ps-nowrap">メール</span>は送りません）</>} checked={on}
       onChange={() => { const next = !on; setAnalyticsEnabled(next); setOn(next); }} />
   </div>;
 }

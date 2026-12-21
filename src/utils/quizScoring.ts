@@ -35,6 +35,7 @@ import { recordStudyLog } from './studyLog';
 import { focusedSubIds, readReviewFocus } from './reviewFocus';
 import { markProblemSolved, readSolvedMap } from './progress';
 import { classifyOutcomeFormat, recordOutcomeAttempts } from './learningOutcomes';
+import { recordSolve, solveKey } from './solveStats';
 import { recordUnitResult } from './unitStats';
 import { schedulePush } from './studySync';
 import { isAnswerCorrect, isDescriptive } from './answerJudge';
@@ -299,6 +300,26 @@ export function createScoreCurrentQuestion({
         }
       }
     } catch { /* 記録できなくても学習は止めない */ }
+
+    // ★解き方の記録（匿名・運営だけが見る）★ 形式ごとの正答率・かかった時間・時間切れ・問題ごとの難しさ・選ばれた間違い
+    try {
+      const judgedSubs = subQuestions.filter((sq) => !isDescriptive(sq));
+      if (judgedSubs.length > 0) {
+        const wrong = judgedSubs
+          .filter((sq) => !isAnswerCorrect(sq, answers[sq.id]))
+          .map((sq) => ({ sub: String(sq.id), ans: String(answers[sq.id] ?? '').trim() }));
+        recordSolve({
+          mode: mode === 'mini_test' ? 'mini_test' : 'practice',
+          format: classifyOutcomeFormat(chapter.id),
+          qkey: solveKey(chapter.id, currentQuestion.id),
+          answered: judgedSubs.length,
+          correct: judgedSubs.length - wrong.length,
+          timeSec: timeUsed,
+          timedOut: questionTimeLimit > 0 && timeUsed >= questionTimeLimit,
+          wrong,
+        });
+      }
+    } catch { /* 数えられなくても学習は止めない */ }
 
     if (onScored) {
       onScored(finalBreakdown, {

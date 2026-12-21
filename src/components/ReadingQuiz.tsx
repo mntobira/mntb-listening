@@ -6,6 +6,8 @@ import { play, primeAudio } from '../battle/ui/feedback';
 import { recordVocabActivity } from '../battle/data/growthStore';
 import { trackEvent } from '../utils/analytics';
 import { recordOutcomeAttempts } from '../utils/learningOutcomes';
+import { recordSolve, recordQuizLifecycle, solveKey } from '../utils/solveStats';
+import { useExplanationReadTimer } from '../hooks/useExplanationReadTimer';
 import { schedulePush } from '../utils/studySync';
 import { safeGetItem } from '../utils/safeLocalStorage';
 import { safeSetItem } from '../utils/storageGuard';
@@ -38,6 +40,21 @@ const readLevel = (): ReadingLevel => { const n = Number(safeGetItem(LEVEL_KEY))
 const hasJa = (t: string) => /[ぁ-んァ-ン一-龥]/.test(t);
 const answerOf = (st: ReadingStep) => shuffledOptions(st.question).answerIndex;
 
+/** 解き方の記録：読解の正答数と、間違えたときに選んだ選択肢の番号（匿名・運営だけが見る） */
+function countReading(passageId: string, steps: ReadonlyArray<{ question: { id: string } }>, picks: ReadonlyArray<number | null>, results: ReadonlyArray<{ questionId: string; correct: boolean }>): void {
+  try {
+    recordSolve({
+      mode: 'reading', format: 'reading_comp', qkey: solveKey('reading', passageId),
+      answered: results.length, correct: results.filter((x) => x.correct).length,
+      wrong: results.filter((x) => !x.correct).map((x) => {
+        const j = steps.findIndex((st) => st.question.id === x.questionId);
+        const pick = j >= 0 ? picks[j] : null;
+        return { sub: x.questionId, ans: typeof pick === 'number' ? String(pick + 1) : '' };
+      }),
+    });
+  } catch { /* 数えられなくても演習は止めない */ }
+}
+
 export function ReadingQuiz({ uid }: { uid: string }) {
   const [level, setLevel] = useState<ReadingLevel>(readLevel);
   const [rec, setRec] = useState<ReadingRecord>(() => readReadingRecord(uid));
@@ -49,6 +66,8 @@ export function ReadingQuiz({ uid }: { uid: string }) {
   const sideRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { safeSetItem(LEVEL_KEY, String(level)); }, [level]);
+  // 解き方の記録：解説（pane=ex）を開いていた秒数
+  useExplanationReadTimer(phase.kind === 'play' && pane === 'ex', 'reading_comp');
   useEffect(() => { setRec(readReadingRecord(uid)); }, [uid]);
 
   const list = useMemo(() => passagesOf(level), [level]);
@@ -64,6 +83,7 @@ export function ReadingQuiz({ uid }: { uid: string }) {
     if (!qs.length) return;
     primeAudio();
     trackEvent('reading_start', { lv: passage.level });
+    recordQuizLifecycle('open', 'reading_comp');
     setLevel(passage.level);
     const steps = stepsOf(passage, qs);
     setPhase({ kind: 'play', passage, steps, i: 0, picks: steps.map(() => null) });
@@ -120,7 +140,9 @@ export function ReadingQuiz({ uid }: { uid: string }) {
     const quit = () => {
       // 途中でやめたときは「間違えた設問」だけ記録し、最高点は変えない
       const results = steps.flatMap((x, j) => picks[j] === null ? [] : [{ questionId: x.question.id, correct: picks[j] === answerOf(x) }]);
+      recordQuizLifecycle('quit', 'reading_comp');
       if (results.length) {
+        countReading(passage.id, steps, picks, results);
         const hadBest = Boolean(rec.best[passage.id]);
         try {
           recordOutcomeAttempts(
@@ -158,6 +180,8 @@ export function ReadingQuiz({ uid }: { uid: string }) {
       const all = picks as number[];
       const results = steps.map((x, j) => ({ questionId: x.question.id, correct: all[j] === answerOf(x) }));
       const full = steps.length === passage.questions.length;
+      recordQuizLifecycle('done', 'reading_comp');
+      countReading(passage.id, steps, all, results);
       const hadBest = Boolean(rec.best[passage.id]);
       try {
         recordOutcomeAttempts(

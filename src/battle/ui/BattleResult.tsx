@@ -55,6 +55,7 @@ import { BattleGrowthReward, type GrowthReward } from './BattleGrowthReward';
 import { BattleGrowthCard } from './BattleGrowthCard';
 import { recordLocalBattle } from '../data/localBattleLog';
 import { recordStudyLog } from '../../utils/studyLog';
+import { recordSolve } from '../../utils/solveStats';
 import { classifyOutcomeFormat, recordBattleFinished, recordBattleFollowup, recordOutcomeAttempts } from '../../utils/learningOutcomes';
 import { loadReviewList, reviewKeyOf } from '../../utils/reviewList';
 import { readSolvedMap } from '../../utils/progress';
@@ -319,6 +320,16 @@ export function BattleResult({
       const outcomeUid = auth.currentUser?.uid || 'guest';
       const bKey = matchKey || `${subject}-${questions[0]?.id ?? ''}-${result.me.score}`;
       recordBattleFinished(outcomeUid, bKey);
+      // 解き方の記録（匿名）：対戦での形式別の正答数
+      const byFmt = new Map<string, { n: number; ok: number }>();
+      for (const pq of result.me.perQuestion) {
+        const q = questions[pq.index];
+        const f = classifyOutcomeFormat(q?.chapterId || '', q?.subject || subject);
+        const cur = byFmt.get(f) || { n: 0, ok: 0 };
+        cur.n += 1; if (pq.correct) cur.ok += 1;
+        byFmt.set(f, cur);
+      }
+      byFmt.forEach((v, f) => recordSolve({ mode: 'battle', format: f, answered: v.n, correct: v.ok }));
       const solvedMap = readSolvedMap(outcomeUid);
       const revSet = new Set(loadReviewList(outcomeUid).map((r) => r.key));
       recordOutcomeAttempts(

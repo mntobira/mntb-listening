@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Headphones, Play, Pause, RotateCcw, Repeat2, FileText, ChevronDown } from 'lucide-react';
 import type { ListeningAudioTrack } from '../data/englishListeningQ1AProblems';
 import { ListeningEvidenceScript } from './ListeningEvidenceScript';
+import { recordListen } from '../utils/solveStats';
 import { useListeningPlayback } from './useListeningPlayback';
 import { hasRealAudio } from '../utils/listeningSpeech';
 
@@ -551,9 +552,10 @@ export function ListeningAudioPlayer({
                 <>
                   <button
                     type="button"
-                    onClick={() =>
-                      setOpenScriptId(openScriptId === track.subId ? null : track.subId)
-                    }
+                    onClick={() => {
+                      if (openScriptId !== track.subId) recordListen('script', true);
+                      setOpenScriptId(openScriptId === track.subId ? null : track.subId);
+                    }}
                     aria-expanded={openScriptId === track.subId}
                     aria-label={`${track.label} のスクリプトを${
                       openScriptId === track.subId ? '閉じる' : '開く'

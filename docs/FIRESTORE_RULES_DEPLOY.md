@@ -157,6 +157,10 @@ npx firebase deploy --only firestore:rules,firestore:indexes --project <プロ�
 
 ## 8. 次に反映が必要になるとき
 
+**2026-12-20 時点で未反映のはず**：`solve_sessions`（解き方の記録）のルールを新規追加し、`m` の上限は **150**。
+反映するまでアプリからの送信は拒否され、運営画面の「解き方」系タブは空になります（アプリは止まりません）。
+ルールの該当箇所は `firestore.rules` の `match /solve_sessions/{id}`（`match /user_data/{userId}` の直前）です。
+
 `firestore.rules` か `firestore.indexes.json` が変わったプルリクエストをマージしたら、
 手順 5〜6 をもう一度行います（手順 1〜2 は初回だけ）。
 

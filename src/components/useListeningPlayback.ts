@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ListeningAudioTrack } from '../data/englishListeningQ1AProblems';
 import { pauseAllAudio } from '../utils/audioElements';
+import { recordListen } from '../utils/solveStats';
 import {
   hasRealAudio,
   isSpeechSupported,
@@ -23,6 +24,8 @@ export function useListeningPlayback(list: ListeningAudioTrack[], { playOnce, is
   const [openScriptId, setOpenScriptId] = useState<string | null>(null);
   /** 「2回続けて再生」の残り回数。1 なら再生終了後にもう一度鳴らす */
   const repeatLeft = useRef(0);
+  /** 解き方の記録用：この画面で一度でも再生したトラック（2回目以降を「聞き返し」と数える） */
+  const playedOnce = useRef<Set<string>>(new Set());
   /** 再生速度（0.75 はゆっくり確認用） */
   const [rate, setRate] = useState(1);
   /**
@@ -77,6 +80,11 @@ export function useListeningPlayback(list: ListeningAudioTrack[], { playOnce, is
       if (!track) return;
       // 1回だけ再生：聞き終えた音源はもう鳴らさない（本番は1回読み）
       if (lockOnce && finishedIds.has(subId)) return;
+      // 解き方の記録：最初の再生か、聞き返しか（匿名・運営だけが見る）
+      if (!opts?.resumeIfPaused || !playedOnce.current.has(subId)) {
+        recordListen(playedOnce.current.has(subId) ? 'replay' : 'play', Boolean(isReview));
+      }
+      playedOnce.current.add(subId);
 
       // ---- MP3 が無い問題：ブラウザの音声合成で読み上げる ----
       if (!hasRealAudio(track)) {
@@ -129,7 +137,7 @@ export function useListeningPlayback(list: ListeningAudioTrack[], { playOnce, is
         setPlayingId(subId);
       }
     },
-    [rate, list, lockOnce, finishedIds],
+    [rate, list, lockOnce, finishedIds, isReview],
   );
 
   /** 再生位置（秒）を動かす。再生中ならそのままの位置から鳴らし続け、停止中なら位置だけ合わせて再生を始められるようにする。 */
@@ -137,6 +145,7 @@ export function useListeningPlayback(list: ListeningAudioTrack[], { playOnce, is
     const el = audioRefs.current[subId];
     if (!el) return;
     const clamped = Math.max(0, Number.isFinite(el.duration) && el.duration > 0 ? Math.min(sec, el.duration) : sec);
+    if (clamped < (Number.isFinite(el.currentTime) ? el.currentTime : 0) - 0.5) recordListen('seekback', isReview);
     el.currentTime = clamped;
     setProgressMap((prev) => ({
       ...prev,
@@ -145,7 +154,7 @@ export function useListeningPlayback(list: ListeningAudioTrack[], { playOnce, is
     if (autoPlay) {
       play(subId, false, { startFromSec: clamped });
     }
-  }, [play]);
+  }, [play, isReview]);
 
   const updateProgress = useCallback((subId: string, el: HTMLAudioElement | null) => {
     if (!el) return;
