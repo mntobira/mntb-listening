@@ -7,7 +7,7 @@
  * 集計は utils/adminAnalytics.ts、グラフ部品は AdminCharts.tsx、各タブの中身は AdminTabs.tsx。
  */
 import { useMemo, useState } from 'react';
-import { BarChart3, Clock, Gauge, Headphones, HeartPulse, Puzzle, RefreshCw, Sparkles, TrendingUp } from 'lucide-react';
+import { BarChart3, Clock, Gauge, Headphones, HeartPulse, Puzzle, RefreshCw, Sparkles, TrendingUp, UsersRound } from 'lucide-react';
 import { collection, getDocs, limit, orderBy, query } from '../utils/firestoreMetered';
 import { db } from '../firebase';
 import { USAGE_COLLECTION } from '../utils/analytics';
@@ -15,11 +15,13 @@ import { SOLVE_COLLECTION } from '../utils/solveStats';
 import type { SolveRow } from '../utils/solveStatsAnalytics';
 import { buildAdminAnalysis, DEFAULT_FILTER, FETCH_LIMIT, type AdminFilter, type AdminPlatform, type UsageInput } from '../utils/adminAnalytics';
 import { DISPLAY_FONT, Mascot, Segmented } from './AdminCharts';
+import { TendencyTab } from './AdminTendencyTab';
+import { buildLearningTendency } from '../utils/learningTendency';
 import { FormatTab, KeepTab, ListenTab, QuestionTab, ScreenTab, SummaryTab, TimeTab } from './AdminTabs';
 
-type Tab = 'summary' | 'keep' | 'time' | 'format' | 'question' | 'listen' | 'screen';
+type Tab = 'summary' | 'tendency' | 'keep' | 'time' | 'format' | 'question' | 'listen' | 'screen';
 const TABS: Array<{ id: Tab; label: string; icon: typeof Gauge }> = [
-  { id: 'summary', label: 'まとめ', icon: Sparkles }, { id: 'keep', label: '継続', icon: TrendingUp }, { id: 'time', label: '時間帯', icon: Clock },
+  { id: 'summary', label: 'まとめ', icon: Sparkles }, { id: 'tendency', label: '学習傾向', icon: UsersRound }, { id: 'keep', label: '継続', icon: TrendingUp }, { id: 'time', label: '時間帯', icon: Clock },
   { id: 'format', label: '形式', icon: Gauge }, { id: 'question', label: '問題', icon: Puzzle }, { id: 'listen', label: '聞き方', icon: Headphones }, { id: 'screen', label: '画面・端末', icon: HeartPulse },
 ];
 
@@ -56,6 +58,7 @@ export function LearningDataAdminPanel() {
   };
 
   const a = useMemo(() => (usage && solve ? buildAdminAnalysis(usage, solve, filter) : null), [usage, solve, filter]);
+  const tend = useMemo(() => (usage && solve ? buildLearningTendency(usage, solve, filter) : null), [usage, solve, filter]);
   const time = loadedAt ? new Date(loadedAt).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) : '';
 
   return (
@@ -86,7 +89,7 @@ export function LearningDataAdminPanel() {
             <p className="text-xs text-[#5A6573]">この条件の利用 {a.usageCount}回・解き方 {a.solveCount}回ぶん。</p>
           </div>
 
-          <div role="tablist" aria-label="データの種類" className="-mx-1 grid grid-cols-4 gap-1.5 px-1 sm:grid-cols-7">
+          <div role="tablist" aria-label="データの種類" className="-mx-1 grid grid-cols-4 gap-1.5 px-1">
             {TABS.map((t) => {
               const Icon = t.icon; const on = tab === t.id;
               return (
@@ -99,6 +102,7 @@ export function LearningDataAdminPanel() {
           </div>
 
           {tab === 'summary' && <SummaryTab a={a} />}
+          {tab === 'tendency' && tend && <TendencyTab t={tend} />}
           {tab === 'keep' && <KeepTab a={a} />}
           {tab === 'time' && <TimeTab a={a} />}
           {tab === 'format' && <FormatTab a={a} />}
