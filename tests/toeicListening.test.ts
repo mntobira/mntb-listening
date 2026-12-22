@@ -431,7 +431,8 @@ describe('TOEIC Part 1：マナトビリスニング第2問と同じ画面で解
   });
 
   it('収録済みMP3があるトラックだけ audioUrl が付く（無ければ読み上げで代用）', () => {
-    expect(toeicP1AudioUrl('tpl_r01_p1_q1')).toBeUndefined();
+    expect(toeicP1AudioUrl('tpl_r01_p1_q1')).toMatch(/^\/audio\/toeic_listening\/tpl_r01_p1_q1\.mp3/);
+    expect(toeicP1AudioUrl('tpl_r99_p1_q1')).toBeUndefined();
     expect(toeicP1AudioUrl('tpl_r01_p2_q1')).toMatch(/^\/audio\/toeic_listening\/tpl_r01_p2_q1\.mp3/);
     p1.flatMap((p) => p.audioTracks ?? []).forEach((t) => {
       expect(t.turns?.length).toBe(4);

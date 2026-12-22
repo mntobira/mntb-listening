@@ -29,8 +29,8 @@ from reportlab.pdfgen import canvas  # noqa: E402
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 OUT_DIR = os.path.join(ROOT, 'docs/toeic_listening_part1')
 MANIFEST = os.path.join(OUT_DIR, 'manifest_part1.json')
-IMG_PDF = os.path.join(OUT_DIR, 'Part1_画像プロンプト_全90枚.pdf')
-AUD_PDF = os.path.join(OUT_DIR, 'Part1_音声プロンプト_ElevenLabs_全90本.pdf')
+IMG_PDF = os.path.join(OUT_DIR, '更新版_Part1_画像プロンプト_全90枚.pdf')
+AUD_PDF = os.path.join(OUT_DIR, '更新版_Part1_音声プロンプト_ElevenLabs_全90本.pdf')
 
 FONT = 8.8
 LEAD = FONT * 1.38
@@ -40,6 +40,8 @@ TAG_COLOR = colors.HexColor('#B45309')
 SPK = {
     '女1': ('Woman 1', colors.HexColor('#BE185D'), colors.HexColor('#FCE7F3')),
     '男1': ('Man 1', colors.HexColor('#1D4ED8'), colors.HexColor('#DBEAFE')),
+    '女2': ('Woman 2', colors.HexColor('#7E22CE'), colors.HexColor('#F3E8FF')),
+    '男2': ('Man 2', colors.HexColor('#047857'), colors.HexColor('#D1FAE5')),
 }
 TRADEMARK = '※ TOEIC is a registered trademark of ETS. This product is not endorsed or approved by ETS.'
 
@@ -188,7 +190,9 @@ def render_img(total: int, buf, entries: list[dict]) -> int:
         '■ 3. 作ったあとの確認（大事）',
         '・「写真の内容」（枠の上の日本語）と食い違っていないか、1枚ずつ見てください。特に次の3点です。',
         '　① 人数・性別・持っている物が合っているか　② 描写の根拠になる動作や位置がはっきり見えるか　③ 誤答の英文が当てはまってしまう物（余計な物・人）が写っていないか',
-        '・食い違っているときは、同じプロンプトで作り直すか、「写真の内容」に合わせて足し引きしてください。',
+        '・食い違っているときは作り直してください。誤答の英文が1つでも当てはまる写真は使いません。',
+        '・枠の Important: 以降は、答えが2つにならないための指定です。削らずに貼ってください。',
+        '・更新版で誤答を変えました。すでにある10枚（第1回の6枚と第2回の問1〜4）は、新しい誤答が当てはまらない内容にしてあります。',
         '■ 4. アプリへの入れ方',
         '・作った .jpg を次のフォルダに入れるだけです：　public/toeic_listening_p1/',
         '・写真がまだ無い問題には「写真は準備中です」の枠が出ます。そのため、できた分から順に入れても大丈夫です。',
@@ -264,10 +268,11 @@ def render_aud(total: int, buf, entries: list[dict]) -> int:
     y = cover_band(c, '音声プロンプト　TOEIC リスニング Part 1', '写真描写 全15回 × 6問 ＝ 90ファイル（ElevenLabs Eleven v4 ／ 1問＝1ファイル・ナレーター1人）')
     y -= 0
     c.setFillColor(NAVY)
-    mdraw(c, ML, y, '■ 1. 声の割り当て（先に2つの声を決めて、お気に入り登録しておく）', 10.8)
+    mdraw(c, ML, y, '■ 1. 声の割り当て（先に4つの声を決めて、お気に入り登録しておく）', 10.8)
     y -= 4 * mm
     rh = 10.5 * mm
-    for spk, gender, use in [('女1', '女性', 'Part 1 のナレーター（女性の問題。全90問のうち45問）'), ('男1', '男性', 'Part 1 のナレーター（男性の問題。全90問のうち45問）')]:
+    counts = {k: sum(e['speaker'] == k for e in entries) for k in SPK}
+    for spk, gender, use in [(k, g, f'{a}。全90問のうち{counts[k]}問') for k, g, a in [('女1', '女性', 'アメリカ英語'), ('女2', '女性', 'イギリス英語'), ('男1', '男性', 'カナダ英語'), ('男2', '男性', 'オーストラリア英語')]]:
         label, dark, light = SPK[spk]
         c.setFillColor(light)
         c.setStrokeColor(dark)
@@ -287,13 +292,16 @@ def render_aud(total: int, buf, entries: list[dict]) -> int:
         y -= rh + 1.6 * mm
     y = cover_notes(c, y - 1.5 * mm, [
         '■ 2. 録り方',
-        '・ElevenLabs の通常の読み上げ（Text to Speech）で、モデルは Eleven v4。各問の「話者」（男1 または 女1）の声を選び、点線枠の中をまるごと貼り付けて生成します。',
-        '・1問＝1ファイル。見出しのファイル名（例 tpl_r01_p1_q1.mp3）で保存してください。話者チップ（男1・女1）と枠の外の「正解」は目印なので、コピーしません。',
+        '・ElevenLabs の通常の読み上げ（Text to Speech）で、モデルは Eleven v4。各問の「話者」（女1・女2・男1・男2）の声を選び、点線枠の中をまるごと貼り付けて生成します。',
+        '・1問＝1ファイル。見出しのファイル名（例 tpl_r01_p1_q1.mp3）で保存してください。話者チップ（女1・女2・男1・男2）と枠の外の「正解」は目印なので、コピーしません。',
         '■ 3. 台本の読み方（v4 向け）',
-        '・形は「Number 1. [long pause] A. … [pause] B. … [pause] C. … [pause] D. …」です。[pause] は短い間、[long pause] は長い間（色付きの文字）。v4 は SSML の <break> を読まないため、この書き方です。',
+        '・形は「Number 1. Look at the picture marked number 1 in your test book. [long pause] A. … [pause] B. … [pause] C. … [pause] D. …」です。[pause] は短い間、[long pause] は長い間（色付きの文字）。v4 は SSML の <break> を読まないため、この書き方です。',
         '・選択肢の記号（A〜D）の順番は、アプリの正解位置どおりに並べてあります。台本の順番を入れ替えないでください（採点が合わなくなります）。',
         '・聞き取りやすさは Stability を高め（目安 0.7〜0.8）にして、90本で揃えてください。同じ原稿でも毎回少し違う読みになるので、2〜3テイク聞いて、いちばん聞き取りやすいものを採用してください。',
         '・タグが声に出して読まれてしまったときは、その行だけ作り直してください。間の長さは録音後に編集ソフトで調整できます。',
+        '・発音は声で決まります。ElevenLabs の声の一覧で accent が American / British / Canadian / Australian の声を選んでください。速さは全員 1.0 で揃え、大げさな感情を付けず、4つの文を同じ調子で読ませます（正解だけ強調されるとばれます）。',
+        '・採用前の確認：is being と has been、数（a / some）が聞き分けられるか。抜けや読み間違いがあれば作り直します。',
+        '・以前の版の台本で録った音声がある場合は、選択肢が変わったので録り直してください。',
         '■ 4. アプリへの取り込み',
         '・録った .mp3 を1つのフォルダに入れて次を1行実行：　python3 scripts/toeic-listening-audio/import_mp3.py <MP3のフォルダ>',
         '・public/audio/toeic_listening/ にコピーされ、index.json が自動で更新されます。1回分ずつ追加しても動きます。録音前は、アプリが端末の音声読み上げで代わりに読みます。',
