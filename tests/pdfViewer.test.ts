@@ -80,7 +80,9 @@ describe('PDF ビューの「もどる」と印刷（2026-10-21）', () => {
     expect(share).not.toContain("window.open(url, '_blank')");
     expect(share).toContain('closePdf();');
     expect(share).toContain('URL.createObjectURL(await fetchPdf(url))');
-    expect(share).toContain('a.href = blobUrl');
+    expect(share).toContain('directDownload(blobUrl, fileName)');
+    // #253：Blob の取得に失敗したら、同じサイト内の PDF を直接ダウンロードする
+    expect(share).toContain('directDownload(url, fileName)');
     const collection = readFileSync('src/components/MyCollection.tsx', 'utf8');
     expect(collection).not.toContain('catch(() => openPdf(print.file, print.label))');
     expect(collection).not.toContain('PDFを開く');
