@@ -120,7 +120,7 @@ describe('ホームのプレゼント画面（初回だけ・2回目以降はお
     const home = readFileSync('src/components/Home.tsx', 'utf8');
     expect(home).toContain('kyotsu2027PresentDue()');
     expect(home).toContain('markKyotsu2027PresentSeen()');
-    expect(home).toContain("onGrowth('prints')");
+    expect(home).toContain("onGrowth('prints-kyotsu')");
     expect(readFileSync('src/components/UpdateNoticeModal.tsx', 'utf8')).toContain('data-notice-action="present_kyotsu2027"');
   });
 });

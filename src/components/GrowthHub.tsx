@@ -14,7 +14,7 @@ import { BattleMissions } from '../battle/ui/BattleMissions';
 import { BattleProfile } from '../battle/ui/BattleProfile';
 import './growth-hub.css';
 import { KineticText } from '../motion';
-export type GrowthPage = 'overview' | 'gacha' | 'gacha-shop' | 'outfit' | 'prints' | 'rewards' | 'badges' | 'stats' | 'missions' | 'rush' | 'log' | 'log-new' | 'profile-edit';
+export type GrowthPage = 'overview' | 'gacha' | 'gacha-shop' | 'outfit' | 'prints' | 'prints-kyotsu' | 'rewards' | 'badges' | 'stats' | 'missions' | 'rush' | 'log' | 'log-new' | 'profile-edit';
 export function GrowthHub({ page, onPage, onBack, onBattle, onReview, onRanking, defaultSubject, onStudy, onFoundation, onRetry, onOpenFriends }: {
   page: GrowthPage; onPage: (page: GrowthPage) => void; onBack: () => void;
   /** ミッションの行き先：演習する（教科選び）／英単語の4択・単語帳 */
@@ -59,13 +59,13 @@ export function GrowthHub({ page, onPage, onBack, onBattle, onReview, onRanking,
   return <section className="mana-hub mypage-hub" data-mypage>
     <header className="mana-hub-header"><h1><KineticText text="マイページ" /></h1></header>
     {/* ショップはガチャ欄から入る独立画面。マイページには置かない。 */}
-    <nav className="mypage-tabs" aria-label="マイページメニュー">{/* B9：「記録」→「カレンダー」。中身（日付を押して比べる）がひと目でわかる名前とアイコン */}{([['overview','マイページ',UserRound],['log','カレンダー',CalendarDays],['outfit','きせかえ',Shirt],['badges','称号',Award],['prints','マイPDF',FileText]] as const).map(([id,label,Icon]) => <button type="button" key={id} data-tab={id} aria-current={activePage === id || (id === 'log' && activePage === 'log-new') || (id === 'overview' && activePage === 'profile-edit') ? 'page' : undefined} onClick={()=>openTab(id)}><Icon size={16} aria-hidden="true" /><span>{label}</span></button>)}</nav>
+    <nav className="mypage-tabs" aria-label="マイページメニュー">{/* B9：「記録」→「カレンダー」。中身（日付を押して比べる）がひと目でわかる名前とアイコン */}{([['overview','マイページ',UserRound],['log','カレンダー',CalendarDays],['outfit','きせかえ',Shirt],['badges','称号',Award],['prints','マイPDF',FileText]] as const).map(([id,label,Icon]) => <button type="button" key={id} data-tab={id} aria-current={activePage === id || (id === 'prints' && activePage === 'prints-kyotsu') || (id === 'log' && activePage === 'log-new') || (id === 'overview' && activePage === 'profile-edit') ? 'page' : undefined} onClick={()=>openTab(id)}><Icon size={16} aria-hidden="true" /><span>{label}</span></button>)}</nav>
     <div className="mypage-body">
     {page === 'overview' ? <main className="mypage-overview" data-mypage-overview>
       {/* 2026-10-28 A1/A3：とびら君・Lv・コインのカードは「今日の勉強記録」カードにまとめた（別カードはなくした） */}
       <MyStudyCard onEdit={() => onPage('profile-edit')} />
       {/* 「レベルで手に入るもの」はミッションの中へ移した（マイページをスクロールなしで1画面に収める・2026-10-05） */}
-    </main> : activePage === 'outfit' || activePage === 'prints' || activePage === 'rewards' ? <MyCollection key={`${uid}:${activePage}:${outfitKind}`} view={activePage === 'outfit' || activePage === 'rewards' ? 'owned' : activePage} initialKind={activePage === 'outfit' ? outfitKind : 'all'} onGacha={()=>onPage('gacha')}/>
+    </main> : activePage === 'outfit' || activePage === 'prints' || activePage === 'prints-kyotsu' || activePage === 'rewards' ? <MyCollection key={`${uid}:${activePage}:${outfitKind}`} view={activePage === 'outfit' || activePage === 'rewards' ? 'owned' : 'prints'} initialKind={activePage === 'outfit' ? outfitKind : 'all'} initialShelf={activePage === 'prints-kyotsu' ? 'kyotsu' : 'all'} onGacha={()=>onPage('gacha')}/>
     : activePage === 'profile-edit' ? <main className="mypage-overview mypage-profile-edit" data-mypage-profile-edit>
       <div className="profile-standalone-head"><button type="button" onClick={() => onPage('overview')} aria-label="マイページにもどる">←</button><h2>プロフィールを編集</h2></div>
       <MyProfileCard />
