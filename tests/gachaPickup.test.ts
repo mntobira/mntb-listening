@@ -66,11 +66,11 @@ describe('ピックアップ一覧の整理（2026-11-04：PDF が増えても�
   });
 });
 
-describe('F5 第1回の共通テスト予想問題は全文を見られる', () => {
-  it('第1回（リーディング・リスニング）だけが全文を見られる対象', async () => {
+describe('F5 第1回・第2回の共通テスト予想問題は全文を見られる', () => {
+  it('第1回・第2回（リーディング・リスニング）だけが全文を見られる対象', async () => {
     const { KYOTSU_FREE_FULL_IDS, isFreeFullPrint } = await import('../src/data/kyotsuMockPrints');
-    expect([...KYOTSU_FREE_FULL_IDS]).toEqual(['print_lr_kyotsu_r_1', 'print_lr_kyotsu_l_1']);
-    expect(isFreeFullPrint('print_lr_kyotsu_r_2')).toBe(false);
+    expect([...KYOTSU_FREE_FULL_IDS]).toEqual(['print_lr_kyotsu_r_1', 'print_lr_kyotsu_l_1', 'print_lr_kyotsu_r_2', 'print_lr_kyotsu_l_2']);
+    expect(isFreeFullPrint('print_lr_kyotsu_r_3')).toBe(false);
     for (const id of KYOTSU_FREE_FULL_IDS) expect(existsSync(`public${printOf(id)!.file}`), id).toBe(true);
   });
   it('バナーのピックアップは毎週、第1回が LR の先頭に固定される', async () => {

@@ -1,3 +1,4 @@
+import { ChoiceJa } from '../../features/listeningTranslation/ChoiceJa';
 import React from 'react';
 import { BookOpen, CheckCircle2, ChevronDown, Circle, KeyRound, XCircle } from 'lucide-react';
 import { formatText } from '../../utils/textFormatter';
@@ -86,7 +87,7 @@ export function ListeningCompactAnswers({
                                                   <li key={opt + oi} className={`lx-choice${pic ? ' has-pic' : ''}`} data-tone={tone} data-mine={isMine || undefined}>
                                                     {pic && <span className="lx-choice-pic" role="img" aria-label={`${mark || opt} のイラスト`} style={pic} />}
                                                     <span className="lx-choice-mark">{mark ? `${mark} ` : ''}{formatText(opt, [], { prose: isEnglishChapter, noMath })}</span>
-                                                    {body && <span className="lx-choice-text">{formatText(body, [], { prose: true, noMath })}</span>}
+                                                    {body && <span className="lx-choice-text">{formatText(body, [], { prose: true, noMath })}<ChoiceJa text={body} /></span>}
                                                     {(isRight || isMine) && (
                                                       <span className="lx-choice-tag">{isRight && isMine ? 'あなた・正解' : isRight ? '正解' : 'あなた'}</span>
                                                     )}

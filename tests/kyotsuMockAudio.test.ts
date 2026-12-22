@@ -32,7 +32,8 @@ describe('共通テスト予想問題 リスニング音声（第1〜5回）', (
   it('2027年完全予想：24トラック・ファイル名は kyotsu_l6_q…・通し音声あり・マイPDFで聞ける', async () => {
     const ts = KYOTSU_MOCK_AUDIO.print_kyotsu2027_l;
     expect(ts.map((t) => t.q)).toEqual(tracks.map((t) => t.q));
-    expect(ts.map((t) => t.part)).toEqual(tracks.map((t) => t.part));
+    // 2027年版は作り直し前の構成（第1問B＝問5〜7）のまま。第1〜5回は本番どおり問5〜8
+    expect(ts.map((t) => t.part)).toEqual(tracks.map((t) => (t.q === '08' ? '第2問' : t.part)));
     for (const t of ts) expect(t.file).toMatch(/^\/prints\/kyotsu_assets\/audio\/kyotsu_l6_q[\d-]+\.mp3$/);
     const { kyotsuFullAudioOf } = await import('../src/data/kyotsuMockAudio');
     expect(kyotsuFullAudioOf('print_kyotsu2027_l')).toBe('/prints/kyotsu_assets/full/kyotsu_l6_full.mp3');
@@ -84,11 +85,11 @@ describe('F8（2026-11-04）通し音声と QR', () => {
     expect(kyotsuFullAudioOf('print_lr_kyotsu_r_1')).toBeNull();
     expect(readFileSync('src/components/gacha/KyotsuAudioPlayer.tsx', 'utf8')).toContain('通しで聞く');
   });
-  it.skipIf(!ffprobe)('通し音声は本番と同じくらいの長さ（15〜22分）', () => {
+  it.skipIf(!ffprobe)('通し音声は本番と同じくらいの長さ（26〜31分。本番 R8 は約29分）', () => {
     for (const n of [1, 2, 3, 4, 5]) {
       const sec = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', `public/prints/kyotsu_assets/full/kyotsu_l${n}_full.mp3`]).toString());
-      expect(sec).toBeGreaterThan(15 * 60);
-      expect(sec).toBeLessThan(22 * 60);
+      expect(sec).toBeGreaterThan(26 * 60);
+      expect(sec).toBeLessThan(31 * 60);
     }
   });
   it('PDF の表紙に QR の案内がある（音声なしの注意書きは消した）', () => {

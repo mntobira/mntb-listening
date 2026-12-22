@@ -16,13 +16,14 @@
 .kp-gift { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--mt-r-pill); background: var(--mt-accent-soft); color: var(--mt-accent-ink); }
 .kp-head h2 { margin: 0; font-family: var(--mt-font-display); font-size: 20px; line-height: 1.25; color: var(--mt-ink-warm); }
 .kp-head p { margin: 0; font-size: 13px; font-weight: 700; color: var(--mt-brand); }
-.kp-covers { display: flex; justify-content: center; gap: var(--mt-s4); margin: 0; padding: 0; list-style: none; }
+.kp-covers { display: flex; justify-content: center; gap: var(--mt-s3); margin: 0; padding: 0; list-style: none; }
 .kp-covers li { display: grid; justify-items: center; gap: 2px; min-width: 0; }
-.kp-covers img { display: block; width: min(30vw, 112px); height: auto; aspect-ratio: 360 / 510; border: 1px solid var(--mt-line-strong); border-radius: var(--mt-r-sm); box-shadow: var(--mt-shadow-1); background: var(--mt-surface-2); }
+.kp-covers img { display: block; width: min(25vw, 96px); height: auto; aspect-ratio: 360 / 510; border: 1px solid var(--mt-line-strong); border-radius: var(--mt-r-sm); box-shadow: var(--mt-shadow-1); background: var(--mt-surface-2); }
 .kp-covers strong { font-size: 13px; line-height: 1.3; }
 .kp-covers small { font-size: 12px; line-height: 1.3; color: var(--mt-ink-3); }
 .kp-body { display: grid; gap: var(--mt-s2); min-width: 0; }
 .kp-lead { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.5; }
+.kp-apology { margin: 0; font-size: 13px; font-weight: 800; line-height: 1.45; color: var(--mt-accent-ink); }
 .kp-note, .kp-hint { margin: 0; font-size: 12px; line-height: 1.45; color: var(--mt-ink-3); }
 .kp-actions { display: grid; gap: var(--mt-s2); }
 .kp-primary, .kp-secondary {

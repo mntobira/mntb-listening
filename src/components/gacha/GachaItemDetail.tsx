@@ -93,11 +93,11 @@ export function GachaItemDetail({ dialog, item, progress, pool = DEFAULT_GACHA_P
         {sample && <p className="gacha-detail-audio"><span>試し聞き（{sample.label}）</span><audio controls preload="none" src={sample.file} /></p>}
         {item && print && isFreeFullPrint(item.id) && (
           <button type="button" className="mt-btn mt-btn-gold mt-btn-block gacha-detail-full" data-gacha-free-open={item.id} onClick={() => openFullPrint(item.id, dialog)}>
-            第1回は無料｜ここを押して全文を見る（{print.pages}ページ）
+            第1・2回は無料｜ここを押して全文を見る（{print.pages}ページ）
           </button>
         )}
         {nijiUniv && <p className="gacha-detail-disclaimer" data-niji-disclaimer>※ {nijiDisclaimerFor(nijiUniv.name)}</p>}
-        <p className="gacha-detail-note">{isFreeFullPrint(item.id) ? '第1回は全文を見られます。見終わったら「‹ もどる」でこの画面に戻ります。' : pages.length ? '見られるのは一部の上半分だけ。全部はガチャで当てると「マイPDF」で保存できます。' : print ? 'ガチャで当てると「マイPDF」で保存できます。' : 'ガチャで当てると、とびら君に装備できます。'}</p>
+        <p className="gacha-detail-note">{isFreeFullPrint(item.id) ? '第1回・第2回は全文を見られます。見終わったら「‹ もどる」でこの画面に戻ります。' : pages.length ? '見られるのは一部の上半分だけ。全部はガチャで当てると「マイPDF」で保存できます。' : print ? 'ガチャで当てると「マイPDF」で保存できます。' : 'ガチャで当てると、とびら君に装備できます。'}</p>
       </div>}
     </dialog>
   );

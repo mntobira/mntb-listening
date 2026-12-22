@@ -4,7 +4,7 @@
  * This is deliberately not an anti-cheat boundary: local cosmetics never affect online ratings.
  */
 import { auth } from '../../firebase';
-import { KYOTSU_2027_GRANT_RECEIPT, KYOTSU_2027_IDS, KYOTSU_2027_PRESENT_SEEN_RECEIPT } from '../../data/kyotsu2027Prints';
+import { KYOTSU_2027_GRANT_RECEIPT, KYOTSU_2027_PRESENT_SEEN_RECEIPT, KYOTSU_PRESENT_IDS } from '../../data/kyotsu2027Prints';
 import { safeLocalStorage } from '../../utils/safeLocalStorage';
 import { USER_DATA_SYNCED_EVENT } from '../../utils/userDataSyncEvent';
 import { applyHolesFilled, applyLoginWithBonus, applyMatchToProgress, applyRushResult, applyStudySolved,
@@ -389,7 +389,7 @@ export async function importLeagueReward(rewardId: string, itemId: string | null
   }, expectedUid);
 }
 /**
- * 2027年1月 共通テスト 完全予想問題（リーディング・リスニング）を、アプリを開いた全員に1回だけ配る。
+ * 予想問題3年分（2027予想・第1回・第2回のリーディング・リスニング）を、アプリを開いた全員に1回だけ配る。
  *   受け取り済みの印（receipt）が同期でほかの端末にも渡るので、端末をまたいでも二重には配らない。
  *   マイPDF に入るだけ（コイン・ガチャ回数には触らない）。壊れた保存データは mutate が上書きしない。
  *   返り値：今回はじめて配ったら true、すでに配布済み／保存できなかったら false。
@@ -398,20 +398,20 @@ export async function grantKyotsu2027(expectedUid = scope()): Promise<boolean> {
   const out = await mutate((p, _today, seen) => {
     if (seen.has(KYOTSU_2027_GRANT_RECEIPT)) return { next: p, extra: false };
     seen.add(KYOTSU_2027_GRANT_RECEIPT);
-    const missing = KYOTSU_2027_IDS.filter((id) => !p.owned.includes(id));
+    const missing = KYOTSU_PRESENT_IDS.filter((id) => !p.owned.includes(id));
     return { next: missing.length ? { ...p, owned: [...p.owned, ...missing] } : p, extra: true };
   }, expectedUid);
   return out?.extra === true;
 }
 /**
  * ホームで「プレゼントが届きました」の画面を出してよいか。
- *   完全予想問題が2つともマイPDFにあり、まだこの画面を見せていないときだけ true。
+ *   配る6冊がすべてマイPDFにあり、まだこの画面を見せていないときだけ true。
  *   （配布前・読めない／壊れた保存データのときは false ＝出さない）
  */
 export function kyotsu2027PresentDue(): boolean {
   try {
     const { progress, receipts } = read(scope());
-    return KYOTSU_2027_IDS.every((id) => progress.owned.includes(id)) && !receipts.includes(KYOTSU_2027_PRESENT_SEEN_RECEIPT);
+    return KYOTSU_PRESENT_IDS.every((id) => progress.owned.includes(id)) && !receipts.includes(KYOTSU_2027_PRESENT_SEEN_RECEIPT);
   } catch { return false; }
 }
 /** プレゼント画面を見せた印をつける（2回目以降はお知らせから開く）。つけられたら true */

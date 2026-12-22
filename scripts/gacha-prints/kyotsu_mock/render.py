@@ -87,7 +87,7 @@ def use_real_layout():
         'dai': S('dai', font=FB, fontSize=14, leading=19),
         'ja': S('ja', fontSize=9.4, leading=16),
         'jas': S('jas', fontSize=8.6, leading=13),
-        'en': S('en', font='EN', fontSize=9.8, leading=19, alignment=4, firstLineIndent=10),
+        'en': S('en', font='EN', fontSize=9.8, leading=17.6, alignment=4, firstLineIndent=10),
         'enl': S('enl', font='EN', fontSize=9.8, leading=16),
         'enc': S('enc', font='EN', fontSize=9.8, leading=16, alignment=1),
         'ens': S('ens', font='EN', fontSize=8.8, leading=12.5),
@@ -308,6 +308,70 @@ def fig_pics(items, per_row=2, height=None):
     return t
 
 
+def _owl(d, x, y, w, h, body='round', eyes='large', feathers=False, cutout=True):
+    """紙ランタンのふくろうを線画で描く（白黒）。x,y,w,h は枠の内側（左下原点）。
+    body: 'round'（丸い体）/'tall'（細長い体）  eyes: 'large'/'small'  feathers: 小さな羽の模様の有無"""
+    from reportlab.graphics.shapes import Ellipse, Polygon, Circle, Path as GPath
+    cx = x + w / 2
+    top = y + h * 0.92; base = y + h * 0.10
+    bw = w * (0.46 if body == 'round' else 0.30)       # 体の半幅
+    bh = (top - base) / 2 * (0.86 if body == 'round' else 1.0)
+    cy = (top + base) / 2 - (0 if body == 'tall' else h * 0.02)
+    lw = 1.3
+    # 耳（三角）
+    for sgn in (-1, 1):
+        d.add(Polygon([cx + sgn * bw * 0.80, cy + bh * 0.78, cx + sgn * bw * 0.98, cy + bh * 1.12, cx + sgn * bw * 0.38, cy + bh * 0.95],
+                      fillColor=colors.white, strokeColor=BLACK, strokeWidth=lw))
+    d.add(Ellipse(cx, cy, bw, bh, fillColor=colors.white, strokeColor=BLACK, strokeWidth=lw))
+    # 目
+    er = bw * (0.36 if eyes == 'large' else 0.17)
+    ey = cy + bh * 0.28
+    for sgn in (-1, 1):
+        ex = cx + sgn * bw * 0.46
+        d.add(Circle(ex, ey, er, fillColor=colors.white, strokeColor=BLACK, strokeWidth=lw))
+        d.add(Circle(ex, ey, er * 0.45, fillColor=BLACK, strokeColor=BLACK, strokeWidth=0.4))
+    # くちばし
+    d.add(Polygon([cx - bw * 0.09, ey - er * 0.9, cx + bw * 0.09, ey - er * 0.9, cx, ey - er * 1.9],
+                  fillColor=colors.white, strokeColor=BLACK, strokeWidth=lw))
+    # 羽の模様（小さな U 字を段にして並べる）
+    if feathers:
+        rows = 4
+        for r in range(rows):
+            fy = cy - bh * (0.02 + r * 0.24)
+            half = bw * (0.78 - r * 0.10)
+            n = 4 if r % 2 == 0 else 3
+            for k in range(n):
+                fx = cx - half + (2 * half) * (k + (0.5 if n == 3 else 0.5)) / n if False else cx - half * (n - 1) / n + (2 * half * (n - 1) / n) * k / max(1, n - 1)
+                fw = bw * 0.13
+                pth = GPath(strokeColor=BLACK, strokeWidth=0.9, fillColor=None)
+                pth.moveTo(fx - fw, fy); pth.curveTo(fx - fw, fy - fw * 1.6, fx + fw, fy - fw * 1.6, fx + fw, fy)
+                d.add(pth)
+    # 足元の台
+    d.add(Line(cx - bw * 0.8, base - 2, cx + bw * 0.8, base - 2, strokeColor=BLACK, strokeWidth=1.6))
+
+
+def fig_drawn(kind, specs, per_row=4, height=36 * mm):
+    """文章カードの代わりに本物の絵を描く選択肢。①〜④ は絵の下中央（本番と同じ）。
+    kind='owl' … specs は _owl のキーワード引数の辞書のリスト"""
+    from reportlab.graphics.shapes import Drawing as _D
+    n = len(specs)
+    per_row = max(1, min(per_row, n))
+    cw = W / per_row
+    ph = height
+    lab = 16
+    rows = (n + per_row - 1) // per_row
+    d = _D(W, rows * (ph + lab))
+    for i, sp in enumerate(specs):
+        col, row = i % per_row, i // per_row
+        x = col * cw + 3
+        y = (rows - 1 - row) * (ph + lab) + lab
+        d.add(Rect(x, y, cw - 6, ph - 2, fillColor=colors.white, strokeColor=BLACK, strokeWidth=0.6))
+        if kind == 'owl':
+            _owl(d, x + 4, y + 3, cw - 14, ph - 8, **sp)
+        d.add(String(x + (cw - 6) / 2, y - 13, MARKS[i], fontName='JM', fontSize=12, textAnchor='middle'))
+    return d
+
+
 IMG_DIR = Path(__file__).resolve().parent / 'assets' / 'img'
 from reportlab.platypus import Flowable  # noqa: E402
 
@@ -353,16 +417,17 @@ def _panels(im):
 class ImgFig(Flowable):
     """取り込んだイラスト（白黒）。
     - 単独の図：marks=[(x%, y%, r%, '①')] … 絵に描かれた空の丸（点線）を白で消し、同じ位置・同じ大きさで丸数字を入れる
-    - 4枚組（quad=True）：2×2の画像を切り分けて横一列に並べ、本番と同じく各絵の下中央に①〜④（caps があれば番号の右に文字）"""
+    - 4枚組（quad=True）：2×2の画像を切り分けて並べ直し（リスニングは cols=2 で2×2）、本番と同じく各絵の下中央に①〜④（caps があれば番号の右に文字）"""
 
-    def __init__(self, name, width, marks=None, quad=False, caps=None, cols=4, pratio=2 / 3):
+    def __init__(self, name, width, marks=None, quad=False, caps=None, cols=4, pratio=2 / 3, cross=False):
         super().__init__()
         from PIL import Image as _I
         self.path = str(IMG_DIR / f'{name}.jpg')
         w, h = _I.open(self.path).size
         self.w = width; self.h = width * h / w
         self.marks = marks or []; self.quad = quad; self.caps = caps; self.cols = cols; self.pratio = pratio
-        self.labH = 16 if quad else 0
+        self.cross = cross
+        self.labH = 16 if quad and not cross else 0
         self.hAlign = 'CENTER'
 
     def wrap(self, aw, ah):
@@ -405,7 +470,15 @@ class ImgFig(Flowable):
         for i in range(4):
             col, row = i % n, i // n
             crop = im.crop(tuple(int(v) for v in boxes[i]))
-            crop = self._shrink(crop, cw)
+            crop = self._shrink(crop, cw * 0.7 if self.cross else cw)   # 大きい2×2は約150dpiで足りる
+            if self.cross:   # 本番の2×2：枠は描かず十字の仕切り線、番号は各区画の左上
+                x = col * cw; y = (rows - 1 - row) * ch
+                c.drawImage(ImageReader(crop), x + 14, y + 6, cw - 28, ch - 16, preserveAspectRatio=True)
+                c.setFillColor(BLACK); c.setFont('JM', 13); c.drawString(x + 5, y + ch - 15, MARKS[i])
+                if i == 3:
+                    c.setStrokeColor(BLACK); c.setLineWidth(0.6)
+                    c.line(cw, 0, cw, rows * ch); c.line(0, ch, n * cw, ch)
+                continue
             x = col * cw; y = (rows - 1 - row) * (ch + self.labH)
             c.drawImage(ImageReader(crop), x + 3, y + self.labH, cw - 6, ch - 2, preserveAspectRatio=True)
             c.setStrokeColor(BLACK); c.setLineWidth(0.6); c.rect(x + 3, y + self.labH, cw - 6, ch - 2)
@@ -497,7 +570,10 @@ def render_block(b):
                 inner += render_block(bb)
         finally:
             globals()['W'] = _w
-        return [boxed_split(inner), Spacer(1, 6)]
+        t = boxed_split(inner)
+        if len(b) > 2 and b[2] == 'keep':  # 短い表の枠はページをまたがせない
+            t = KeepTogether([t])
+        return [t, Spacer(1, 6)]
     if k == 'slide':  # ('slide', title, [bullets])
         inner = [Paragraph(f'<b>{en(b[1])}</b>', S('sl', font='ENB', fontSize=11.5, leading=15, alignment=1)), Spacer(1, 3)]
         inner += [Paragraph(f'• {en(x)}' if not x.startswith(' ') else f'&nbsp;&nbsp;&nbsp;&nbsp;– {en(x.strip())}', st['enl']) for x in b[2]]
@@ -516,6 +592,11 @@ def render_block(b):
         return [fig_map(**b[1]), Spacer(1, 4)]
     if k == 'pics':
         return [fig_pics(b[1], **(b[2] if len(b) > 2 else {})), Spacer(1, 4)]
+    if k == 'drawn':  # ('drawn', 'owl', [specs], {per_row, height_mm})
+        kw = dict(b[3]) if len(b) > 3 else {}
+        if 'height_mm' in kw:
+            kw['height'] = kw.pop('height_mm') * mm
+        return [fig_drawn(b[1], b[2], **kw), Spacer(1, 4)]
     if k == 'img':  # ('img', name, width_mm, {marks, quad, caps})
         return [Spacer(1, 2), fig_img(b[1], b[2] if len(b) > 2 else 110, **(b[3] if len(b) > 3 else {})), Spacer(1, 6)]
     if k == 'sp':
@@ -564,6 +645,9 @@ def q_points(q):
     return q['pts'], ''
 
 
+CH_PAD = 1.6   # 本番レイアウトの選択肢の上下の余白（2027年版だけ広げる）
+
+
 def choices_flow(q):
     ch = q.get('choices')
     if not ch or q.get('hide_choices'):
@@ -572,8 +656,8 @@ def choices_flow(q):
     if REAL and not (len(ch) >= 5 and longest <= 12):
         # 本番は選択肢を縦に1列で並べる。語句だけの短い選択肢（5つ以上）は従来どおり
         t = Table([[Paragraph(f'<font name="JM">{MARKS[i]}</font>&nbsp;&nbsp;&nbsp;{en(c)}', st['ch'])] for i, c in enumerate(ch)], colWidths=[W - 12 * mm], hAlign='RIGHT')
-        t.setStyle(TableStyle([('LEFTPADDING', (0, 0), (-1, -1), 0), ('TOPPADDING', (0, 0), (-1, -1), 2.4),
-                               ('BOTTOMPADDING', (0, 0), (-1, -1), 2.4), ('VALIGN', (0, 0), (-1, -1), 'TOP')]))
+        t.setStyle(TableStyle([('LEFTPADDING', (0, 0), (-1, -1), 0), ('TOPPADDING', (0, 0), (-1, -1), CH_PAD),
+                               ('BOTTOMPADDING', (0, 0), (-1, -1), CH_PAD), ('VALIGN', (0, 0), (-1, -1), 'TOP')]))
         return [Spacer(1, 2), t]
     if longest <= 30 and len(ch) in (4, 6, 8):
         per = 2 if longest > 14 else 4 if len(ch) == 4 else 3
@@ -609,7 +693,7 @@ def q_flow(q):
     for b in q.get('pre', []):
         flows += render_block(b)
     flows += choices_flow(q)
-    return [KeepTogether(flows + [Spacer(1, 9)])]
+    return [KeepTogether(flows + [Spacer(1, 5)])]
 
 
 # ───────── 解答 ─────────
@@ -767,8 +851,27 @@ def qr_flow(url, caption, size=26 * mm):
     return t
 
 
-def cover_story(eyebrow, title, subtitle, stats, howto, toc, qr=None):
+def cover_story(eyebrow, title, subtitle, stats, howto, toc, qr=None, simple=False):
     """本番の問題冊子の表紙のつくり：科目名・試験時間・注意事項（白黒）。qr=(url, (見出し, 説明)) で音声の QR を添える"""
+    if simple:
+        # 本番の問題冊子の表紙に寄せた簡素版：科目名・時間と配点の1行・注意事項だけ（目次・統計表は置かない）
+        cw = PAGE[0] - 40 * mm
+        story = [NextPageTemplate('body'), Spacer(1, 22 * mm),
+                 Paragraph(esc(eyebrow), S('e', fontSize=10, leading=15, alignment=1)), Spacer(1, 26 * mm),
+                 Paragraph(esc(title).replace('\n', '<br/>'), st['h1']), Spacer(1, 12 * mm),
+                 Paragraph('　'.join(f'{esc(b)} {esc(a)}' for a, b in stats[:2]), S('sub1', fontSize=12, leading=18, alignment=1)),
+                 Spacer(1, 22 * mm)]
+        notes = [Paragraph('<font name="JPB">注　意　事　項</font>', S('nh', fontSize=12, leading=18, alignment=1)), Spacer(1, 2 * mm)]
+        for k, h in enumerate(howto, 1):
+            notes.append(Paragraph(f'{k}　{ml(h)}', S('nt', fontSize=10.2, leading=16, leftIndent=6 * mm, firstLineIndent=-6 * mm)))
+        nt = Table([[notes]], colWidths=[cw])
+        nt.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 0.8, BLACK), ('LEFTPADDING', (0, 0), (-1, -1), 10), ('RIGHTPADDING', (0, 0), (-1, -1), 10),
+                                ('TOPPADDING', (0, 0), (-1, -1), 8), ('BOTTOMPADDING', (0, 0), (-1, -1), 10)]))
+        story += [nt, Spacer(1, 8 * mm)]
+        if qr:
+            story += [qr_flow(*qr), Spacer(1, 4 * mm)]
+        story.append(PageBreak())
+        return story
     cw = PAGE[0] - 40 * mm
     story = [NextPageTemplate('body'), Spacer(1, 6 * mm),
              Paragraph(esc(eyebrow), S('e', fontSize=10, leading=14, alignment=1)), Spacer(1, 10 * mm),

@@ -6,7 +6,7 @@
       .tmpwork/kyotsu-2027.json（ページ数・KB。src/data/kyotsu2027Prints.ts に写す）
 データ: set6_r.py（READING）・set6_l.py（LISTENING）
 既存の build.py の組版（render.py）をそのまま使い、表紙の文言だけ差し替える。
-画像（イラスト・地図）は未生成のため figs.apply_* は通さず、絵の選択肢は文章カードで出す。
+リーディングの絵の選択肢は render.fig_drawn（reportlab の線画）、リスニングは取り込み済みのイラスト（assets/img）。表紙は simple=True の簡素版。
 """
 import sys, json, copy
 from pathlib import Path
@@ -17,9 +17,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import render as R  # noqa: E402
 import build as B  # noqa: E402
+import figs  # noqa: E402
+import layout_l  # noqa: E402
 
 OUT = B.OUT
 R.use_real_layout()   # 本物の共通テスト冊子（B5・ゆったり・選択肢縦1列）に合わせる
+R.CH_PAD = 3.2
 NOTE = '　2027年1月 完全予想問題（全員プレゼント）'
 LABEL = '2027年1月 共通テスト 英語'
 
@@ -28,23 +31,23 @@ def build_reading(data):
     marks = B.validate('R', data)
     data = copy.deepcopy(data)
     B.validate('R', data)
+    data = figs.apply_reading(6, data)   # 本文横の挿絵7枚（第2〜8問）
     words = B.english_words(data)
     pdf = OUT / 'print_kyotsu2027_r.pdf'
     label = f'{LABEL}リーディング 完全予想問題'
     doc = R.make_doc(pdf, label, label, cover_note=NOTE)
     toc = [(p['label'], p['title']) for p in data['parts']]
     story = R.cover_story(
-        '大学入学共通テスト　2027年1月実施に向けた完全予想問題（2025年度〜 新課程の形式）',
+        '大学入学共通テスト　2027年1月実施に向けた完全予想問題',
         '外　国　語\n〔英語（リーディング）〕',
-        f'{data["theme"]}\n80分・100点・大問8・解答数{marks}　オリジナル問題（本文・設問・解説すべて書き下ろし）',
+        '',
         [('80分', '試験時間'), ('100点', '配点'), (f'{marks}', '解答数'), (f'約{words // 10 * 10:,}語', '英文の量')],
-        ['**本番と同じ順で80分で解く**。時間配分の目安：第1〜3問 15分／第4問 10分／第5問 13分／第6問 13分／第7問 13分／第8問 14分（見直し2分）。',
-         '答えは「解答用紙」の番号に○。終わったら「正解と配点」で採点し、「解説」で根拠の場所を確認する。',
-         '2026年本試験の傾向（複数資料の照合・推敲と文の挿入位置・時系列整序・本文と具体的な生活の照合・意見と資料の統合）を、すべての大問で再現しています。',
-         '各大問の解説の最初に**本文の要旨（日本語）**があります。読み終えた後の内容確認に使えます。'],
-        toc)
+        ['本番と同じ順で80分で解く。大問は8つ（第1〜8問）。',
+         '答えは「解答用紙」の番号に○をつける。採点は「正解と配点」、見直しは「解説」で行う。',
+         'この問題は書き下ろしのオリジナルです（大学入試センターの過去問ではありません）。'],
+        toc, simple=True)
     for p in data['parts']:
-        story.append(R.PartMark(p['label']))
+        story.append(R.PartMark(''))   # 本番の問題ページには大問の見出しタブがない
         story += [R.bar(f'{p["label"]}　（配点　{p["pts"]}）'), Spacer(1, 3 * mm)]
         for s in p['sections']:
             if s.get('tag'):
@@ -85,7 +88,7 @@ def build_reading(data):
     return pdf, marks, words, R.check_answer_balance(data['parts'])
 
 
-def build_listening(data):
+def build_listening(data, pdf=None):
     marks = B.validate('L', data)
     data = copy.deepcopy(data)
     B.validate('L', data)
@@ -98,34 +101,19 @@ def build_listening(data):
     n_img = apply_listening_imgs(data)
     print(f'listening: 絵に差し替えた設問 {n_img}/7（残りは文章カード）')
     words = B.english_words(data)
-    pdf = OUT / 'print_kyotsu2027_l.pdf'
+    pdf = pdf or OUT / 'print_kyotsu2027_l.pdf'
     label = f'{LABEL}リスニング 完全予想問題'
     doc = R.make_doc(pdf, label, label, cover_note=NOTE)
     story = R.cover_story(
-        '大学入学共通テスト　2027年1月実施に向けた完全予想問題（2025年度〜 新課程の形式）',
+        '大学入学共通テスト　2027年1月実施に向けた完全予想問題',
         '外　国　語\n〔英語（リスニング）〕',
-        f'{data["theme"]}\n30分・100点・大問6・解答数{marks}　問題冊子＋全スクリプト（英文・全訳）＋解説',
+        '',
         [('30分', '試験時間'), ('100点', '配点'), (f'{marks}', '解答数'), (f'約{words // 10 * 10:,}語', 'スクリプトの量')],
-        ['**音声（第1・2問は2回、第3〜6問は1回）は、別配布の「音声台本PDF」をもとに ElevenLabs で作ります**。音声が用意できるまでは、一人で使うなら ①問題冊子だけ見て設問と選択肢を先読み → ②巻末のスクリプトを1回黙読して解く（速読の練習）→ ③音読してから再挑戦。',
-         '本番と同じく、第4問以降は**読み上げ前に表・ワークシート・図を見て「何を聞き取るか」を決める**のが得点の鍵。',
-         '2026年本試験の傾向（複数要素の総合判断・グラフ／表の完成・3条件で選ぶ・講義＋ワークシート＋グラフ・複数人の議論）を再現し、2027年向けにダミー選択肢つきの問題も入れています。',
-         'スクリプトには英国・非母語話者の話し手も入れています（話し手の欄に表示）。絵の選択肢はすべてイラストで示しています（問5〜11）。'],
-        [(p['label'], p['title']) for p in data['parts']])
-    for p in data['parts']:
-        story.append(R.PartMark(p['label']))
-        story += [R.bar(f'{p["label"]}　（配点　{p["pts"]}）　音声は{p["sections"][0]["times"]}回流れます。'), Spacer(1, 3 * mm)]
-        for s in p['sections']:
-            head = []
-            if s.get('tag'):
-                head.append(Paragraph(f'<font name="JPB">{s["tag"]}</font>', R.st['h3']))
-            if s.get('instr'):
-                head += [Paragraph(R.ml(s['instr']), R.st['ja']), Spacer(1, 3 * mm)]  # 本番のリスニングも枠なしの地の文
-            for b in s.get('blocks', []):
-                head += R.render_block(b)
-            story.append(KeepTogether(head + [Spacer(1, 2 * mm)]))
-            for q in s['qs']:
-                story += R.q_flow(q)
-        B.page_break(story)
+        ['音声（第1・2問は2回、第3〜6問は1回）は、別配布の音声で流す。音声が無いときは、設問と選択肢を先読み → 巻末のスクリプトを1回黙読して解く。',
+         '第4問以降は、読み上げ前に表・ワークシート・図を見て「何を聞き取るか」を決める。',
+         'この問題は書き下ろしのオリジナルです（大学入試センターの過去問ではありません）。'],
+        [(p['label'], p['title']) for p in data['parts']], simple=True)
+    story += layout_l.question_pages(data, marks)
     story += [R.PartMark('解答用紙'), Paragraph('解答用紙（マークシートの代わり）', R.st['h2']), Spacer(1, 2 * mm), R.mark_sheet(marks), B.PageBreak()]
     t, total = R.key_table(data['parts'], marks)
     story += [R.PartMark('正解と配点'), Paragraph('正解と配点', R.st['h2']), t, B.PageBreak()]
@@ -139,7 +127,8 @@ def build_listening(data):
                 story.append(Paragraph(f'<font name="JPB">{s["tag"]}</font>', R.st['h3']))
             if s.get('script'):
                 story.append(CondPageBreak(40 * mm))
-                story += B.script_flow(s['script'], s['times'])
+                for k in range(0, len(s['script']), 4):   # 長い台本はページをまたげるように分ける
+                    story += B.script_flow(s['script'][k:k + 4], s['times'] if k == 0 else None)
                 for q in s['qs']:
                     story += R.explain_flow(q)
             else:

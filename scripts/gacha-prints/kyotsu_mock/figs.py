@@ -18,7 +18,7 @@ CAPS = {
 MAP_MARKS = {   # (x%, y%, 半径%, 番号)：絵に描かれた空の丸の位置（画像解析で測った値）
     (1, 9): [(28.0, 41.1, 3.6, '①'), (72.0, 41.1, 3.6, '②'), (28.0, 71.1, 3.4, '③'), (72.0, 71.1, 3.4, '④')],
     (2, 9): [(18.5, 18.7, 3.2, '①'), (70.2, 19.2, 3.3, '②'), (13.0, 73.6, 3.0, '③'), (78.8, 73.4, 3.0, '④')],
-    (3, 8): [(13.4, 22.3, 3.4, '①'), (61.9, 22.7, 3.5, '②'), (13.3, 76.6, 3.5, '③'), (61.9, 77.4, 3.5, '④')],
+    (3, 9): [(13.4, 22.3, 3.4, '①'), (61.9, 22.7, 3.5, '②'), (13.3, 76.6, 3.5, '③'), (61.9, 77.4, 3.5, '④')],
     (5, 9): [(30.2, 14.9, 2.7, '①'), (83.9, 15.2, 3.0, '②'), (18.6, 73.9, 2.7, '③'), (93.0, 75.9, 2.9, '④')],
 }
 
@@ -54,6 +54,14 @@ R_PLACE = [
     (5, '第5問', 0, 'after_title', 'kyotsu_r5_5_green_futures', 42),
     (5, '第6問', 0, 'after_title', 'kyotsu_r5_6_feel_music', 100),
     (5, '第7問', 1, 'after', 'kyotsu_r5_7_habit_loop', 58),
+    # 第6回＝2027年1月 完全予想（build_2027.py が n=6 で呼ぶ）
+    (6, '第2問', 0, 'after_title', 'kyotsu2027_r_2_youth_centre', 78),
+    (6, '第3問', 0, 'after_title', 'kyotsu2027_r_3_night_hike', 92),
+    (6, '第4問', 0, 'after_title', 'kyotsu2027_r_4_community_garden', 92),
+    (6, '第5問', 0, 'after_title', 'kyotsu2027_r_5_heritage_town', 92),
+    (6, '第6問', 0, 'after_title', 'kyotsu2027_r_6_net_mender', 92),
+    (6, '第7問', 0, 'after_title', 'kyotsu2027_r_7_teen_sleep', 56),
+    (6, '第8問', 0, 'after_title', 'kyotsu2027_r_8_crowded_street', 92),
 ]
 
 
@@ -69,13 +77,13 @@ def apply_listening(n, data):
             for i, b in enumerate(s.get('blocks', [])):
                 if b[0] == 'pics':
                     name = f'kyotsu_l{n}_q{marks[0]:02d}-{marks[-1]:02d}_pics'
-                    s['blocks'][i] = ('img', name, 174, {'quad': True, 'cols': 4})
+                    s['blocks'][i] = ('img', name, 132, {'quad': True, 'cols': 2})
             for q in s['qs']:
                 m0 = q['marks'][0]
                 for i, b in enumerate(q.get('pre', [])):
                     if b[0] == 'pics':
                         name = f'kyotsu_l{n}_q{m0:02d}_pics'
-                        q['pre'][i] = ('img', name, 174, {'quad': True, 'cols': 4, 'caps': CAPS.get((n, m0))})
+                        q['pre'][i] = ('img', name, 132, {'quad': True, 'cols': 2, 'caps': CAPS.get((n, m0))})
                     elif b[0] == 'map':
                         name = f'kyotsu_l{n}_q{m0:02d}_map'
                         q['pre'][i] = ('img', name, 112, {'marks': MAP_MARKS[(n, m0)]})
