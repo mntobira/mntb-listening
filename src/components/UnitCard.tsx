@@ -66,11 +66,13 @@ export function UnitCard({ index, title, topics, questionCount, solvedCount, sta
       style={accent ? ({ '--unit-accent': accent } as React.CSSProperties) : undefined}>
       <div className="unit-card-row">
         <button type="button" className="unit-card-main" onClick={onToggle} aria-expanded={expanded} aria-controls={panelId}>
-          <span className="unit-card-title"><b>{number}.</b> {name}</span>
+          <span className="unit-card-title-row">
+            <span className="unit-card-title"><b>{number}.</b> {name}</span>
+            <span className="unit-card-acc">{accuracy === null ? '正答率 —' : `正答率 ${accuracy}%`}</span>
+          </span>
           <span className="unit-card-meta">
             <span className="mt-status" data-status={status}>{statusText}</span>
             <span className="mt-meter unit-card-meter" data-status={status} aria-hidden="true"><i style={{ width: `${accuracy ?? 0}%` }} /></span>
-            <span className="unit-card-acc">{accuracy === null ? '正答率 —' : `正答率 ${accuracy}%`}</span>
             <ChevronDown size={16} className="unit-card-chev" aria-hidden="true" />
           </span>
         </button>

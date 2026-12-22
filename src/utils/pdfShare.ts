@@ -17,9 +17,21 @@ export const isNativeApp = () => Capacitor.isNativePlatform();
 
 async function fetchPdf(url: string): Promise<Blob> {
   if (!isSafeSameOriginPdfPath(url)) throw new Error('unsafe pdf url');
-  const r = await fetch(url, { cache: 'force-cache', credentials: 'same-origin' });
+  // PDFの公開差し替え後に古い404が残ると、保存のたびに同じエラーになる。
+  // 保存操作は頻度が低いため、常に最新の配信状態を確認する。
+  const r = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
   if (!r.ok) throw new Error(`pdf ${r.status}`);
   return r.blob();
+}
+
+function directDownload(url: string, fileName: string): void {
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 }
 
 function toBase64(blob: Blob): Promise<string> {
@@ -69,11 +81,16 @@ export async function savePdf(url: string, fileName: string, title: string): Pro
   if (isNativeApp()) return shareNative(url, fileName, title, true);
   // PDF URLへの通常リンクは一部ブラウザで download 属性が無視され、
   // PDFだけの画面へ遷移してしまう。Blob URLから保存を開始してそれを避ける。
-  const blobUrl = URL.createObjectURL(await fetchPdf(url));
-  const a = document.createElement('a');
-  a.href = blobUrl; a.download = fileName; a.rel = 'noopener';
-  document.body.appendChild(a); a.click(); a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+  try {
+    const blobUrl = URL.createObjectURL(await fetchPdf(url));
+    directDownload(blobUrl, fileName);
+    window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+  } catch {
+    // ブラウザ拡張や一部WebViewがBlob取得を拒否しても、通常の同一オリジン
+    // ダウンロードを試す。ここで再throwすると、常に失敗通知だけが出てしまう。
+    if (!isSafeSameOriginPdfPath(url)) throw new Error('unsafe pdf url');
+    directDownload(url, fileName);
+  }
   // ダウンロードを開始したあと、PDFビューを閉じて元の画面へ戻す。
   closePdf();
   return '';
