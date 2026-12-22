@@ -40,10 +40,10 @@ function describeItem(item: ItemDef): string {
   return `${KIND_DESC[item.kind] ?? ''}${how}`;
 }
 const LEAGUE_LABEL: Record<string, string> = { bronze: 'ブロンズ', silver: 'シルバー', gold: 'ゴールド', platinum: 'プラチナ', manatobi: 'マナトビ' };
-export function MyCollection({ view = 'owned', onGacha, initialKind = 'all', gachaMode = false }: { view?: 'owned' | 'prints' | 'shop'; key?: string; onGacha?: () => void; initialKind?: string; gachaMode?: boolean }) {
+export function MyCollection({ view = 'owned', onGacha, initialKind = 'all', initialShelf = 'all', gachaMode = false }: { view?: 'owned' | 'prints' | 'shop'; key?: string; onGacha?: () => void; initialKind?: string; initialShelf?: PrintShelfId | 'all'; gachaMode?: boolean }) {
   const { progress, uid } = useGrowthProgress();
   const [kind, setKind] = useState(initialKind); const [search, setSearch] = useState('');
-  const [shelf, setShelf] = useState<PrintShelfId | 'all'>('all');
+  const [shelf, setShelf] = useState<PrintShelfId | 'all'>(initialShelf);
   const [state, setState] = useState<'owned' | 'available' | 'all'>(view === 'shop' ? 'available' : 'owned');
   const [message, setMessage] = useState(''); const [busy, setBusy] = useState(false);
   const [rewards, setRewards] = useState<LeagueReward[]>([]);

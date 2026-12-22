@@ -486,7 +486,7 @@ export function Home({ onPractice, onPickSubject, onStudyMode, onGrowth, onStart
       </dialog>
       {showPhilosophy && createPortal(<React.Suspense fallback={null}><PhilosophyPage onBack={() => setShowPhilosophy(false)} backLabel="ホームへ" /></React.Suspense>, document.body)}
       {showNotices && <UpdateNoticeModal onClose={() => { setShowNotices(false); setUnreadCount(unreadNoticeCount()); }} onAction={() => { setShowNotices(false); setUnreadCount(unreadNoticeCount()); setShowPresent(true); }} />}
-      {showPresent && <Kyotsu2027PresentModal onClose={() => setShowPresent(false)} onOpenPdf={onGrowth ? () => { setShowPresent(false); onGrowth('prints'); } : undefined} />}
+      {showPresent && <Kyotsu2027PresentModal onClose={() => setShowPresent(false)} onOpenPdf={onGrowth ? () => { setShowPresent(false); onGrowth('prints-kyotsu'); } : undefined} />}
     </div>
   );
 }
