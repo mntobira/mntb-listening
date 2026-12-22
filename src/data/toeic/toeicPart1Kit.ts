@@ -58,6 +58,8 @@ export interface ToeicP1Item {
   sp: 'W' | 'M';
   /** 画像生成用：写真の場面を説明する英文（構図・人物・物・場所・光。文字やロゴは入れない） */
   img: string;
+  /** 画像生成用：誤答が当てはまらないようにするための指定（写すもの・写さないもの。英文） */
+  guard: string;
   /** 写真の内容を日本語で一言（採点後の解説に出す。写真がまだ無いときの代わりにもなる） */
   alt: string;
   /** 正解の描写（英語） */
@@ -119,7 +121,7 @@ export function buildP1SpeechTurns(round: number, qIndex: number, item: ToeicP1I
 /** ElevenLabs v4 用の読み上げ文（1問＝1トラック。間は [pause]） */
 export function buildP1ElevenLabsText(round: number, qIndex: number, item: ToeicP1Item): string {
   const placed = placeP1Choices(item, p1AnswerPositions(round)[qIndex] ?? 0);
-  return [`Number ${qIndex + 1}. [long pause]`, ...placed.texts.map((t, i) => `${'ABCD'[i]}. ${t}${i < 3 ? ' [pause]' : ''}`)].join(' ');
+  return [`Number ${qIndex + 1}. Look at the picture marked number ${qIndex + 1} in your test book. [long pause]`, ...placed.texts.map((t, i) => `${'ABCD'[i]}. ${t}${i < 3 ? ' [pause]' : ''}`)].join(' ');
 }
 
 export function validateToeicP1Round(items: readonly ToeicP1Item[]): string[] {

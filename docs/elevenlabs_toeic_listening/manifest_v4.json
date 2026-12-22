@@ -136,13 +136,13 @@
         },
         {
           "speaker": "女1",
-          "text": "A. Try replacing the display cable. [pause] B. A quarter-three financial slide. [pause] C. Yes, we reserved Room B."
+          "text": "A. Try replacing the display cable. [pause] B. The projections for next quarter look good. [pause] C. Yes, we reserved Room B."
         }
       ],
       "referenceJa": [
         "質問：会議室Bのプロジェクターがちらつき続けています。",
         "(A) ディスプレイ用ケーブルを替えてみてください。 ★正解",
-        "(B) 第3四半期の財務スライドです。",
+        "(B) 来四半期の予測は順調そうです。",
         "(C) はい、会議室Bを予約しました。"
       ]
     },
@@ -312,12 +312,12 @@
         },
         {
           "speaker": "女1",
-          "text": "A. A very high quality leather. [pause] B. Actually, two samples still need testing. [pause] C. Fourteen employees attended."
+          "text": "A. Yes, she's a qualified inspector. [pause] B. Actually, two samples still need testing. [pause] C. Fourteen employees attended."
         }
       ],
       "referenceJa": [
         "質問：第14ロットの品質検査は終わっていますよね。",
-        "(A) とても高品質な革です。",
+        "(A) はい、彼女は有資格の検査員です。",
         "(B) 実は、まだ2つのサンプルの検査が残っているんです。 ★正解",
         "(C) 14名の社員が出席しました。"
       ]
@@ -512,12 +512,12 @@
         },
         {
           "speaker": "男1",
-          "text": "A. Yes, please go ahead. [pause] B. Not at all—it's quite warm in here. [pause] C. The window display looks nice."
+          "text": "A. It opens at nine o'clock. [pause] B. Not at all—it's quite warm in here. [pause] C. The window display looks nice."
         }
       ],
       "referenceJa": [
         "質問：少し窓を開けてもかまいませんか。",
-        "(A) はい、どうぞ開けてください。",
+        "(A) 9時に開きます。",
         "(B) どうぞ構いませんよ。ここはかなり暑いですから。 ★正解",
         "(C) ショーウィンドウの展示が素敵ですね。"
       ]
@@ -864,12 +864,12 @@
         },
         {
           "speaker": "男1",
-          "text": "A. A hardcover notebook. [pause] B. Sorry, I have a dentist appointment at twelve thirty. [pause] C. Next to the elevator bank."
+          "text": "A. The insurance covers the full cost. [pause] B. Sorry, I have a dentist appointment at twelve thirty. [pause] C. Next to the elevator bank."
         }
       ],
       "referenceJa": [
         "質問：正午から1時まで、私の受付デスクのシフトを代わってもらえますか。",
-        "(A) ハードカバーのノートです。",
+        "(A) 保険で全額まかなえます。",
         "(B) すみません、12時30分に歯科の予約が入っているんです。 ★正解",
         "(C) エレベーターホールの隣です。"
       ]
@@ -1016,13 +1016,13 @@
         },
         {
           "speaker": "男1",
-          "text": "A. The second option looked the cleanest. [pause] B. By the graphic design agency. [pause] C. Yes, on all business cards."
+          "text": "A. The second option looked the cleanest. [pause] B. By the graphic design agency we hired in May. [pause] C. Yes, on all business cards."
         }
       ],
       "referenceJa": [
         "質問：新しい企業ロゴのデザイン案をどう思いましたか。",
         "(A) 2つ目の案が一番すっきりして見えました。 ★正解",
-        "(B) グラフィックデザイン会社によってです。",
+        "(B) 5月に依頼したグラフィックデザイン会社によってです。",
         "(C) はい、すべての名刺に載ります。"
       ]
     },
@@ -1040,12 +1040,12 @@
         },
         {
           "speaker": "女1",
-          "text": "A. In the main exhibition hall. [pause] B. Last month's issue. [pause] C. Yes, I booked my hotel yesterday."
+          "text": "A. In the main exhibition hall on the first floor. [pause] B. Last month's issue. [pause] C. Yes, I booked my hotel yesterday."
         }
       ],
       "referenceJa": [
         "質問：来月ボストンで開かれる物流カンファレンスには出席しますか。",
-        "(A) メイン展示ホールでです。",
+        "(A) 1階のメイン展示ホールでです。",
         "(B) 先月号です。",
         "(C) ええ、昨日ホテルを予約しました。 ★正解"
       ]
@@ -1064,14 +1064,14 @@
         },
         {
           "speaker": "男1",
-          "text": "A. I think it belongs to Mr. Morales. [pause] B. No, the rain has stopped. [pause] C. Put your coat in the closet."
+          "text": "A. I think it belongs to Mr. Morales. [pause] B. No, the rain has stopped. [pause] C. Put your coat in the closet by the entrance."
         }
       ],
       "referenceJa": [
         "質問：コート掛けに立てかけてあるのは誰の傘ですか。",
         "(A) モラレスさんのものだと思います。 ★正解",
         "(B) いいえ、雨はやみました。",
-        "(C) コートはクローゼットに入れてください。"
+        "(C) 入口そばのクローゼットにコートを入れてください。"
       ]
     },
     {
@@ -1088,14 +1088,14 @@
         },
         {
           "speaker": "女1",
-          "text": "A. Yes, they were paid in full. [pause] B. Alphabetically by company, please. [pause] C. In the metal filing cabinet."
+          "text": "A. Yes, they were paid in full. [pause] B. Alphabetically by company, please. [pause] C. In the metal filing cabinet near the printer."
         }
       ],
       "referenceJa": [
         "質問：これらの仕入れ先の請求書は、日付順と社名順のどちらでファイリングしましょうか。",
         "(A) はい、全額支払われました。",
         "(B) 社名のアルファベット順でお願いします。 ★正解",
-        "(C) 金属製の書類棚の中にです。"
+        "(C) プリンターのそばの金属製ファイルキャビネットにです。"
       ]
     },
     {
@@ -1136,14 +1136,14 @@
         },
         {
           "speaker": "女1",
-          "text": "A. Congratulations on the award! [pause] B. I'll call the restaurant manager right away. [pause] C. No, the food was delicious."
+          "text": "A. Congratulations on the award! [pause] B. I'll call the restaurant manager right away. [pause] C. No, the food was delicious at last year's banquet."
         }
       ],
       "referenceJa": [
         "質問：表彰晩餐会のケータリング見積もりがまだ届いていません。",
         "(A) 受賞おめでとうございます！",
         "(B) 今すぐレストランの支配人に電話してみます。 ★正解",
-        "(C) いいえ、料理はおいしかったです。"
+        "(C) いいえ、昨年の祝賀会の料理はおいしかったです。"
       ]
     },
     {
@@ -1240,12 +1240,12 @@
         },
         {
           "speaker": "女1",
-          "text": "A. Yes, safety goggles are required. [pause] B. He was visiting a client site in Portland. [pause] C. For about forty minutes."
+          "text": "A. Yes, safety goggles are required in the lab area. [pause] B. He was visiting a client site in Portland. [pause] C. For about forty minutes."
         }
       ],
       "referenceJa": [
         "質問：なぜオルテガさんは今朝の安全説明会にいなかったのですか。",
-        "(A) はい、安全ゴーグルの着用が必須です。",
+        "(A) はい、実験エリアでは安全ゴーグルが必要です。",
         "(B) ポートランドの取引先現場を訪問していたからです。 ★正解",
         "(C) 約40分間です。"
       ]
@@ -1264,14 +1264,14 @@
         },
         {
           "speaker": "男1",
-          "text": "A. She prefers the aisle on long flights. [pause] B. Flight 408 to Seattle. [pause] C. Yes, her ticket is confirmed."
+          "text": "A. She prefers the aisle on long flights. [pause] B. Flight 408 to Seattle. [pause] C. Yes, her ticket is confirmed for Tuesday morning."
         }
       ],
       "referenceJa": [
         "質問：チョーさんには通路側と窓側のどちらの席を予約しましょうか。",
         "(A) 長距離便では通路側を好まれます。 ★正解",
         "(B) シアトル行きの408便です。",
-        "(C) はい、彼女の航空券は確定しています。"
+        "(C) はい、彼女の航空券は火曜午前の便で確定しています。"
       ]
     },
     {
@@ -1288,13 +1288,13 @@
         },
         {
           "speaker": "女1",
-          "text": "A. Sure—just send me his employee ID. [pause] B. He started last Monday. [pause] C. A blue plastic folder."
+          "text": "A. Sure—just send me his employee ID. [pause] B. He started last Monday in the sales department. [pause] C. A blue plastic folder."
         }
       ],
       "referenceJa": [
         "質問：新しいインターンにプロジェクトフォルダの閲覧専用権限を付与してもらえますか。",
         "(A) いいですよ、彼の社員番号だけ送ってください。 ★正解",
-        "(B) 彼は先週の月曜日に働き始めました。",
+        "(B) 彼は先週の月曜に営業部で働き始めました。",
         "(C) 青いプラスチックのファイルです。"
       ]
     },
@@ -1312,12 +1312,12 @@
         },
         {
           "speaker": "男1",
-          "text": "A. Up to two hundred guests. [pause] B. By credit card or check. [pause] C. It depends on whether you're a local resident."
+          "text": "A. Up to two hundred guests, including all staff members. [pause] B. By credit card or check. [pause] C. It depends on whether you're a local resident."
         }
       ],
       "referenceJa": [
         "質問：コミュニティセンターの宴会場を借りるにはいくらかかりますか。",
-        "(A) 最大200名の招待客までです。",
+        "(A) スタッフ全員を含めて最大200名です。",
         "(B) クレジットカードまたは小切手でです。",
         "(C) 地元にお住まいの方かどうかによって変わります。 ★正解"
       ]
@@ -1336,13 +1336,13 @@
         },
         {
           "speaker": "女1",
-          "text": "A. With steamed oat milk, please. [pause] B. Every morning at six thirty. [pause] C. Turn it off for now and I'll call the technician."
+          "text": "A. With steamed oat milk, please. [pause] B. Every morning at six thirty before we open the cafe. [pause] C. Turn it off for now and I'll call the technician."
         }
       ],
       "referenceJa": [
         "質問：エスプレッソマシンの1台から妙なガタガタという音がしています。",
         "(A) スチームしたオーツミルク入りでお願いします。",
-        "(B) 毎朝6時30分にです。",
+        "(B) 毎朝6時半、カフェの開店前にです。",
         "(C) ひとまず電源を切っておいてください、修理業者に電話しますから。 ★正解"
       ]
     },
@@ -1421,13 +1421,13 @@
         },
         {
           "speaker": "女1",
-          "text": "A. Around the packaging floor. [pause] B. Hard hats and steel-toe boots. [pause] C. Our shift supervisor, Mr. Benitez."
+          "text": "A. Around the packaging floor. [pause] B. Hard hats and steel-toe boots are provided. [pause] C. Our shift supervisor, Mr. Benitez."
         }
       ],
       "referenceJa": [
         "質問：訪問エンジニアたちへの安全見学ツアーは誰が案内しますか。",
         "(A) 包装フロア一帯です。",
-        "(B) ヘルメットと安全靴です。",
+        "(B) ヘルメットと安全靴は貸与されます。",
         "(C) シフト主任のベニテスさんです。 ★正解"
       ]
     },
@@ -1469,14 +1469,14 @@
         },
         {
           "speaker": "女1",
-          "text": "A. Pure cotton and linen. [pause] B. Oh, it went into my spam folder. [pause] C. Three yards of each pattern."
+          "text": "A. Pure cotton and linen. [pause] B. Oh, it went into my spam folder. [pause] C. Three yards of each pattern for the sample book."
         }
       ],
       "referenceJa": [
         "質問：生地サンプルの追跡番号は届いていませんでしたか。",
         "(A) 綿100％と麻です。",
         "(B) あっ、迷惑メールフォルダに入っていました。 ★正解",
-        "(C) 各柄3ヤードずつです。"
+        "(C) サンプル帳用に各柄3ヤードずつです。"
       ]
     },
     {
@@ -1513,18 +1513,18 @@
       "turns": [
         {
           "speaker": "男1",
-          "text": "Number 5. Which catering company did we hire for the product launch? [long pause]"
+          "text": "Number 5. Which press kit should we send to the visiting reporters? [long pause]"
         },
         {
           "speaker": "女1",
-          "text": "A. Light appetizers and sparkling water. [pause] B. The same one we used for the holiday banquet. [pause] C. Next month on the fifteenth."
+          "text": "A. Yes, the reporters arrived early this morning. [pause] B. The shorter one has all the key figures. [pause] C. By express courier on Thursday."
         }
       ],
       "referenceJa": [
-        "質問：新製品発表会にはどのケータリング会社を頼みましたか。",
-        "(A) 軽食と炭酸水です。",
-        "(B) 年末の祝賀会で使ったのと同じ業者です。 ★正解",
-        "(C) 来月の15日です。"
+        "質問：来訪する記者には、どの報道資料一式を送るべきですか。",
+        "(A) はい、記者たちは今朝早く到着しました。",
+        "(B) 短いほうに主要な数字が全部載っています。 ★正解",
+        "(C) 木曜に速達便でです。"
       ]
     },
     {
@@ -1541,13 +1541,13 @@
         },
         {
           "speaker": "男1",
-          "text": "A. No, convert all amounts into US dollars first. [pause] B. My flight was delayed in Frankfurt. [pause] C. Yes, it was a productive trip."
+          "text": "A. No, convert all amounts into US dollars first. [pause] B. My flight was delayed in Frankfurt for three hours. [pause] C. Yes, it was a productive trip."
         }
       ],
       "referenceJa": [
         "質問：出張経費精算書はユーロ建てで提出する必要がありますよね。",
         "(A) いいえ、先にすべての金額を米ドルに換算してください。 ★正解",
-        "(B) 私の便はフランクフルトで遅れました。",
+        "(B) 私の便はフランクフルトで3時間遅れました。",
         "(C) はい、実り多い出張でした。"
       ]
     },
@@ -1626,12 +1626,12 @@
         },
         {
           "speaker": "男1",
-          "text": "A. For outstanding customer service. [pause] B. Black-tie attire is optional. [pause] C. At the Grand Botanical Conservatory."
+          "text": "A. For outstanding customer service throughout the year. [pause] B. Black-tie attire is optional. [pause] C. At the Grand Botanical Conservatory."
         }
       ],
       "referenceJa": [
         "質問：今年の表彰式はどこで開催されますか。",
-        "(A) 優れた顧客サービスに対してです。",
+        "(A) 1年を通じた優れた接客に対してです。",
         "(B) フォーマル着用の指定は任意です。",
         "(C) グランド植物園の温室ホールです。 ★正解"
       ]
@@ -1650,13 +1650,13 @@
         },
         {
           "speaker": "女1",
-          "text": "A. I'm taking the high-speed train from Paris. [pause] B. Over two hundred exhibitors. [pause] C. It was a great show, thanks."
+          "text": "A. I'm taking the high-speed train from Paris. [pause] B. Over two hundred exhibitors from twelve countries. [pause] C. It was a great show, thanks."
         }
       ],
       "referenceJa": [
         "質問：ブリュッセルの見本市にはどうやって行きますか。",
         "(A) パリから高速鉄道に乗って行きます。 ★正解",
-        "(B) 200社以上の出展者です。",
+        "(B) 12か国から200社以上の出展者がいます。",
         "(C) おかげさまで素晴らしい展示会でした。"
       ]
     },
@@ -1674,14 +1674,14 @@
         },
         {
           "speaker": "男1",
-          "text": "A. Please close the window. [pause] B. Two spots just opened up this morning. [pause] C. In the computer lab downstairs."
+          "text": "A. No, the door was left open. [pause] B. Two spots just opened up this morning. [pause] C. In the computer lab downstairs on the left."
         }
       ],
       "referenceJa": [
         "質問：木曜日のプログラミング集中講座にまだ空き枠はありますか。",
-        "(A) 窓を閉めてください。",
+        "(A) いいえ、ドアが開けっ放しでした。",
         "(B) 今朝ちょうど2枠空いたところです。 ★正解",
-        "(C) 階下のコンピュータ室でです。"
+        "(C) 階下のコンピューター室の左側です。"
       ]
     },
     {
@@ -1722,14 +1722,14 @@
         },
         {
           "speaker": "男1",
-          "text": "A. Let me check the production calendar on the wall. [pause] B. To all current shareholders. [pause] C. A breezy draft from the hallway."
+          "text": "A. Let me check the production calendar on the wall. [pause] B. To all current shareholders. [pause] C. I drafted it with Mr. Chen."
         }
       ],
       "referenceJa": [
         "質問：年次株主報告書の最終稿はいつが締め切りですか。",
         "(A) 壁の制作スケジュール表を確認させてください。 ★正解",
         "(B) 現在の全株主宛てです。",
-        "(C) 廊下からの涼しい隙間風です。"
+        "(C) チェンさんと一緒に下書きしました。"
       ]
     },
     {
@@ -1831,13 +1831,13 @@
         },
         {
           "speaker": "男1",
-          "text": "A. Terminal Two, Gate B. [pause] B. Yes, luggage storage is free. [pause] C. Every half hour starting at five A.M."
+          "text": "A. Terminal Two, Gate B. [pause] B. Yes, luggage storage is free at the front desk. [pause] C. Every half hour starting at five A.M."
         }
       ],
       "referenceJa": [
         "質問：空港シャトルバスはホテルのロビーを何時に出発しますか。",
         "(A) 第2ターミナルのBゲートです。",
-        "(B) はい、荷物預かりは無料です。",
+        "(B) はい、荷物の預かりはフロントで無料です。",
         "(C) 午前5時から30分おきに出ています。 ★正解"
       ]
     },
@@ -1855,12 +1855,12 @@
         },
         {
           "speaker": "女1",
-          "text": "A. About twelve extra hours. [pause] B. Ms. Morales approved them yesterday. [pause] C. On the loading dock."
+          "text": "A. About twelve extra hours for each crew member. [pause] B. Ms. Morales approved them yesterday. [pause] C. On the loading dock."
         }
       ],
       "referenceJa": [
         "質問：倉庫スタッフの残業時間を承認したのは誰ですか。",
-        "(A) 約12時間の追加勤務です。",
+        "(A) 作業員1人につき約12時間の追加です。",
         "(B) 昨日モラレスさんが承認しました。 ★正解",
         "(C) 荷積みドックの上です。"
       ]
@@ -1879,13 +1879,13 @@
         },
         {
           "speaker": "男1",
-          "text": "A. On Tuesday nights, walk-ins are usually fine. [pause] B. The roasted salmon was delicious. [pause] C. For six thirty, please."
+          "text": "A. On Tuesday nights, walk-ins are usually fine. [pause] B. The roasted salmon was delicious when we went last week. [pause] C. For six thirty, please."
         }
       ],
       "referenceJa": [
         "質問：今夜のビストロ・リュヌでの夕食には予約が必要ですか。",
         "(A) 火曜日の夜なら、たいてい予約なしでも大丈夫ですよ。 ★正解",
-        "(B) ローストサーモンがおいしかったです。",
+        "(B) 先週行ったとき、ローストサーモンがおいしかったです。",
         "(C) 6時30分でお願いします。"
       ]
     },
@@ -1927,14 +1927,14 @@
         },
         {
           "speaker": "男1",
-          "text": "A. In the labeling room. [pause] B. It dries faster on recycled cardboard. [pause] C. No, press the green switch."
+          "text": "A. In the labeling room. [pause] B. It dries faster on recycled cardboard. [pause] C. No, press the green switch on the left side."
         }
       ],
       "referenceJa": [
         "質問：なぜ包装チームは水性インクに切り替えたのですか。",
         "(A) ラベル貼り室でです。",
         "(B) 再生段ボールの上でより速く乾くからです。 ★正解",
-        "(C) いいえ、緑のスイッチを押してください。"
+        "(C) いいえ、左側の緑のスイッチを押してください。"
       ]
     },
     {
@@ -2036,13 +2036,13 @@
         },
         {
           "speaker": "女1",
-          "text": "A. Yes, I completely agree. [pause] B. Before your orientation ends. [pause] C. In the locked tray outside Human Resources."
+          "text": "A. Yes, I completely agree. [pause] B. Before your orientation ends on Friday afternoon. [pause] C. In the locked tray outside Human Resources."
         }
       ],
       "referenceJa": [
         "質問：署名済みの秘密保持契約書はどこに提出すればよいですか。",
         "(A) はい、完全に同意します。",
-        "(B) オリエンテーションが終わる前にです。",
+        "(B) 金曜の午後にオリエンテーションが終わる前にです。",
         "(C) 人事部の外にある鍵付きトレイの中です。 ★正解"
       ]
     },
@@ -2060,13 +2060,13 @@
         },
         {
           "speaker": "男1",
-          "text": "A. At Harbor Grill on Fifth Street. [pause] B. After twenty-five years at the firm. [pause] C. Thirty-eight so far, plus two maybes."
+          "text": "A. At Harbor Grill on Fifth Street. [pause] B. After twenty-five years of dedicated service at the firm. [pause] C. Thirty-eight so far, plus two maybes."
         }
       ],
       "referenceJa": [
         "質問：退職祝いの夕食会には何人が出席の返事をしましたか。",
         "(A) 5番街のハーバー・グリルでです。",
-        "(B) 在職25年を経てです。",
+        "(B) 当社で25年間勤め上げた後にです。",
         "(C) 今のところ38人で、ほかに未定が2人です。 ★正解"
       ]
     },
@@ -2084,12 +2084,12 @@
         },
         {
           "speaker": "女1",
-          "text": "A. Wear protective gloves at all times. [pause] B. Easily—it's rated up to eight millimeters. [pause] C. From our supplier in Osaka."
+          "text": "A. Wear protective gloves and goggles at all times. [pause] B. Easily—it's rated up to eight millimeters. [pause] C. From our supplier in Osaka."
         }
       ],
       "referenceJa": [
         "質問：新しいレーザー加工機は5ミリ厚のステンレス鋼を切断できますか。",
-        "(A) 常に保護手袋を着用してください。",
+        "(A) 常に保護手袋とゴーグルを着用してください。",
         "(B) 余裕ですよ、最大8ミリまでの仕様になっていますから。 ★正解",
         "(C) 大阪の仕入れ先からです。"
       ]
@@ -2108,13 +2108,13 @@
         },
         {
           "speaker": "男1",
-          "text": "A. Let me see if the sound studio is booked then. [pause] B. Over ten thousand downloads. [pause] C. Turn the volume up slightly."
+          "text": "A. Let me see if the sound studio is booked then. [pause] B. Over ten thousand downloads since the first episode. [pause] C. Turn the volume up slightly."
         }
       ],
       "referenceJa": [
         "質問：ポッドキャストの収録セッションを水曜日の午前に移せませんか。",
         "(A) その時間に録音スタジオが予約されていないか見てみますね。 ★正解",
-        "(B) 1万回以上のダウンロードです。",
+        "(B) 第1回の配信以来、1万回以上ダウンロードされています。",
         "(C) 音量を少し上げてください。"
       ]
     },
@@ -2265,12 +2265,12 @@
         },
         {
           "speaker": "女1",
-          "text": "A. A cleaner home screen layout. [pause] B. No, I live near the station. [pause] C. As soon as the final security check passes."
+          "text": "A. A cleaner home screen layout and faster menus. [pause] B. No, I live near the station. [pause] C. As soon as the final security check passes."
         }
       ],
       "referenceJa": [
         "質問：刷新されたモバイルアプリはいつアプリストアで公開されますか。",
-        "(A) よりすっきりしたホーム画面レイアウトです。",
+        "(A) すっきりしたホーム画面と、より速いメニューです。",
         "(B) いいえ、駅の近くに住んでいます。",
         "(C) 最終セキュリティチェックに通り次第すぐです。 ★正解"
       ]
@@ -2313,14 +2313,14 @@
         },
         {
           "speaker": "女1",
-          "text": "A. A twenty-seven-inch monitor. [pause] B. Not at all—I have a blank document open already. [pause] C. Yes, please close the blinds."
+          "text": "A. A twenty-seven-inch monitor. [pause] B. Not at all—I have a blank document open already. [pause] C. Yes, please close the blinds before the call begins."
         }
       ],
       "referenceJa": [
         "質問：私がクライアントに画面共有している間、メモを取っていただけますか。",
         "(A) 27インチのモニターです。",
         "(B) お安いご用です——もう白紙のドキュメントを開いてありますよ。 ★正解",
-        "(C) はい、ブラインドを閉めてください。"
+        "(C) はい、通話が始まる前にブラインドを閉めてください。"
       ]
     },
     {
@@ -2361,13 +2361,13 @@
         },
         {
           "speaker": "女1",
-          "text": "A. Thanks! I'm relocating there in early August. [pause] B. Direct flights take fourteen hours. [pause] C. No, in the mailroom downstairs."
+          "text": "A. Thanks! I'm relocating there in early August. [pause] B. Direct flights from Tokyo take about fourteen hours. [pause] C. No, in the mailroom downstairs."
         }
       ],
       "referenceJa": [
         "質問：メルボルン支店長に任命されたそうですね！",
         "(A) ありがとうございます！8月初旬に現地へ赴任する予定です。 ★正解",
-        "(B) 直行便で14時間かかります。",
+        "(B) 東京からの直行便は約14時間かかります。",
         "(C) いいえ、階下のメール室です。"
       ]
     },
@@ -2446,13 +2446,13 @@
         },
         {
           "speaker": "女1",
-          "text": "A. They're clipped to the clipboard on my desk. [pause] B. Twelve cartons of copy paper. [pause] C. Be careful not to slip."
+          "text": "A. They're clipped to the clipboard on my desk. [pause] B. Twelve cartons of copy paper and two of envelopes. [pause] C. Be careful not to slip."
         }
       ],
       "referenceJa": [
         "質問：今朝の納品分の納品書はどこに置きましたか。",
         "(A) 私の机の上のクリップボードに挟んであります。 ★正解",
-        "(B) コピー用紙12箱です。",
+        "(B) コピー用紙12箱と封筒2箱です。",
         "(C) 滑らないように気をつけてください。"
       ]
     },
@@ -2466,18 +2466,18 @@
       "turns": [
         {
           "speaker": "女1",
-          "text": "Number 2. Why is the south entrance to the parking garage blocked off? [long pause]"
+          "text": "Number 2. Why is the number twelve bus taking a detour today? [long pause]"
         },
         {
           "speaker": "男1",
-          "text": "A. Level Three has open spaces. [pause] B. Crews are repainting the lane lines today. [pause] C. Just around the block."
+          "text": "A. The next one comes in ten minutes, I think. [pause] B. A water pipe burst on Main Street. [pause] C. Yes, I always take the bus to work."
         }
       ],
       "referenceJa": [
-        "質問：なぜ立体駐車場の南側入口は封鎖されているのですか。",
-        "(A) 3階に空きスペースがあります。",
-        "(B) 作業員が今日、車線の白線を塗り直しているからです。 ★正解",
-        "(C) すぐ次の角を曲がったところです。"
+        "質問：今日はなぜ12番のバスは迂回しているのですか。",
+        "(A) 次のバスは10分後に来ると思います。",
+        "(B) 本通りで水道管が破裂したからです。 ★正解",
+        "(C) はい、私はいつもバスで通勤しています。"
       ]
     },
     {
@@ -2494,13 +2494,13 @@
         },
         {
           "speaker": "女1",
-          "text": "A. Across from the central plaza. [pause] B. Yes, we accept mobile payments. [pause] C. Not yet, but it's next on my to-do list."
+          "text": "A. Across from the central plaza. [pause] B. Yes, we accept mobile payments at the pop-up shop. [pause] C. Not yet, but it's next on my to-do list."
         }
       ],
       "referenceJa": [
         "質問：期間限定ショップのお客様アンケートを読む時間はありましたか。",
         "(A) 中央広場の向かい側です。",
-        "(B) はい、モバイル決済に対応しています。",
+        "(B) はい、期間限定ショップではモバイル決済が使えます。",
         "(C) まだですが、やることリストの次に入っています。 ★正解"
       ]
     },
@@ -2651,14 +2651,14 @@
         },
         {
           "speaker": "男1",
-          "text": "A. In the basement utility room. [pause] B. Between two and four this afternoon. [pause] C. Yes, it feels much warmer now."
+          "text": "A. In the basement utility room. [pause] B. Between two and four this afternoon. [pause] C. Yes, it feels much warmer now in the lobby."
         }
       ],
       "referenceJa": [
         "質問：暖房設備の技師はいつボイラーの点検に来ますか。",
         "(A) 地下の設備室でです。",
         "(B) 今日の午後2時から4時の間です。 ★正解",
-        "(C) はい、今はだいぶ暖かく感じます。"
+        "(C) はい、ロビーは今ではずっと暖かいです。"
       ]
     },
     {
@@ -2699,14 +2699,14 @@
         },
         {
           "speaker": "男1",
-          "text": "A. Ms. Haddad is going on behalf of our team. [pause] B. Solar and wind power. [pause] C. Near the harbor hotel."
+          "text": "A. Ms. Haddad is going on behalf of our team. [pause] B. Solar and wind power. [pause] C. Near the harbor hotel, about ten minutes by bus."
         }
       ],
       "referenceJa": [
         "質問：コペンハーゲンで開かれる再生可能エネルギーサミットには出席しないのですか。",
         "(A) 私たちのチームを代表してハダッドさんが行くことになりました。 ★正解",
         "(B) 太陽光発電と風力発電です。",
-        "(C) 港のホテルの近くです。"
+        "(C) 港のそばのホテルの近く、バスで約10分です。"
       ]
     },
     {
@@ -2723,13 +2723,13 @@
         },
         {
           "speaker": "女1",
-          "text": "A. A well-balanced diet. [pause] B. Four quarters make a dollar. [pause] C. Sure, give me fifteen minutes."
+          "text": "A. Our accounting software was upgraded. [pause] B. Yes, it's been a profitable quarter. [pause] C. Sure, give me fifteen minutes."
         }
       ],
       "referenceJa": [
         "質問：第3四半期の貸借対照表の合計欄を二重チェックしてもらえますか。",
-        "(A) 栄養バランスの取れた食事です。",
-        "(B) 25セント硬貨4枚で1ドルになります。",
+        "(A) 当社の会計ソフトは更新されました。",
+        "(B) はい、利益の出た四半期でした。",
         "(C) いいですよ、15分ください。 ★正解"
       ]
     },
@@ -2747,14 +2747,14 @@
         },
         {
           "speaker": "男1",
-          "text": "A. Up to sixty percent off. [pause] B. Mostly through our Instagram ads. [pause] C. No, I couldn't hear the speaker."
+          "text": "A. Up to sixty percent off. [pause] B. Mostly through our social media ads. [pause] C. No, I couldn't hear the speaker from the back row."
         }
       ],
       "referenceJa": [
         "質問：お客様はどうやって週末の倉庫一掃セールを知ったのですか。",
         "(A) 最大60％引きです。",
-        "(B) 主に当店のインスタグラム広告を通じてです。 ★正解",
-        "(C) いいえ、スピーカーの声が聞こえませんでした。"
+        "(B) 主に当店のSNS広告を通じてです。 ★正解",
+        "(C) いいえ、後列からは話し手の声が聞こえませんでした。"
       ]
     },
     {
@@ -2771,12 +2771,12 @@
         },
         {
           "speaker": "女1",
-          "text": "A. Don't drop the glass pitcher. [pause] B. The conference starts on Monday. [pause] C. Plug into the ethernet port under the table for your call."
+          "text": "A. I can drop it off this afternoon. [pause] B. The conference starts on Monday. [pause] C. Plug into the ethernet port under the table for your call."
         }
       ],
       "referenceJa": [
         "質問：西会議室のWi-Fi電波が何度も途切れてしまいます。",
-        "(A) ガラスの水差しを落とさないでください。",
+        "(A) 今日の午後に届けに行けます。",
         "(B) カンファレンスは月曜日に始まります。",
         "(C) 通話にはテーブルの下の有線LANポートにつないでください。 ★正解"
       ]
@@ -2856,14 +2856,14 @@
         },
         {
           "speaker": "女1",
-          "text": "A. The one on the far right with the blue banner. [pause] B. Just a photo ID, please. [pause] C. From twelve different countries."
+          "text": "A. The one on the far right with the blue banner. [pause] B. Just a photo ID, please. [pause] C. From twelve different countries across three continents."
         }
       ],
       "referenceJa": [
         "質問：海外からの参加者用バッジの受け取りはどの受付デスクですか。",
         "(A) 青い横断幕が出ている一番右端のデスクです。 ★正解",
         "(B) 顔写真付きの身分証だけで結構です。",
-        "(C) 12か国からです。"
+        "(C) 3つの大陸にまたがる12か国からです。"
       ]
     },
     {
@@ -2880,13 +2880,13 @@
         },
         {
           "speaker": "男1",
-          "text": "A. You can quote me on that. [pause] B. Thick acoustic panels. [pause] C. Just under nine thousand dollars."
+          "text": "A. You can quote me on that. [pause] B. Thick acoustic panels along the studio walls. [pause] C. Just under nine thousand dollars."
         }
       ],
       "referenceJa": [
         "質問：工事業者はスタジオの防音工事にいくらの見積もりを出してきましたか。",
         "(A) 私の言葉として引用して構いませんよ。",
-        "(B) 厚みのある吸音パネルです。",
+        "(B) スタジオの壁に沿って厚い吸音パネルを付けます。",
         "(C) 9,000ドルを少し下回る金額です。 ★正解"
       ]
     },
@@ -2952,12 +2952,12 @@
         },
         {
           "speaker": "女1",
-          "text": "A. Yes, roll the cart into the hall. [pause] B. December is our busiest retail month, so training staff then would be tough. [pause] C. Version four point two."
+          "text": "A. The software costs less than we expected. [pause] B. December is our busiest retail month, so training staff then would be tough. [pause] C. Version four point two."
         }
       ],
       "referenceJa": [
         "質問：なぜリンドクヴィストさんはソフトウェアの本格導入を1月まで延期したのですか。",
-        "(A) はい、カートを廊下へ転がして運んでください。",
+        "(A) そのソフトは思ったより安いです。",
         "(B) 12月は小売り部門が最も忙しい月なので、その時期に社員研修を行うのは大変だからです。 ★正解",
         "(C) バージョン4.2です。"
       ]

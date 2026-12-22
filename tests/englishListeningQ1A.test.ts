@@ -341,7 +341,7 @@ describe('音源ボタンが「わかりやすい場所」に置かれている'
     // 問題文ブロックは explanation/ProblemStatement.tsx へ移した（音源→問題文の順は同じファイル内で確かめる）
     const code = readCode('src/components/explanation/ProblemStatement.tsx');
     const playerAt = code.indexOf('<ListeningAudioPlayer');
-    const bodyAt = code.indexOf('text={cleanQuestionText(question.text)}');
+    const bodyAt = code.indexOf('cleanQuestionText(question.text)');
     expect(playerAt).toBeGreaterThan(-1);
     expect(bodyAt).toBeGreaterThan(-1);
     expect(playerAt).toBeLessThan(bodyAt);

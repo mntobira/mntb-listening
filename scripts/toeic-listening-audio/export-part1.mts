@@ -23,7 +23,7 @@ interface P1Entry {
   imagePrompt: string;
   correctEn: string;
   correctLabel: string;
-  speaker: '女1' | '男1';
+  speaker: '女1' | '男1' | '女2' | '男2';
   audioText: string;
   choices: { label: string; en: string; ja: string; correct: boolean }[];
 }
@@ -45,10 +45,11 @@ TOEIC_P1_ROUNDS.forEach((items, rIdx) => {
       audioFile: `${trackId}.mp3`,
       titleJa: `第${round}回 問${qIdx + 1}（${item.t}）`,
       altJa: item.alt,
-      imagePrompt: `${IMAGE_STYLE_PREFIX}${item.img}${IMAGE_STYLE_SUFFIX}`,
+      imagePrompt: `${IMAGE_STYLE_PREFIX}${item.img} Important: ${item.guard} The key action or object is large, in focus and unobstructed.${IMAGE_STYLE_SUFFIX}`,
       correctEn: item.c,
       correctLabel: 'ABCD'[pos],
-      speaker: item.sp === 'W' ? '女1' : '男1',
+      // 本番と同じ4か国の発音。回ごとに入れ替えて偏りを防ぐ（女1=米 女2=英 男1=加 男2=豪）
+      speaker: `${item.sp === 'W' ? '女' : '男'}${((round + qIdx) % 4) < 2 ? 1 : 2}` as P1Entry['speaker'],
       audioText: buildP1ElevenLabsText(round, qIdx, item),
       choices: placed.texts.map((en, i) => ({ label: 'ABCD'[i], en, ja: placed.translations[i], correct: i === pos })),
     });

@@ -102,7 +102,7 @@ export const TOEIC_LISTENING_ROUNDS_01_03: readonly ToeicListeningRoundData[] = 
         c: 'Try replacing the display cable.',
         ctr: 'ディスプレイ用ケーブルを替えてみてください。',
         w: [
-          ['A quarter-three financial slide.', '第3四半期の財務スライドです。', '発表資料の中身を言っているだけで、不具合への反応にならない'],
+          ['The projections for next quarter look good.', '来四半期の予測は順調そうです。', 'projector と projections の似た音のひっかけで、不具合への反応にならない'],
           ['Yes, we reserved Room B.', 'はい、会議室Bを予約しました。', '平叙文のトラブル報告に対して予約の有無を答えており不自然'],
         ],
         why: '機器の不調を伝える平叙文に対し、ケーブル交換という具体的な対処法を提案している選択肢が正解。',
@@ -339,14 +339,14 @@ export const TOEIC_LISTENING_ROUNDS_01_03: readonly ToeicListeningRoundData[] = 
         c: 'Actually, two samples still need testing.',
         ctr: '実は、まだ2つのサンプルの検査が残っているんです。',
         w: [
-          ['A very high quality leather.', 'とても高品質な革です。', 'quality の語を繰り返しただけの名詞句'],
+          ['Yes, she\'s a qualified inspector.', 'はい、彼女は有資格の検査員です。', 'quality と qualified の似た音のひっかけで、人の話にすり替わっている'],
           ['Fourteen employees attended.', '14名の社員が出席しました。', 'Batch 14 の数字 14 をすり替えた誤答'],
         ],
         why: '「終わったよね？」という確認に対し、Actually と切り出して「まだ2検体残っている」と訂正している。',
         kw: [['quality inspection', '品質検査'], ['batch', '（生産の）1回分・ロット']],
         h: '文末の isn\'t it? で確認している内容（検査が完了したか）を押さえる。',
         r: '確認の質問に Actually / In fact で一部訂正する応答は Yes/No を省略してよく使われる。',
-        tip: '同じ単語（quality）や同じ数字（14）が聞こえる選択肢はまず疑う。',
+        tip: 'quality と qualified、14 と fourteen のように似た音が聞こえる選択肢は疑う。',
         cues: [{ p: 'is finished, isn\'t it', w: '終わったよね' }],
       },
       {
@@ -593,7 +593,7 @@ export const TOEIC_LISTENING_ROUNDS_01_03: readonly ToeicListeningRoundData[] = 
         c: 'Not at all—it\'s quite warm in here.',
         ctr: 'どうぞ構いませんよ。ここはかなり暑いですから。',
         w: [
-          ['Yes, please go ahead.', 'はい、どうぞ開けてください。', 'Do you mind（気にしますか）に Yes と言うと「気にする＝ダメ」となり後半と矛盾する'],
+          ['It opens at nine o\'clock.', '9時に開きます。', 'open の語を使って開店時刻を答えており、許可の返事になっていない'],
           ['The window display looks nice.', 'ショーウィンドウの展示が素敵ですね。', 'window の多義語ひっかけ'],
         ],
         why: 'Do you mind ...?（気にしますか）に対し、Not at all（まったく気にしません＝どうぞ）と許可し、部屋が暑いという理由も添えている。',
