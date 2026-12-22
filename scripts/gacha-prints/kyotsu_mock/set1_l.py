@@ -298,3 +298,7 @@ P6 = {
  ]}
 
 LISTENING = {'theme': 'テーマ：日常・学校・買い物・語学留学・ボランティア・都市の緑化・オンライン授業・宿題', 'parts': [P1, P2, P3, P4, P5, P6]}
+
+
+import l_ext  # noqa: E402
+l_ext.apply(1, LISTENING)   # 2026-12-22 本番の長さ・構成に合わせる改訂

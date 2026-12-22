@@ -9,13 +9,13 @@ P1 = {
  'sections': [{
   'instr': 'You are studying at a high school in the UK. You are exchanging messages with Liam, a classmate, about the paper lantern your club will make for a winter event.',
   'blocks': [
-   ('msg', 'Liam', "Hi Mei! Mrs Dawson just told us that every club has to bring one paper lantern to the Winter Lights evening next Friday. The Art Club is making a fox, so I think we should make something different. Any ideas?", 'l'),
-   ('msg', 'Mei', "How about an owl? We have lots of white and yellow paper left from the poster project. Owls look great in the winter, don't they?", 'r'),
-   ('msg', 'Liam', "Good idea, but owls have so many small feathers. Cutting them all out would take too long. Maybe a simple star? The Science Club made one last year and it won a prize.", 'l'),
-   ('msg', 'Mei', "A star is too common. What if we make an owl with only big shapes — a round body and two large eyes? Nothing small at all.", 'r'),
-   ('msg', 'Liam', "OK, that works! We could cut out the eyes so the light shines through. Let's meet on Tuesday after school to cut the paper, and on Wednesday we'll put the light inside. Can you bring scissors? I'll bring glue and a small LED light.", 'l'),
-   ('msg', 'Mei', "Sure! I'll bring two pairs. By the way, Mrs Dawson said the lantern must be under 50 cm tall, so let's not make it too big.", 'r'),
-   ('msg', 'Liam', "Right. And no real candles — LED lights only. See you on Tuesday!", 'l'),
+   ('msg', 'Liam', "Hi Mei! Mrs Dawson just informed us that every club has to bring one paper lantern to the Winter Lights celebration next Friday. The Photography Club is making a dragon, so I think we should make something completely different. Any suggestions?", 'l'),
+   ('msg', 'Mei', "How about an owl? We have plenty of white and yellow paper remaining from the poster competition. Owls look particularly beautiful in the winter, don't they?", 'r'),
+   ('msg', 'Liam', "Good idea, but owls have so many small feathers. Cutting them all out would take too long. Maybe a simple star? The Science Club made one last year and it received a special prize.", 'l'),
+   ('msg', 'Mei', "A star is too ordinary. What if we make an owl with only big shapes — a round body and two large eyes? Nothing small at all.", 'r'),
+   ('msg', 'Liam', "OK, that works! We could cut out the eyes so the light shines through. Let's meet on Tuesday afternoon to cut the paper, and on Wednesday we'll put the light inside. Can you bring scissors? I'll bring glue and a small electric LED light.", 'l'),
+   ('msg', 'Mei', "Sure! I'll bring two pairs. By the way, Mrs Dawson mentioned that the lantern must be shorter than 50 cm, so let's not make it unnecessarily large.", 'r'),
+   ('msg', 'Liam', "Right. And absolutely no real candles — electric LED lights only. See you on Tuesday!", 'l'),
   ],
   'qs': [
    {'no': 1, 'prompt': "Why was Liam worried about making an owl lantern at first?", 'pts': 2, 'ans': 3,
@@ -25,8 +25,9 @@ P1 = {
     'choices': ['On Tuesday', 'On Wednesday', 'On Thursday', 'On Friday'],
     'ex': ['火曜は紙を切る日、**水曜**に光を入れる → ②。金曜は行事の日。']},
    {'no': 3, 'prompt': "Which lantern will Mei and Liam make?", 'pts': 2, 'ans': 1, 'nchoices': 4,
-    'pre': [('pics', ['丸い体・大きな2つの目（切り抜き）・羽の細かい模様なし', '丸い体・大きな2つの目・小さな羽の模様がたくさんある',
-                      '細長い体・大きな2つの目（切り抜き）・羽の模様なし', '丸い体・小さな2つの目（切り抜き）・羽の模様なし'], {'per_row': 2, 'height': 20})],
+    'pre': [('drawn', 'owl', [dict(body='round', eyes='large', feathers=False), dict(body='round', eyes='large', feathers=True),
+                              dict(body='tall', eyes='large', feathers=False), dict(body='round', eyes='small', feathers=False)],
+             {'per_row': 4, 'height_mm': 40})],
     'ex': ['「丸い体と大きな目だけ」「細かいものは何もなし」「目は切り抜く」→ ①。②は小さな羽がある、③は体が細長い、④は目が小さい。']},
   ]}]}
 
@@ -76,11 +77,11 @@ P3 = {
    ('box', [
     ('title', 'Twenty Kilometres in the Dark'),
     ('small', 'by Kaito Ono'),
-    ('p', "Every October, my school holds a night walk. All first-year students walk twenty kilometres from the school to the seaside in groups of five. We start at seven in the evening and arrive before sunrise. I belong to the running club, so I thought it would be easy. \"It's only walking,\" I told my group, and I took the lead at a fast pace. My friends kept asking me to slow down, but I just laughed."),
-    ('p', "After about three hours, my feet began to hurt. The new shoes I had bought for the event had given me blisters on both heels. I tried to hide it, but by the first checkpoint I was limping. Yuna, a quiet girl in my group, noticed immediately. \"Let's take a rest,\" she said, and took a plaster out of her bag. I felt embarrassed. I was supposed to be the strong one."),
-    ('p', "The night grew darker and colder. Around midnight, my flashlight suddenly went out. The battery was dead; I had forgotten to check it. Without the light, I could hardly see the road. Yuna, who was walking beside me, simply moved closer and held her own light so that it lit the ground for both of us. \"We'll share,\" she said. At the next rest stop, some parents were serving hot soup, and I never knew that plain miso soup could taste so good."),
-    ('p', "By the time the sky began to turn pink, we were walking very slowly, but nobody complained. On the last hill, the five of us stopped and watched the sun rise over the sea. I realised that I had not thought about our speed for hours. Another group, who had walked fast and arrived two hours earlier, were already asleep under blankets on the sand. They missed the sunrise."),
-    ('p', "I used to think that being strong meant being fast. That night, I learned that a group can only go as far as its slowest member, and that there is no shame in that. Next year, I'm going to carry extra plasters and an extra battery for everyone."),
+    ('p', "Every October, my school holds a night walk. All first-year students walk twenty kilometres from the school to the seaside in separate groups of five. We start at seven in the evening and arrive before sunrise. I belong to the running club, so I thought it would be easy. \"It's only walking,\" I told my group, and I took the lead at an impressive speed. My friends kept asking me to slow down, but I completely ignored them."),
+    ('p', "After about three hours, my feet began to hurt. The new shoes I had bought for the occasion had given me painful blisters on both heels. I tried to hide it, but by the first checkpoint I was obviously limping. Yuna, a quiet and thoughtful girl in my group, noticed immediately. \"Let's take a rest,\" she said, and took a plaster out of her bag, as if she had been expecting this situation. I felt embarrassed. I was supposed to be the strongest member of the group."),
+    ('p', "The night grew darker and considerably colder. Around midnight, my flashlight suddenly went out. The battery was dead; I had forgotten to check it beforehand. Without the light, I could hardly see the road, and I became anxious. Yuna, who was walking beside me, simply moved closer and held her own light so that it lit the ground for both of us. \"We'll share,\" she said. At the next rest stop, some volunteers were serving hot soup, and I never knew that plain miso soup could taste so wonderful."),
+    ('p', "By the time the sky began to turn pink, we were walking extremely slowly, but nobody complained. On the last hill, the five of us stopped and quietly watched the sun rise over the beautiful sea. I suddenly realised that I had not thought about our speed for several hours. Another group, who had walked quickly and arrived two hours earlier, were already sleeping under blankets on the sand. Unfortunately, they missed the sunrise completely."),
+    ('p', "I used to think that being strong meant being fast. That night, I learned that a group can only go as far as its slowest member, and that there is no shame in that. Next year, I'm going to carry additional plasters and an extra battery for everyone."),
    ]),
   ],
   'qs': [
@@ -109,10 +110,10 @@ P4 = {
   'blocks': [
    ('box', [
     ('title', 'Our Garden Is Growing'),
-    ('p', "Last April, the Garden Club started a small vegetable garden behind the gym, in a corner of the school grounds that had been unused for many years. At first, we had only one wooden box and a few tomato plants, and several teachers doubted that anything would grow in such a shady place. Today we have eight boxes, and about thirty students help to look after them. Many of them had never grown anything before joining the club."),
-    ('p', "Our garden has helped the school in two ways. First, it has become a place to learn. In biology classes, first-year students measure how fast bean plants grow each week. **(a)** Second, the garden provides food for the school. **(b)** Since then, we have grown basil, mint and parsley, and the cafeteria uses them in its Friday soup. **(c)** Students say the soup tastes better because they know where the herbs came from. **(d)**"),
-    ('p', "Some people worry that looking after a garden takes too much time, especially for students who are already busy with homework and other club activities. **[ B ]** most of the work can be done in short sessions. Ten minutes of watering at lunchtime is enough on most days. __Tomatoes are one of the most popular vegetables in the world.__ In summer, a few members also come on Saturday mornings to pick the vegetables."),
-    ('p', "Next month, we will put up a poster beside the cafeteria to make more students aware of what we do. **[ D ]** If you are interested, please come to Room 204 at lunchtime on Wednesdays."),
+    ('p', "Last April, the Garden Club started a small vegetable garden behind the gym, in a corner of the school grounds that had been completely unused for many years. At first, we had only one wooden box and a few tomato plants, and several teachers doubted that anything would grow in such a shady place. Today we have eight boxes, and about thirty students voluntarily help to look after them. Many of them had never grown anything before becoming members of the club."),
+    ('p', "Our garden has helped the school in two ways. First, it has become a valuable place to learn. In biology classes, first-year students measure how quickly bean plants develop each week. **(a)** Second, the garden provides food for the school. **(b)** Since then, we have grown basil, mint and parsley, and the cafeteria uses them in its Friday soup. **(c)** Several teachers and parents have also commented on the improvement, and students say the soup tastes noticeably better because they know exactly where the herbs came from. **(d)**"),
+    ('p', "Some people worry that looking after a garden takes too much time, especially for students who are already busy with homework and other extracurricular activities. **[ B ]** most of the work can be done in short sessions. Ten minutes of watering at lunchtime is enough on most days, and members who are particularly busy can simply exchange their responsibilities with each other. __Tomatoes are one of the most popular vegetables in the world.__ In summer, a few enthusiastic members also come on Saturday mornings to harvest the vegetables."),
+    ('p', "Next month, we will put up a colourful poster beside the cafeteria entrance to make more students aware of everything we do. **[ D ]** If you are interested, please come to Room 204 at lunchtime on Wednesdays, where experienced members will gladly explain the activities and answer any questions."),
    ]),
    ('box', [
     ('ja', '**顧問の先生のコメント**'),

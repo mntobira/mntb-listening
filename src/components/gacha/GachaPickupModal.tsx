@@ -114,7 +114,7 @@ export function GachaPickupModal({ dialog, items, progress, pool = DEFAULT_GACHA
   const list = pickupItems(items);
   const def = gachaPoolOf(pool);
   const selectedUniv = pool === 'univ' ? selectableUniversityOf(univId) : null;
-  // F5（2026-11-04）：共通テストガチャは、第1回（全文を見られる）を一番上に固定する
+  // F5（2026-11-04）：共通テストガチャは、第1回・第2回（全文を見られる）を一番上に固定する
   const free = pool === 'kyotsu' ? KYOTSU_FREE_FULL_IDS.map((id) => printOf(id)).filter((p): p is NonNullable<typeof p> => !!p) : [];
   const lr = list.filter((i) => gachaRarityOf(i) === 'LR');
   const ur = list.filter((i) => gachaRarityOf(i) !== 'LR');
@@ -149,7 +149,7 @@ export function GachaPickupModal({ dialog, items, progress, pool = DEFAULT_GACHA
         )}
         {free.length > 0 && (
           <section className="gacha-pickup-free" aria-labelledby="gacha-pickup-free" data-gacha-free-full>
-            <h3 id="gacha-pickup-free">第1回は全文を見られます</h3>
+            <h3 id="gacha-pickup-free">第1回・第2回は全文を見られます</h3>
             <p>ここを押すと、全ページを見られます（ガチャで当てなくてOK）。見終わったら「‹ もどる」でこの画面に戻ります。</p>
             <ul>
               {free.map((p) => (

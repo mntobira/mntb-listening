@@ -193,9 +193,12 @@ def build_listening(n, data):
                 head += [R.boxed([Paragraph(R.ml(s['instr']), R.st['ja'])], pad=6), Spacer(1, 4)]
             for b in s.get('blocks', []):
                 head += R.render_block(b)
-            story.append(KeepTogether(head + [Spacer(1, 2 * mm)]))
-            for q in s['qs']:
-                story += R.q_flow(q)
+            # 見出し・指示文だけがページの下に残らないよう、最初の問と同じかたまりにする
+            flows = [R.q_flow(q) for q in s['qs']]
+            first = list(flows[0][0]._content) if flows else []
+            story.append(KeepTogether(head + [Spacer(1, 2 * mm)] + first))
+            for f in flows[1:]:
+                story += f
         page_break(story)
 
     story += [R.PartMark('解答用紙'), Paragraph('解答用紙（マークシートの代わり）', R.st['h2']), Spacer(1, 2 * mm), R.mark_sheet(marks), PageBreak()]

@@ -1,0 +1,248 @@
+           2027年1月 共通テスト 完全予想問題 リスニング改訂版
+
+
+
+
+               録り直し台本
+             （ElevenLabs v4）
+
+                  録り直し 8本 英文 約6348字
+
+
+
+
+                         注 意 事 項
+1 録り直すのはこの8本だけ。ほかの16本は今の音声をそのまま使います。
+2 声・読み方・設定は前回と同じ。役名（W_us など）には前回と同じ声を使ってください。
+3 ファイル名は下の表のとおり。2回読み（問8・問9）も英語は1回分を作り、今までと同じ形（案内
+ →英語→「もう一度読みます。」→英語）にしてください。
+4 [ ] は音声タグです（読まれません）。「場面」の行は読みません。
+
+
+
+
+          マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）   録り直し分
+マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）                                           2027年1月 完全予想問題 リスニング                 録り直し台本
+
+
+
+1 録り直すトラックと理由
+□     ファイル名                           理由
+□     kyotsu_l6_q08.mp3               新しい問題（本番に合わせて第1問Bを4問にする）。今の kyotsu_l6_q08.mp3 と置き換わ
+                                      る
+□     kyotsu_l6_q09.mp3               第2問の最初の問題になるため、冒頭に第2問の指示文が必要
+□     kyotsu_l6_q18-21.mp3            英文を本番の分量に（グラフの数値と正解も変更）
+□     kyotsu_l6_q26.mp3               英文を本番の分量に
+□     kyotsu_l6_q27-32.mp3            講義を本番の分量に。問32の2人の発言を追加
+□     kyotsu_l6_q33.mp3               会話とグラフの問いを作り直し
+□     kyotsu_l6_q34-35.mp3            対話を本番の分量に
+□     kyotsu_l6_q36-37.mp3            議論を本番の分量に（数値を変更）
+
+
+
+2 台本
+ 2027年 完全予想 第1問B 問8 → kyotsu_l6_q08.mp3 （2回読み・解答8秒・約62字）
+JA                問8。
+W_us              I've put my pen in the cup, and the cup is on the closed book.
+W
+
+
+ 2027年 完全予想 第2問 問9 → kyotsu_l6_q09.mp3 （2回読み・解答8秒・約272字）
+JA                第2問。対話と問いを聞き、その答えとして最も適切なものを、四つの選択肢のうちから一つずつ選びなさ
+                  い。 問9。
+場面                ピザ店で、二人が注文を決めています。（問題冊子に書いてある。読まない）
+M_us              I'd like mushrooms, but I can't eat olives.
+M
+
+W_us              I can't have mushrooms, actually. How about half mushroom, half tuna?
+W
+
+M_us              Wait, you don't like mushrooms? Oh, I see — we're ordering half and half. OK, that works.
+M
+
+NAR               [neutral exam announcer] Question: Which pizza will the speakers order?
+Narrator
+
+
+ 2027年 完全予想 第4問A 問18〜21 → kyotsu_l6_q18-21.mp3 （1回読み・先読み15秒・解答15秒・約493字）
+JA                第4問A。先生が、クラスで「通学方法」を調べた結果を説明しています。グラフの空欄 ( 18 )〜( 21 )
+                  に入れるのに最も適切なものを選びなさい。選択肢が一つ余ります。 問18〜21。
+M_us              Here are the results of our survey on how students come to school. We asked forty students. Before the
+M (teacher)
+                  survey, I expected buses to be the most popular choice, but I was wrong. Bicycles came first. The bus was
+                  second, chosen by three fewer students than bicycles. As for the train, only half as many students use it as
+                  use the bus. Walking was the least common, with just a couple of students. Finally, although parents
+                  sometimes drive their children on rainy days, nobody usually comes by car.
+
+
+
+
+                                                                –1–
+マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）                                               2027年1月 完全予想問題 リスニング                  録り直し台本
+
+
+
+ 2027年 完全予想 第4問B 問26 → kyotsu_l6_q26.mp3 （1回読み・先読み15秒・解答15秒・約1085字）
+JA                  第4問B。あなたは、放課後に勉強する場所を一つ選ぶために、4人の説明を聞いています。次の条件をすべ
+                    て満たすものを選びなさい。 問26。
+W_us                I go to the Community Centre a lot. It doesn't close until nine, and you can charge your computer wherever
+1 (W)
+                    you sit. The only thing is that a children's dance class practises next door three evenings a week, so I
+                    usually bring headphones to block out the music.
+M_uk                [British accent] My favourite is the City Library. People used to chat on the second floor, but since it was
+2 (M, British)
+                    renovated, that whole floor has been for silent study. Every desk has its own power socket. It used to close
+                    at six, but now you can stay until eight.
+W_nn                [light Spanish accent, speaking clearly and a little slowly] Have you tried Café Luna? It's surprisingly
+3 (W, non-native)
+                    peaceful, because they don't play any music and phone calls aren't allowed. It stays open until ten. If you
+                    need to charge your phone, though, get there early, as only the few seats by the window have outlets.
+M_us                I recommend our school library. You can hear a pin drop in there, and they've just added outlets to all the
+4 (M)
+                    desks. It's open until eight during exam weeks, which is great, but for the rest of the year the doors are
+                    locked at five, so keep that in mind.
+
+ 2027年 完全予想 第5問 問27〜32 → kyotsu_l6_q27-32.mp3 （1回読み・先読み60秒・解答30秒・約2071字）
+JA                  第5問。あなたは大学の授業で「素材としての海藻」についての講義を聞いています。ワークシートを完成
+                    させ、問いに答えなさい。 問27〜32。
+W_lec               [calm university lecturer, measured pace] Think about the last time you bought a drink or a sandwich. How
+W (lecturer)
+                    long did you keep the container? Probably only a few minutes. Yet plastic packaging, which is found in
+                    almost every shop and kitchen today, can remain in the environment for hundreds of years. Today I'd like
+                    to introduce a material that might help: seaweed.
+W_lec               [calm university lecturer, measured pace] Most of us think of seaweed as food, but researchers are now
+W (lecturer)
+                    looking at it in a different way. One reason is its speed of growth. Under good conditions, some of the
+                    largest kinds can grow about fifty centimetres in a single day. Another reason is that seaweed farming
+                    needs no fresh water, no fertiliser and no farmland. The plants simply take in sunlight and the nutrients
+                    already in the sea.
+W_lec               [calm university lecturer, measured pace] Several companies have used seaweed to make small cups, thin
+W (lecturer)
+                    films and bags. Unlike ordinary plastic, these break down naturally within a few weeks, and some of them
+                    can even be eaten. At one sports event, for example, runners were given drinks in small seaweed pouches,
+                    which left almost no rubbish on the streets.
+W_lec               [calm university lecturer, measured pace] However, seaweed packaging is not ready to replace plastic.
+W (lecturer)
+                    First, it costs considerably more to produce, mainly because the factories are still small. Second, it is easily
+                    damaged by water. It becomes soft and may break, so it cannot be used to store most drinks for a long
+                    time.
+W_lec               [calm university lecturer, measured pace] Many countries are now planning larger seaweed farms. These
+W (lecturer)
+                    could create jobs in coastal towns and bring prices down. Still, we should be careful. Very large farms may
+                    block sunlight from reaching the plants below and change the places where fish live. Seaweed is
+                    promising, but it is not a magic solution. It will work best if we also reduce the amount of packaging we
+                    use.
+JA                  [pause] 次に、問32です。二人の学生の発言を聞きます。
+JA
+
+M_us                Seaweed farming requires both farmland and fresh water, just like growing vegetables.
+Student A
+
+W_us                Seaweed can help, but using less packaging is still important.
+Student B
+
+
+
+
+                                                               –2–
+マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）                                         2027年1月 完全予想問題 リスニング                録り直し台本
+
+
+
+ 2027年 完全予想 第5問 問33 → kyotsu_l6_q33.mp3 （1回読み・先読み60秒・解答30秒・約359字）
+JA          第5問。講義の後、二人の学生がグラフを見ながら話しています。 問33。
+W_us        This graph shows the price of one seaweed cup. It's fallen every year. At this rate, seaweed cups will soon
+May
+            replace plastic ones.
+M_us        I'm not so sure. A plastic cup still costs only three pence, and the lecturer mentioned another problem
+Joe
+            besides the price.
+W_us        You mean what happens when they get wet?
+May
+
+M_us        Exactly. Becoming cheaper doesn't make them suitable for everything.
+Joe
+
+
+ 2027年 完全予想 第6問A 問34〜35 → kyotsu_l6_q34-35.mp3 （1回読み・先読み20秒・解答20秒・約913字）
+JA          第6問A。二人の高校生、Lily と Kenji が、授業のノートの取り方について話しています。 問34〜35。
+M_us        Lily, I noticed you still use a paper notebook. Isn't that slow? I've started typing everything on my laptop.
+Kenji
+
+W_us        It is slower, but that's the point. When I type, I copy the teacher's words without thinking. With a pen, I
+Lily
+            have to decide what really matters.
+M_us        I see what you mean, but I can search my files in seconds. With notebooks, I can never find anything.
+Kenji
+
+W_us        That's true. I spent half an hour looking for one page last week.
+Lily
+
+M_us        See? And my handwriting is so bad that I can't read it later.
+Kenji
+
+W_us        Well, what about diagrams? In science class, they're much easier to draw by hand.
+Lily
+
+M_us        I hadn't considered that. I usually just skip them.
+Kenji
+
+W_us        You could take photos of mine, but you'd understand more if you drew them yourself.
+Lily
+
+M_us        Maybe. But I don't want to give up my laptop completely.
+Kenji
+
+W_us        You don't have to. Use it for history, where there's a lot of text, and try paper for science.
+Lily
+
+M_us        All right. I'll do that for a month and then compare my test results.
+Kenji
+
+
+ 2027年 完全予想 第6問B 問36〜37 → kyotsu_l6_q36-37.mp3 （1回読み・先読み20秒・解答20秒・約1093字）
+JA          第6問B。三人の高校生（Aiko、Ben、Carlos）が、学校の売店でペットボトル飲料の販売をやめるべきかに
+            ついて話しています。 問36〜37。
+W_us        I think our school shop should stop selling drinks in plastic bottles. The recycling bin is overflowing by
+Aiko
+            lunchtime, and last Friday I counted nearly two hundred bottles.
+M_us        I agree that's a lot, but if the shop stops selling them, students will just go to the convenience store. Then
+Ben
+            the bottles might end up on the street.
+W_us        Not if we give them another choice. We could put water fountains on every floor.
+Aiko
+
+M_us        Fountains are a great idea. But let's add them and keep selling drinks. People like having a choice,
+Ben
+            especially after sports.
+M_us2       I wouldn't expect fountains alone to change much. North High School installed them last year, but their
+Carlos
+            monthly bottle sales only fell from about a thousand to nine hundred.
+M_us        Really? That's a smaller drop than I imagined.
+Ben
+
+M_us2       So how about charging an extra twenty yen for each bottle, and using the money for the fountains?
+Carlos
+
+W_us        That would help, but people could still buy them. I'd rather remove them completely.
+Aiko
+
+
+
+
+                                                       –3–
+マナトビ オリジナル予想問題（大学入試センターの過去問ではありません）                                      2027年1月 完全予想問題 リスニング                 録り直し台本
+
+
+
+M_us       I could accept the extra charge, but I can't support a ban.
+Ben
+
+M_us2      I'm not ready for a ban either. Let's try the charge for one term first, and then look at the numbers again.
+Carlos
+
+
+
+
+                                                      –4–
+

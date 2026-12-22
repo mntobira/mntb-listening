@@ -7,7 +7,7 @@ export const GACHA_PREVIEWS: Readonly<Record<string, readonly string[]>> = {
   ],
   "print_lr_kyotsu_l_1": [
     "/prints/previews/print_lr_kyotsu_l_1_p2.webp",
-    "/prints/previews/print_lr_kyotsu_l_1_p11.webp"
+    "/prints/previews/print_lr_kyotsu_l_1_p13.webp"
   ],
   "print_lr_kyotsu_r_2": [
     "/prints/previews/print_lr_kyotsu_r_2_p2.webp",
@@ -15,7 +15,7 @@ export const GACHA_PREVIEWS: Readonly<Record<string, readonly string[]>> = {
   ],
   "print_lr_kyotsu_l_2": [
     "/prints/previews/print_lr_kyotsu_l_2_p2.webp",
-    "/prints/previews/print_lr_kyotsu_l_2_p11.webp"
+    "/prints/previews/print_lr_kyotsu_l_2_p13.webp"
   ],
   "print_lr_kyotsu_r_3": [
     "/prints/previews/print_lr_kyotsu_r_3_p2.webp",
@@ -23,7 +23,7 @@ export const GACHA_PREVIEWS: Readonly<Record<string, readonly string[]>> = {
   ],
   "print_lr_kyotsu_l_3": [
     "/prints/previews/print_lr_kyotsu_l_3_p2.webp",
-    "/prints/previews/print_lr_kyotsu_l_3_p10.webp"
+    "/prints/previews/print_lr_kyotsu_l_3_p13.webp"
   ],
   "print_lr_kyotsu_r_4": [
     "/prints/previews/print_lr_kyotsu_r_4_p2.webp",
@@ -31,7 +31,7 @@ export const GACHA_PREVIEWS: Readonly<Record<string, readonly string[]>> = {
   ],
   "print_lr_kyotsu_l_4": [
     "/prints/previews/print_lr_kyotsu_l_4_p2.webp",
-    "/prints/previews/print_lr_kyotsu_l_4_p10.webp"
+    "/prints/previews/print_lr_kyotsu_l_4_p13.webp"
   ],
   "print_lr_kyotsu_r_5": [
     "/prints/previews/print_lr_kyotsu_r_5_p2.webp",
@@ -39,7 +39,7 @@ export const GACHA_PREVIEWS: Readonly<Record<string, readonly string[]>> = {
   ],
   "print_lr_kyotsu_l_5": [
     "/prints/previews/print_lr_kyotsu_l_5_p2.webp",
-    "/prints/previews/print_lr_kyotsu_l_5_p11.webp"
+    "/prints/previews/print_lr_kyotsu_l_5_p13.webp"
   ],
   "print_lr_niji_nagoya_en_1": [
     "/prints/previews/print_lr_niji_nagoya_en_1_p2.webp",

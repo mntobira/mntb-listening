@@ -8,6 +8,10 @@ import { recordListen } from '../utils/solveStats';
 import { useListeningPlayback } from './useListeningPlayback';
 import { hasRealAudio } from '../utils/listeningSpeech';
 
+/** 再生速度の選択肢。「もっと速く聞きたい」要望（2026-11-01）に合わせて 1.25倍・1.5倍を追加。 */
+const PLAYBACK_RATES = [0.75, 1, 1.25, 1.5] as const;
+const rateLabel = (r: number) => (r === 1 ? '標準' : `${r}倍`);
+
 export { ListeningEvidenceScript } from './ListeningEvidenceScript';
 
 /**
@@ -344,7 +348,7 @@ export function ListeningAudioPlayer({
                 role="group"
                 aria-label="再生速度"
               >
-                {[0.75, 1].map((r) => (
+                {PLAYBACK_RATES.map((r) => (
                   <button
                     key={r}
                     type="button"
@@ -356,7 +360,7 @@ export function ListeningAudioPlayer({
                         : 'min-h-[1.75rem] px-1 py-0.5 text-xs'
                     } ${rate === r ? activeBtnClass : idleBtnClass}`}
                   >
-                    {r === 1 ? '標準' : '0.75倍'}
+                    {rateLabel(r)}
                   </button>
                 ))}
               </div>
@@ -405,7 +409,7 @@ export function ListeningAudioPlayer({
             <span>音源・スクリプト</span>
           </h3>
           <div className="flex items-center gap-1" role="group" aria-label="再生速度">
-            {[0.75, 1].map((r) => (
+            {PLAYBACK_RATES.map((r) => (
               <button
                 key={r}
                 type="button"
@@ -415,7 +419,7 @@ export function ListeningAudioPlayer({
                   rate === r ? activeBtnClass : idleBtnClass
                 }`}
               >
-                {r === 1 ? '標準' : '0.75倍'}
+                {rateLabel(r)}
               </button>
             ))}
           </div>
@@ -453,7 +457,7 @@ export function ListeningAudioPlayer({
 
         {/* 再生速度。ゆっくり確認 → 本番速度、の順に練習できるようにする。 */}
         <div className="flex items-center gap-1" role="group" aria-label="再生速度">
-          {[0.75, 1].map((r) => (
+          {PLAYBACK_RATES.map((r) => (
             <button
               key={r}
               type="button"
@@ -463,7 +467,7 @@ export function ListeningAudioPlayer({
                 rate === r ? activeBtnClass : idleBtnClass
               }`}
             >
-              {r === 1 ? '標準' : '0.75倍'}
+              {rateLabel(r)}
             </button>
           ))}
         </div>

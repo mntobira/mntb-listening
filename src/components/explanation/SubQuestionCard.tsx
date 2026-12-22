@@ -5,6 +5,7 @@ import { answerCardMarker } from '../../utils/questionDisplay';
 import { isScriptFirstExplanation, stripScriptBox } from '../../utils/listeningExplanation';
 import { ExplanationBody } from '../ExplanationBody';
 import { isAttempted, pictureCellOf, resolveChoiceOptionText } from './helpers';
+import { ChoiceJa } from '../../features/listeningTranslation/ChoiceJa';
 import type { AudioTrack, Problem, SubQuestion } from '../../types/curriculum';
 
 /**
@@ -158,6 +159,7 @@ export function renderSubQuestionCard(ctx: SubQuestionCardContext, sq: SubQuesti
                                     {userOptionText && (
                                       <span className="ml-1.5 font-semibold">{formatText(userOptionText, [], fmtOpts)}</span>
                                     )}
+                                    {userOptionText && <ChoiceJa text={userOptionText} />}
                                     {/* 2026-10-08 絵の問題：選んだ絵のコマも出す（記号だけでは復習で何の絵か分からない） */}
                                     {(() => { const oi = Array.isArray(sq.options) ? sq.options.indexOf(String(answers[sq.id] ?? '')) : -1; const pic = pictureCellOf(sq, oi, sq.options?.length ?? 0); return pic ? <span className="lx-answer-pic" role="img" aria-label="あなたが選んだイラスト" style={pic} /> : null; })()}
                                   </div>
@@ -169,6 +171,7 @@ export function renderSubQuestionCard(ctx: SubQuestionCardContext, sq: SubQuesti
                                     {correctOptionText && (
                                       <span className="ml-1.5 font-semibold">{formatText(correctOptionText, [], fmtOpts)}</span>
                                     )}
+                                    {correctOptionText && <ChoiceJa text={correctOptionText} />}
                                     {(() => { const oi = Array.isArray(sq.options) ? sq.options.indexOf(String(sq.correctAnswer ?? '')) : -1; const pic = pictureCellOf(sq, oi, sq.options?.length ?? 0); return pic ? <span className="lx-answer-pic" role="img" aria-label="正解のイラスト" style={pic} /> : null; })()}
                                   </div>
                                 </div>

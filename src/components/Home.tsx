@@ -391,7 +391,7 @@ export function Home({ onPractice, onPickSubject, onStudyMode, onGrowth, onStart
           </dl>
           <div className="game-home-tools">
             <button type="button" onClick={() => onToggleBgm?.(!isBgmEnabled || !!isBgmFadedOut)} aria-label={bgmLabel}>{bgmPlaying ? <Volume2 size={19} /> : <VolumeX size={19} />}</button>
-            <button type="button" onClick={() => setShowNotices(true)} aria-label="お知らせを開く"><Bell size={19} />{unreadCount > 0 && <i />}</button>
+            <button type="button" onClick={() => setShowNotices(true)} aria-label="お知らせを開く"><Bell size={19} /><em data-notice-mark data-unread={unreadCount > 0 || undefined} aria-hidden="true">見た？</em></button>
           </div>
         </header>
         {onGrowth && <React.Suspense fallback={<div className="game-hud-placeholder">成長記録を読み込んでいます…</div>}>

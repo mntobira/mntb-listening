@@ -30,16 +30,16 @@ const l = (n: number, pages: number, kb: number): GachaPrintDef => ({
 });
 
 export const KYOTSU_MOCK_PRINTS: readonly GachaPrintDef[] = [
-  r(1, 28, 1395), l(1, 22, 1349),
-  r(2, 26, 1129), l(2, 21, 1385),
-  r(3, 27, 1300), l(3, 20, 1305),
-  r(4, 26, 1624), l(4, 19, 1472),
-  r(5, 26, 1256), l(5, 21, 1195),
+  r(1, 28, 1395), l(1, 26, 2416),
+  r(2, 26, 1129), l(2, 25, 2568),
+  r(3, 27, 1300), l(3, 25, 2312),
+  r(4, 26, 1624), l(4, 25, 2813),
+  r(5, 26, 1256), l(5, 25, 2016),
 ];
 
 /**
- * F5（2026-11-04）：第1回（リーディング・リスニング）は、ガチャで当てなくても全文を見られる。
+ * F5（2026-11-04）／2026-12-22：第1回・第2回（リーディング・リスニング）は、ガチャで当てなくても全文を見られる。
  *   共通テストガチャのピックアップに固定し、「全文を見る」でアプリ内の PDF ビューで開く（戻るで元の画面へ）。
  */
-export const KYOTSU_FREE_FULL_IDS: readonly string[] = ['print_lr_kyotsu_r_1', 'print_lr_kyotsu_l_1'];
+export const KYOTSU_FREE_FULL_IDS: readonly string[] = ['print_lr_kyotsu_r_1', 'print_lr_kyotsu_l_1', 'print_lr_kyotsu_r_2', 'print_lr_kyotsu_l_2'];
 export const isFreeFullPrint = (id: string): boolean => KYOTSU_FREE_FULL_IDS.includes(id);

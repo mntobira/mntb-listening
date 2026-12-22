@@ -3,7 +3,7 @@ const user = vi.hoisted(() => ({ currentUser: { uid: 'k27-user' } as { uid: stri
 vi.mock('../src/firebase', () => ({ auth: user, db: null }));
 import { execFileSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
-import { KYOTSU_2027_GRANT_RECEIPT, KYOTSU_2027_IDS, KYOTSU_2027_PRINTS } from '../src/data/kyotsu2027Prints';
+import { KYOTSU_2027_GRANT_RECEIPT, KYOTSU_2027_IDS, KYOTSU_2027_PRINTS, KYOTSU_PRESENT_IDS, KYOTSU_PRINT_APOLOGY } from '../src/data/kyotsu2027Prints';
 import { KYOTSU_MOCK_PRINTS } from '../src/data/kyotsuMockPrints';
 import { gachaItems, gachaItemsByRarity } from '../src/battle/core/arenaEconomy';
 import { ITEMS, emptyProgress, itemById, printOf, shopPriceOf } from '../src/battle/core/growth';
@@ -58,12 +58,12 @@ describe('配布（grantKyotsu2027）', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('1回目で2つともマイPDFに入り、2回目以降は何も起きない', async () => {
+  it('1回目で6冊（3年分）がマイPDFに入り、2回目以降は何も起きない', async () => {
+    expect(KYOTSU_PRESENT_IDS.length).toBe(6);
     expect(await grantKyotsu2027(UID)).toBe(true);
-    const owned = cachedGrowth()!.owned;
-    for (const id of KYOTSU_2027_IDS) expect(owned).toContain(id);
+    for (const id of KYOTSU_PRESENT_IDS) expect(cachedGrowth()!.owned).toContain(id);
     expect(await grantKyotsu2027(UID)).toBe(false);
-    expect(cachedGrowth()!.owned.filter(id => KYOTSU_2027_IDS.includes(id)).length).toBe(2);
+    expect(cachedGrowth()!.owned.filter(id => KYOTSU_PRESENT_IDS.includes(id)).length).toBe(6);
   });
   it('配布の印は1つだけで、コインは増えない', async () => {
     await grantKyotsu2027(UID);
@@ -115,7 +115,8 @@ describe('ホームのプレゼント画面（初回だけ・2回目以降はお
     expect(kyotsu2027PresentDue()).toBe(false);
   });
   it('お知らせに「もう一度見る」ボタンの印がある／ホームとお知らせ画面に配線されている', () => {
-    expect(UPDATE_NOTICES.find(n => n.action === 'present_kyotsu2027')?.id).toBe('2026-12-18-01');
+    expect(UPDATE_NOTICES.find(n => n.action === 'present_kyotsu2027')?.id).toBe('2026-12-22-01');
+    expect(UPDATE_NOTICES[0].items).toContain(KYOTSU_PRINT_APOLOGY);
     const home = readFileSync('src/components/Home.tsx', 'utf8');
     expect(home).toContain('kyotsu2027PresentDue()');
     expect(home).toContain('markKyotsu2027PresentSeen()');

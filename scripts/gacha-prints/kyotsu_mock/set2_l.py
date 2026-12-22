@@ -273,3 +273,7 @@ P6 = {
  ]}
 
 LISTENING = {'theme': 'テーマ：日常・買い物・旅行・博物館・ホームステイ・食品ロス・修学旅行・生成AI', 'parts': [P1, P2, P3, P4, P5, P6]}
+
+
+import l_ext  # noqa: E402
+l_ext.apply(2, LISTENING)   # 2026-12-22 本番の長さ・構成に合わせる改訂
