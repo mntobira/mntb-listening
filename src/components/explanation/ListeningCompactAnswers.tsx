@@ -1,4 +1,4 @@
-import { ChoiceJa } from '../../features/listeningTranslation/ChoiceJa';
+import { ChoiceJa } from '../../features/listeningTranslation/ChoiceJaText';
 import React from 'react';
 import { BookOpen, CheckCircle2, ChevronDown, Circle, KeyRound, XCircle } from 'lucide-react';
 import { formatText } from '../../utils/textFormatter';

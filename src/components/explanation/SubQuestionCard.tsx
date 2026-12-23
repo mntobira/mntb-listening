@@ -5,7 +5,7 @@ import { answerCardMarker } from '../../utils/questionDisplay';
 import { isScriptFirstExplanation, stripScriptBox } from '../../utils/listeningExplanation';
 import { ExplanationBody } from '../ExplanationBody';
 import { isAttempted, pictureCellOf, resolveChoiceOptionText } from './helpers';
-import { ChoiceJa } from '../../features/listeningTranslation/ChoiceJa';
+import { ChoiceJa } from '../../features/listeningTranslation/ChoiceJaText';
 import type { AudioTrack, Problem, SubQuestion } from '../../types/curriculum';
 
 /**
