@@ -17,6 +17,10 @@
 import { safeGetItem, safeParseJson, setItemOrThrow } from './safeLocalStorage';
 import { toDateKey } from './studyPeriods';
 import { trackEvent } from './analytics';
+import { OUTCOME_FORMAT_ORDER, type OutcomeFormatId, type SyncedOutcomesSummary } from './learningOutcomesSchema';
+
+export { OUTCOME_FORMAT_LABELS, OUTCOME_FORMAT_ORDER } from './learningOutcomesSchema';
+export type { OutcomeFormatId, SyncedOutcomesSummary } from './learningOutcomesSchema';
 
 const RECENT_WINDOW = 20;
 const BIN_SIZE = 10;
@@ -24,41 +28,6 @@ const MAX_BINS = 15;
 const MAX_SEEN_KEYS = 4500;
 const MAX_DAILY_DAYS = 180;
 const MAX_BATTLES = 160;
-
-export type OutcomeFormatId =
-  | 'listening_short'
-  | 'listening_long'
-  | 'grammar'
-  | 'vocab_quiz'
-  | 'reading_comp'
-  | 'toeic_listening'
-  | 'toeic_p5'
-  | 'toeic_reading'
-  | 'other_subject';
-
-export const OUTCOME_FORMAT_LABELS: Record<OutcomeFormatId, string> = {
-  listening_short: '共テリスニング（短文・応答）',
-  listening_long: '共テリスニング（会話・講義）',
-  grammar: '英文法・語法',
-  vocab_quiz: '英単語4択',
-  reading_comp: '英文解釈（読解）',
-  toeic_listening: 'TOEIC® リスニング',
-  toeic_p5: 'TOEIC® 短文穴埋め',
-  toeic_reading: 'TOEIC® 長文穴埋め・読解',
-  other_subject: '他教科・総合演習',
-};
-
-export const OUTCOME_FORMAT_ORDER: readonly OutcomeFormatId[] = [
-  'listening_short',
-  'listening_long',
-  'grammar',
-  'vocab_quiz',
-  'reading_comp',
-  'toeic_listening',
-  'toeic_p5',
-  'toeic_reading',
-  'other_subject',
-];
 
 export interface UnseenBin {
   /** 10問単位の問数（1..10） */
@@ -102,23 +71,6 @@ export interface LearningOutcomesStore {
   /** 直近の対戦情報（直後の復習・演習ボタン押下を紐づける） */
   lastBattleKey?: string;
   lastBattleAt?: number;
-}
-
-/** study_progress/{uid} に載せる軽量サマリー（先生ダッシュボード用・約1〜2KB） */
-export interface SyncedOutcomesSummary {
-  v: 1;
-  firstDay: string | null;
-  daily: Record<string, number>;
-  battles: { total: number; toReview: number; toPractice: number; converted: number };
-  formats: Partial<Record<OutcomeFormatId, {
-    total: number;
-    correct: number;
-    firstN: number;
-    firstC: number;
-    recentN: number;
-    recentC: number;
-    bins: Array<[number, number]>;
-  }>>;
 }
 
 export const OUTCOMES_KEY = (uid: string) => `learning_outcomes_v1_${encodeURIComponent(uid)}`;

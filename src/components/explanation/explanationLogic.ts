@@ -1,7 +1,8 @@
 import { isAnswerCorrect } from '../../utils/answerJudge';
 import { listeningQuestionNumberOf } from '../../utils/listeningExplanation';
 import { sliceListeningQuestionBlock } from '../../utils/listeningOptions';
-import { textTracksOf } from './helpers';
+import { isAttempted, textTracksOf } from './helpers';
+import type { ReviewTargetItem } from '../../utils/reviewFocus';
 import type { Problem, SubQuestion } from '../../types/curriculum';
 
 /** 小問ID → 入力した解答 */
@@ -21,6 +22,38 @@ export interface ResultPage {
  * 「化学ロジックツリーの節探し」を外した。リスニング版の収録データ（選択式 1717 問）は
  * どれも使っていなかったので、計算結果は変わらない。
  */
+
+/** 結果・詳しい解説・ノートで、同じ範囲と章内の通し番号を使う。 */
+export function pickReviewQuestions(
+  allQuestions: Problem[],
+  singleQuestionIndex?: number,
+  questionRange?: { startIndex: number; endIndex: number } | null,
+) {
+  if (singleQuestionIndex !== undefined) {
+    const question = allQuestions[singleQuestionIndex];
+    return { rangeOffset: 0, baseQuestions: question ? [question] : [] };
+  }
+  if (!questionRange) return { rangeOffset: 0, baseQuestions: allQuestions };
+  const last = Math.max(0, allQuestions.length - 1);
+  const rangeOffset = Math.min(Math.max(0, questionRange.startIndex), last);
+  const end = Math.min(Math.max(rangeOffset, questionRange.endIndex), last);
+  return { rangeOffset, baseQuestions: allQuestions.slice(rangeOffset, end + 1) };
+}
+
+export function reviewAnswerState(sq: SubQuestion, answers: Answers): 'skip' | 'ok' | 'ng' {
+  const answer = answers[sq.id];
+  return !isAttempted(answer) ? 'skip' : isAnswerCorrect(sq, answer) ? 'ok' : 'ng';
+}
+
+/** 未解答は「間違えた問題だけ」の対象に含めない。 */
+export function buildWrongReviewTargets(questions: Problem[], answers: Answers): ReviewTargetItem[] {
+  return questions.flatMap((question) => {
+    const ids = (question.subQuestions ?? [])
+      .filter((sq) => reviewAnswerState(sq, answers) === 'ng')
+      .map(({ id }) => String(id));
+    return ids.length ? [{ questionId: String(question.id), subQuestionIds: ids }] : [];
+  });
+}
 
 /** 大問1つの正答率（%） */
 export function computeQuestionScore(question: Problem, answers: Answers) {

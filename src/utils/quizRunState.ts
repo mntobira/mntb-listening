@@ -18,6 +18,7 @@
  *   保存キーは今までどおり utils/quizStorageKeys.ts の quizRunKey を使う。
  *   （キー名が1文字でも変わると、解きかけの記録がまるごと迷子になる）
  */
+import type { Problem } from '../types/curriculum';
 import type { ScoreBreakdown } from './scoring';
 import { isPlainRecord } from './progress';
 import { quizRunKey } from './quizStorageKeys';
@@ -105,6 +106,23 @@ export function saveRun(chapterId: string, mode: string, run: ChapterRunState) {
   } catch {
     /* noop */
   }
+}
+
+/** 大問または小問が採点済みなら、解説の答え合わせに使う解答を残す。 */
+export function discardUnscoredAnswers(
+  question: Pick<Problem, 'id' | 'subQuestions'> | undefined,
+  run: Pick<ChapterRunState, 'perQuestion' | 'perStep'>,
+  answers: Record<string, string>,
+): Record<string, string> {
+  if (!question || run.perQuestion[question.id]) return answers;
+  if (Object.keys(run.perStep ?? {}).some((key) => key.startsWith(`${question.id}::`))) return answers;
+
+  const ids = (question.subQuestions ?? []).map(({ id }) => id)
+    .filter((id) => Object.prototype.hasOwnProperty.call(answers, id));
+  if (!ids.length) return answers;
+  const next = { ...answers };
+  for (const id of ids) delete next[id];
+  return next;
 }
 
 /** 章の記録を捨てる（結果送信後のリセット用） */

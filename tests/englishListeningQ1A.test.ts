@@ -12,6 +12,7 @@
  * これらは一度直すと元に戻りやすい（別の修正で音源パネルが消える等）ため、
  * 「壊れたら気づける」形でテストに固定する。
  */
+import { listeningPlayerSource as PLAYER } from './helpers/listeningPlayerSource';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,10 +23,6 @@ import { getAllListeningChapters } from '../src/data/englishListeningData';
 const ROOT = path.resolve(__dirname, '..');
 const read = (p: string) => fs.readFileSync(path.join(ROOT, p), 'utf-8');
 
-// 復習用のスクリプト表示（ListeningEvidenceScript）は ListeningEvidenceScript.tsx へ分離したため合わせて読む
-const PLAYER = read('src/components/ListeningAudioPlayer.tsx') + '\n' + read('src/components/ListeningEvidenceScript.tsx')
-  // C-10：再生の中身（状態・再生・2回読み・読み上げ代替）は useListeningPlayback.ts へ移した
-  + '\n' + read('src/components/useListeningPlayback.ts');
 const QUIZ = read('src/components/Quiz.tsx');
 // 問題文ペイン（左58%／スマホ上）の JSX は components/ProblemPane.tsx へ切り出した。
 const PROBLEM = read('src/components/ProblemPane.tsx');

@@ -17,6 +17,7 @@
  * 対話読み上げが単一音声に戻る、tablist が overflow-x-auto に戻る）ため、
  * テストで固定する。
  */
+import { listeningPlayerSource as PLAYER } from './helpers/listeningPlayerSource';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,10 +27,6 @@ import { getAllListeningChapters } from '../src/data/englishListeningData';
 const ROOT = path.resolve(__dirname, '..');
 const read = (p: string) => fs.readFileSync(path.join(ROOT, p), 'utf-8');
 
-// 復習用のスクリプト表示（ListeningEvidenceScript）は ListeningEvidenceScript.tsx へ分離したため合わせて読む
-const PLAYER = read('src/components/ListeningAudioPlayer.tsx') + '\n' + read('src/components/ListeningEvidenceScript.tsx')
-  // C-10：再生の中身（状態・再生・2回読み・読み上げ代替）は useListeningPlayback.ts へ移した
-  + '\n' + read('src/components/useListeningPlayback.ts');
 const SPEECH = read('src/utils/listeningSpeech.ts');
 const CHAPTER = read('src/components/ChapterSelection.tsx');
 

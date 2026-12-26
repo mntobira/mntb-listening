@@ -63,6 +63,7 @@ const webpBlobs = new Map<string, Promise<Blob | null>>();
 function loadWebpBlob(url: string): Promise<Blob | null> {
   let p = webpBlobs.get(url);
   if (!p) {
+    // 読み込めないときは静止画へフォールバックし、次回は取得を試し直す。
     p = (typeof fetch === 'function' ? fetch(url).then(r => (r.ok ? r.blob() : null)) : Promise.resolve(null)).catch(() => null);
     webpBlobs.set(url, p);
     p.then(b => { if (!b) webpBlobs.delete(url); });
@@ -254,7 +255,11 @@ export function TobiraMotion({ name, play = true, children, className = '', labe
         role={ready && label ? 'img' : undefined} aria-label={ready ? label : undefined} aria-hidden={ready && label ? undefined : true}>
         {webp
           ? webpUrl && <img key={webpUrl} src={webpUrl} alt="" draggable={false} decoding="async"
-              onLoad={e => { const im = e.currentTarget; (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(markReady); }}
+              onLoad={e => {
+                // 読み込み済みなら、decode() が使えない端末でも表示に切り替える。
+                const im = e.currentTarget;
+                (im.decode ? im.decode() : Promise.resolve()).then(markReady, markReady);
+              }}
               onError={() => setWanted(false)} />
           : <video ref={videoRef} src={motionSrc(name, 'webm')} poster={motionSrc(name, 'png')} autoPlay muted playsInline loop={def.loop} preload="auto"
               disablePictureInPicture onLoadedData={markReady} onEnded={finish} onError={() => setWanted(false)} />}

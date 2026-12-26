@@ -36,7 +36,7 @@ import {
   type ToeicP1Item,
 } from './toeicPart1Kit';
 import { TOEIC_P1_ROUNDS } from './toeicPart1Rounds';
-import { resolveCues, type ToeicExplanation } from '../../components/toeic/toeicPageModel';
+import { resolveCues, type ToeicExplanation } from './toeicExplanationCore';
 
 export const TOEIC_LISTENING_PER_PAGE = 3;
 

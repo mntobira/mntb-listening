@@ -29,7 +29,10 @@ src/components/Intro.tsx|画面|高|はじめての人に、アプリの使い�
 src/components/LaunchScreen.tsx|画面|高|アプリを開いたとき最初に出るタイトル画面の係
 src/components/Leaderboard.tsx|画面|高|対戦レートと学習時間の2つのランキングを見せる画面の係
 src/components/LevelRewards.tsx|部品|高|レベルを上げるともらえるものを「レベルの道」で見せる係
-src/components/ListeningAudioPlayer.tsx|音声・画像|高|リスニング音源を、すぐ押せる場所で再生・停止させる係
+src/components/ListeningAudioPlayer.tsx|音声・画像|高|小問に対応する音源を絞り、横帯かパネルに渡す係
+src/components/quiz/ListeningPlayerControls.tsx|音声・画像|高|再生速度の操作と音声要素を共通に用意する係
+src/components/quiz/ListeningPlayerInline.tsx|音声・画像|高|演習中の問題に添える小さな音源操作を描く係
+src/components/quiz/ListeningPlayerPanel.tsx|音声・画像|高|聞き直しやスクリプト付きの音源パネルを描く係
 src/components/ListeningBriefing.tsx|画面|高|リスニング問題を解く前に、問題の説明ページを見せる係
 src/components/ListeningHome.tsx|画面|高|リスニング専用版のホームとして、共通ホームをそのまま使う係|Home.tsx を import し、科目プルダウン用の onPickSubject などを外して <Home> に渡すだけの21行。先頭コメントに統合版ホームとの違いは下の帯だけと書かれている。
 src/components/ListeningMaterials.tsx|部品|高|リスニングの印刷資料（表や条件）を、空欄番号つきで描く係
@@ -77,7 +80,7 @@ src/components/explanation/ReviewTopNav.tsx|部品|高|「詳しい結果」で�
 src/components/explanation/ScoreHead.tsx|部品|高|採点結果の見出しに、正解・不正解・未解答の数を出す係
 src/components/explanation/SharedExplanation.tsx|部品|高|大問全体の流れと共通のポイントを右側に見せる係
 src/components/explanation/SubQuestionCard.tsx|部品|高|小問1つぶんの正誤・あなたの答え・正解・解説を見せる係
-src/components/explanation/explanationLogic.ts|データ|高|解答・解説画面で使う、点数などの計算をまとめる係
+src/components/explanation/explanationLogic.ts|データ|高|解説の対象範囲や正誤、解き直す小問を求める係
 src/components/explanation/explanationSlices.ts|データ|高|大問の解説を、小問ごとの本文と共通部分に切り分ける係
 src/components/explanation/helpers.ts|データ|高|解答・解説画面で使う、画面に依存しない小さな計算の係
 src/components/explanation/types.ts|データ|高|解答・解説画面の部品どうしで共有するデータの形の係

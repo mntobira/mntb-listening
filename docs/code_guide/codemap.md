@@ -4,6 +4,8 @@ tools/update.sh が cards.json から作る。1ファイル1行：`パス` — �
 【新】はカード未記入の新しいファイル、【変】は書いたあとに冒頭の説明か export が変わったファイル、【要確認】は役割を確かめきれていないファイル。
 使い方：ここで当たりを付けてから、必要なファイルだけを開く。行の説明は要約なので、細かい挙動は必ず元のファイルで確かめる。
 
+2026-12-26 追記：演習・音声プレーヤー・復習のリファクタリングに関係する確認済みカードを更新。全体の再生成は `enrich.py` の対戦問題数の読み取りで止まったため、その他の記載や画像・PDFは上記時点のまま。
+
 ## 起動と画面の切り替え（8ファイル）
 
 - `index.html` — アプリを開いたとき最初に読まれる、画面の土台のページの係（設定・36行・使われる0）
@@ -15,7 +17,7 @@ tools/update.sh が cards.json から作る。1ファイル1行：`パス` — �
 - `src/message.tsx` — 宣伝用の単独ページ「学びの扉」（/message）を出す係（画面・13行・使われる0）
 - `src/types.d.ts` — 画像や音声ファイルとビルド日時を、型として認識させる係（設定・9行・使われる0）
 
-## 画面と部品（231ファイル）
+## 画面と部品（234ファイル）
 
 - `src/assets/.keep` — 空の assets フォルダを消さずに残しておくための目印係（設定・0行・使われる0）
 - `src/components/AnswerPane.tsx` — 演習画面の右側（スマホでは下側）で答えを入力させる係（部品・657行・使われる1）
@@ -30,7 +32,7 @@ tools/update.sh が cards.json から作る。1ファイル1行：`パス` — �
 - `src/components/ComingSoon.tsx` — まだ公開していない機能に「準備中」の札を出す係（部品・15行・使われる2）
 - `src/components/DoorMascot.tsx` — とびら君が科目ごとのミニ豆知識を吹き出しで話す係（部品・126行・使われる4）
 - `src/components/ErrorBoundary.tsx` — 画面の一部が壊れても、アプリ全体を止めずに戻り道を出す係（部品・94行・使われる1）
-- `src/components/Explanation.tsx` — 解き終えた問題の採点結果と解答・解説を見せる画面の係（画面・767行・使われる2）
+- `src/components/Explanation.tsx` — 解き終えた問題の採点結果と解答・解説を見せる画面の係（画面・608行・使われる2）
 - `src/components/ExplanationBody.tsx` — 【変】解説の本文を、見出しや表つきで読みやすく描く係（部品・341行・使われる4）
 - `src/components/ExplanationScreen.tsx` — 演習画面から切り替わって解答・解説の画面を出す係（画面・97行・使われる1）
 - `src/components/FeedbackAdminPanel.tsx` — 届いた「ご意見・ご要望」を運営が見て返信する画面の係（画面・333行・使われる1）
@@ -54,7 +56,7 @@ tools/update.sh が cards.json から作る。1ファイル1行：`パス` — �
 - `src/components/LaunchScreen.tsx` — 【変】アプリを開いたとき最初に出るタイトル画面の係（画面・231行・使われる1）
 - `src/components/Leaderboard.tsx` — 対戦レートと学習時間の2つのランキングを見せる画面の係（画面・138行・使われる2）
 - `src/components/LevelRewards.tsx` — レベルを上げるともらえるものを「レベルの道」で見せる係（部品・35行・使われる1）
-- `src/components/ListeningAudioPlayer.tsx` — リスニング音源を、すぐ押せる場所で再生・停止させる係（音声・画像・659行・使われる6）
+- `src/components/ListeningAudioPlayer.tsx` — 小問に対応する音源を絞り、横帯かパネルに渡す係（音声・画像・90行・使われる7）
 - `src/components/ListeningBriefing.tsx` — 【変】リスニング問題を解く前に、問題の説明ページを見せる係（画面・130行・使われる1）
 - `src/components/ListeningEvidenceScript.tsx` — 【変】復習用スクリプトに聞き取りの決め手の印を付けて見せる係（部品・167行・使われる1）
 - `src/components/ListeningHome.tsx` — リスニング専用版のホームとして、共通ホームをそのまま使う係（画面・21行・使われる1）
@@ -77,7 +79,7 @@ tools/update.sh が cards.json から作る。1ファイル1行：`パス` — �
 - `src/components/ProblemPane.tsx` — 演習画面の左側（スマホでは上側）に問題文を見せる係（部品・723行・使われる1）
 - `src/components/ProfileModal.tsx` — 【変】設定画面で、プロフィール・フレンド・アカウントを扱う係（画面・269行・使われる1）
 - `src/components/QuestionFigure.tsx` — 問題や解説についている図やイラストを表示する係（音声・画像・374行・使われる2）
-- `src/components/Quiz.tsx` — 1つの単元の問題を出し、答えさせて採点へ進ませる演習画面の係（画面・922行・使われる1）
+- `src/components/Quiz.tsx` — 1つの単元の問題を出し、答えさせて採点へ進ませる演習画面の係（画面・576行・使われる1）
 - `src/components/QuizEmptyState.tsx` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（部品・31行・使われる1）
 - `src/components/QuizHeader.tsx` — 演習画面の上に、単元名・点数・順位・進み具合を出す係（部品・183行・使われる1）
 - `src/components/QuizScreens.tsx` — 演習画面と結果・解説画面のどちらを出すかをまとめる係（画面・249行・使われる2）
@@ -119,7 +121,7 @@ tools/update.sh が cards.json から作る。1ファイル1行：`パス` — �
 - `src/components/explanation/ReviewTopNav.tsx` — 「詳しい結果」で、解いた問題を切り替えるバーを上に出す係（部品・31行・使われる1）
 - `src/components/explanation/ScoreHead.tsx` — 採点結果の見出しに、正解・不正解・未解答の数を出す係（部品・41行・使われる1）
 - `src/components/explanation/SubQuestionCard.tsx` — 小問1つぶんの正誤・あなたの答え・正解・解説を見せる係（部品・219行・使われる1）
-- `src/components/explanation/explanationLogic.ts` — 解答・解説画面で使う、点数などの計算をまとめる係（データ・119行・使われる5）
+- `src/components/explanation/explanationLogic.ts` — 解説の対象範囲や正誤、解き直す小問を求める係（データ・158行・使われる7）
 - `src/components/explanation/explanationSlices.ts` — 大問の解説を、小問ごとの本文と共通部分に切り分ける係（データ・75行・使われる1）
 - `src/components/explanation/helpers.ts` — 解答・解説画面で使う、画面に依存しない小さな計算の係（データ・49行・使われる8）
 - `src/components/explanation/result-insight.css` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（部品・98行・使われる1）
@@ -159,6 +161,9 @@ tools/update.sh が cards.json から作る。1ファイル1行：`パス` — �
 - `src/components/quiz-compact.css` — スマホの低い画面でも英文4択を1画面に収める係（部品・18行・使われる2）
 - `src/components/quiz/EliminationHintBanner.tsx` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（部品・80行・使われる0）
 - `src/components/quiz/ListeningMaterialPane.tsx` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（部品・91行・使われる1）
+- `src/components/quiz/ListeningPlayerControls.tsx` — 再生速度の操作と音声要素を共通に用意する係（音声・画像・82行・使われる3）
+- `src/components/quiz/ListeningPlayerInline.tsx` — 演習中の問題に添える小さな音源操作を描く係（音声・画像・92行・使われる1）
+- `src/components/quiz/ListeningPlayerPanel.tsx` — 聞き直しやスクリプト付きの音源パネルを描く係（音声・画像・296行・使われる1）
 - `src/components/ranking.css` — 【変】ランキング画面を、共通の見た目にそろえるスタイルの係（部品・349行・使われる1）
 - `src/components/review-note.css` — 復習ノート画面の並びと見た目を決めるスタイルの係（部品・153行・使われる1）
 - `src/components/review-record.css` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（部品・138行・使われる1）
@@ -373,7 +378,7 @@ tools/update.sh が cards.json から作る。1ファイル1行：`パス` — �
 - `src/battle/ui/opponent-card.css` — 対戦相手のプロフィールカードの枠と余白を決める係（部品・16行・使われる1）
 - `src/battle/ui/review-picture-grid.css` — 答え合わせの絵を小さく1列に並べる見た目の係（部品・9行・使われる1）
 
-## 採点・記録の計算（138ファイル）
+## 採点・記録の計算（141ファイル）
 
 - `src/features/readAlong/readAlong.ts` — 音読用の単語ごとの時刻データを読み、計算する係（データ・239行・使われる7）
 - `src/features/safety/avatarUrl.ts` — 他の人のアイコン画像を表示してよいかを判定する係（部品・28行・使われる3）
@@ -398,7 +403,9 @@ tools/update.sh が cards.json から作る。1ファイル1行：`パス` — �
 - `src/hooks/usePdfOpen.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（データ・9行・使われる1）
 - `src/hooks/usePreventZoom.ts` — ダブルタップで画面が拡大されるのを防ぐ係（部品・69行・使われる3）
 - `src/hooks/useQuestionDerived.ts` — 設問のデータから、画面表示に使う値を作り出す係（データ・416行・使われる3）
+- `src/hooks/useQuizDraft.ts` — 演習途中の解答・表示位置を端末に保存して戻す係（データ・27行・使われる2）
 - `src/hooks/useQuizInputFocus.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（データ・138行・使われる1）
+- `src/hooks/useQuizKeyboardNavigation.ts` — 編集欄の外で矢印キーを使い演習画面を送る係（部品・25行・使われる1）
 - `src/hooks/useQuizLaunch.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（データ・226行・使われる1）
 - `src/hooks/useScreenPrefetch.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（データ・34行・使われる1）
 - `src/hooks/useSignInGuard.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（データ・42行・使われる4）
@@ -440,6 +447,7 @@ tools/update.sh が cards.json から作る。1ファイル1行：`パス` — �
 - `src/utils/forgettingCurveAxis.ts` — 忘却曲線グラフの横軸の目盛りを、重ならないよう間引く係（データ・116行・使われる1）
 - `src/utils/friendCodeShare.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（データ・29行・使われる2）
 - `src/utils/kantenReport.ts` — 先生が所見を書けるよう、観点別評価のレポートを作る係（データ・333行・使われる2）
+- `src/utils/learningOutcomesSchema.ts` — 学習成果の形式一覧と同期するデータの形を定める係（データ・52行・使われる3）
 - `src/utils/listeningEvidenceMatcher.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（データ・443行・使われる1）
 - `src/utils/listeningExplanation.ts` — 【変】英語リスニング専用の解説を、スクリプトから組み立てる係（データ・509行・使われる11）
 - `src/utils/listeningOptions.ts` — 【変】リスニングの選択肢と解答欄を、同じ場所に並べるため切り出す係（データ・355行・使われる6）
@@ -469,7 +477,7 @@ tools/update.sh が cards.json から作る。1ファイル1行：`パス` — �
 - `src/utils/quizNavigationActions.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（データ・270行・使われる2）
 - `src/utils/quizPaletteRules.ts` — 記号を入力する補助キーボードを、その問題に出すか決める係（データ・72行・使われる1）
 - `src/utils/quizRange.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（データ・46行・使われる4）
-- `src/utils/quizRunState.ts` — 1回の演習の途中の点数・連続正解・時間を覚えておく係（データ・117行・使われる7）
+- `src/utils/quizRunState.ts` — 1回の演習の途中の点数・連続正解・時間を覚えておく係（データ・135行・使われる10）
 - `src/utils/quizScoring.ts` — 「解答と解説を見る」を押した瞬間に採点を行う係（データ・285行・使われる2）
 - `src/utils/quizStepState.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（データ・114行・使われる2）
 - `src/utils/quizStorageKeys.ts` — 解いている途中の状態を端末に保存するときの名前を決める係（設定・97行・使われる9）
@@ -514,7 +522,7 @@ tools/update.sh が cards.json から作る。1ファイル1行：`パス` — �
 - `src/utils/vocabPron.ts` — 単語帳の「読み方」（音節・強く読む所・発音記号）を読み込んで渡す係（データ・63行・使われる2）
 - `src/utils/webSignInCore.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（データ・239行・使われる3）
 
-## 問題と教材のデータ（157ファイル）
+## 問題と教材のデータ（158ファイル）
 
 - `listening_audio_ledger.json` — リスニング音源374件の出どころと状態を記録する台帳の係（データ・5,612行・使われる0）
 - `public/data/listeningTranslations.json` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（設定・0行・使われる0）
@@ -584,6 +592,7 @@ tools/update.sh が cards.json から作る。1ファイル1行：`パス` — �
 - `src/data/teachingTypes.ts` — 指導テンプレートなどに使うデータの形だけを決める係（データ・110行・使われる2）
 - `src/data/tobiraMood.ts` — 連続日数などの状態から、とびら君の「きもち」を決める係（データ・125行・使われる4）
 - `src/data/toeic/toeicData.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（データ・33行・使われる2）
+- `src/data/toeic/toeicExplanationCore.ts` — TOEIC の解説形式と根拠の印の位置をそろえる係（データ・116行・使われる2）
 - `src/data/toeic/toeicListeningData.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（データ・70行・使われる1）
 - `src/data/toeic/toeicListeningKit.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（データ・423行・使われる10）
 - `src/data/toeic/toeicListeningPage.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（データ・270行・使われる4）
@@ -1738,7 +1747,7 @@ tools/update.sh が cards.json から作る。1ファイル1行：`パス` — �
 - `store-assets/youtube/CHAPTERS.txt` — YouTube 動画の見出し（チャプター）の時刻を並べた係（文書・7行・使われる0）
 - `store-assets/youtube/youtube_16x9.mp4` — 【変】YouTube に載せる横長（16:9）の宣伝動画の係（音声・画像・3行・使われる0）
 
-## 自動テスト（195ファイル）
+## 自動テスト（197ファイル）
 
 - `functions/core.test.mjs` — サーバー側のクラン集計の計算が正しいかを確かめる係（テスト・72行・使われる0）
 - `functions/integration.test.mjs` — 試験用の環境で、サーバー処理の流れを通して確かめる係（テスト・146行・使われる0）
@@ -1811,6 +1820,7 @@ tools/update.sh が cards.json から作る。1ファイル1行：`パス` — �
 - `tests/gunmaMockPrints.test.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（テスト・52行・使われる0）
 - `tests/helpers/battleRules.ts` — テスト用に、本番と同じ1枚のデータ利用ルールを組み立てる係（テスト・66行・使われる2）
 - `tests/helpers/fixture.ts` — テスト用の一部だけ書いた教材データを、正しい型で渡す係（テスト・11行・使われる4）
+- `tests/helpers/listeningPlayerSource.ts` — 分けた音源プレーヤーのソースを検査に渡す係（テスト・16行・使われる4）
 - `tests/helpers/sourceScan.ts` — ソースコードを文字として読み、検査するための共通の道具の係（テスト・92行・使われる5）
 - `tests/hirosakiMockPrints.test.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（テスト・51行・使われる0）
 - `tests/hokudaiMockPrints.test.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（テスト・51行・使われる0）
@@ -1858,6 +1868,7 @@ tools/update.sh が cards.json から作る。1ファイル1行：`パス` — �
 - `tests/pdfViewer.test.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（テスト・93行・使われる0）
 - `tests/polyfills.test.ts` — 古い端末に足りない機能を、正しく補っているかを確かめる係（テスト・37行・使われる0）
 - `tests/prTool.test.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（テスト・89行・使われる0）
+- `tests/practiceRefactor.test.ts` — 演習の再開や復習と音声の表示を確かめる係（テスト・107行・使われる0）
 - `tests/printShelves.test.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（テスト・36行・使われる0）
 - `tests/profileEditScroll.test.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（テスト・13行・使われる0）
 - `tests/publicProfile.rules.test.ts` — 【新】カードがまだ書かれていない新しいファイル。役割は要確認の係（テスト・104行・使われる0）

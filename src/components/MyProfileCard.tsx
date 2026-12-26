@@ -84,7 +84,10 @@ export function MyProfileCard() {
         try {
           await savePublicStudyProfile(profilePublic, { targetSchool, motto, nickname: name.trim(), grade: publicGrade, bio });
           // 公開→非公開にしたら、タイムラインに流した分も消す（公開オンのあいだだけ自動で流れる仕様）
-          if (wasPublic && !profilePublic) void import('../features/solvefeed/solveFeedClient').then(m => m.deleteMyFeed(uid)).catch(logRejection('solvefeed.deleteOnPrivate'));
+          if (wasPublic && !profilePublic) {
+            void import('../features/solvefeed/solveFeedClient')
+              .then((m) => m.disableMyFeedAndDelete(uid)).catch(logRejection('solvefeed.deleteOnPrivate'));
+          }
           setWasPublic(profilePublic);
         }
         catch (e) {
@@ -108,6 +111,10 @@ export function MyProfileCard() {
         void ensureFriendProfile().catch(logRejection('friends.ensureProfile'));
       }
       if (publishFailed) { setProfilePublic(wasPublic); setMessage({ text: publishFailed, error: true }); return; }
+      if (auth.currentUser && profilePublic) {
+        void import('../features/solvefeed/solveFeedClient')
+          .then((m) => m.allowMyFeedWrites(uid)).catch(logRejection('solvefeed.allowOnPublic'));
+      }
       setDirty(false);
       setMessage({ text: '保存しました' });
     } catch (error) {

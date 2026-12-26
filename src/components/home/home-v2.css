@@ -90,12 +90,12 @@
   width: 9px;
   height: 13px;
   border-radius: 4px 4px 1px 1px;
-  background: linear-gradient(90deg, #ffe08a 0 52%, var(--mt-brand, #2458a6) 52%);
-  box-shadow: inset 0 0 0 1px var(--mt-brand, #2458a6);
+  background: linear-gradient(90deg, #ffe08a 0 52%, var(--mt-brand) 52%);
+  box-shadow: inset 0 0 0 1px var(--mt-brand);
 }
 .home-mobile-streak b {
   font: 900 13px/1 var(--mt-font-display);
-  color: var(--mt-brand, #2458a6);
+  color: var(--mt-brand);
   font-variant-numeric: tabular-nums;
 }
 .home-mobile-streak small {

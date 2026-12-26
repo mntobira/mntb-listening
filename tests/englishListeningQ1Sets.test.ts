@@ -23,6 +23,7 @@
  * これらは別の修正で簡単に巻き戻る（音源パネルが復活する、
  * 消去モードが戻る、データの配線が外れる）ため、テストで固定する。
  */
+import { horizontalAudioButtonHeights, listeningPlayerSource as PLAYER } from './helpers/listeningPlayerSource';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,9 +50,6 @@ const ELIM = read('src/hooks/useElimination.ts');
 const DERIVED = read('src/hooks/useQuestionDerived.ts');
 // リスニングの「問題の説明ページ」は components/ListeningBriefing.tsx へ
 const BRIEFING = read('src/components/ListeningBriefing.tsx');
-const PLAYER = read('src/components/ListeningAudioPlayer.tsx')
-  // C-10：再生の中身（状態・再生・2回読み・読み上げ代替）は useListeningPlayback.ts へ移した
-  + '\n' + read('src/components/useListeningPlayback.ts');
 const SPEECH = read('src/utils/listeningSpeech.ts');
 const FIGURE = read('src/components/QuestionFigure.tsx');
 
@@ -276,13 +274,11 @@ describe('解答画面：音源は左（問題文）ペインに横帯で置く'
     const ext = CSS.match(/\.lap-row button::after\s*\{[^}]*inset:\s*-([0-9.]+)px\s+0/);
     expect(ext).not.toBeNull();
     const extendPx = parseFloat(ext![1]) * 2;
-    const rowMinHeights = [...PLAYER.matchAll(/isRow\s*\n?\s*\?\s*'min-h-\[([0-9.]+)rem\]/g)].map(
-      (m) => parseFloat(m[1]),
-    );
+    const rowMinHeights = horizontalAudioButtonHeights();
     expect(rowMinHeights.length).toBeGreaterThanOrEqual(3);
-    for (const rem of rowMinHeights) {
-      expect(rem * 16).toBeGreaterThanOrEqual(36); // 見た目の下限（指の腹）
-      expect(rem * 16 + extendPx).toBeGreaterThanOrEqual(44); // 押せる範囲
+    for (const pixels of rowMinHeights) {
+      expect(pixels).toBeGreaterThanOrEqual(36); // 見た目の下限（指の腹）
+      expect(pixels + extendPx).toBeGreaterThanOrEqual(44); // 押せる範囲
     }
   });
 
@@ -454,16 +450,8 @@ describe('英語リスニング：見出しつき音源パネル（panel）は�
     expect(inlineCount).toBe(playerCount);
   });
 
-  it('速度切替（0.75倍／標準）は inline バリアントに移設されている', () => {
-    const player = read('src/components/ListeningAudioPlayer.tsx');
-    // inline の早期 return より前に速度切替のボタン群があること
-    const inlineAt = player.indexOf('if (isInline) {');
-    const returnAt = player.indexOf('return (', inlineAt);
-    const endAt = player.indexOf('return (\n    <section');
-    const inlineBlock = player.slice(returnAt, endAt);
-    expect(inlineAt).toBeGreaterThan(-1);
-    expect(inlineBlock).toContain('0.75倍');
-    expect(inlineBlock).toContain('setRate');
+  it('inline バリアントが共通の再生速度コントロールを使う', () => {
+    expect(read('src/components/quiz/ListeningPlayerInline.tsx')).toContain('<ListeningSpeedControls');
   });
 });
 

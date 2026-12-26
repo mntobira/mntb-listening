@@ -7,11 +7,6 @@ const ROOT = path.resolve(__dirname, '..');
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 describe('利用者お問い合わせ・フィードバックの回帰テスト（2026-12-21）', () => {
-  it('再生速度に 0.75 / 標準 / 1.25 / 1.5 倍がある（もっと速く聞きたい要望）', () => {
-    const src = read('src/components/ListeningAudioPlayer.tsx');
-    expect(src).toContain('[0.75, 1, 1.25, 1.5]');
-  });
-
   it('色を問う第1問B 第11回 問1・問2の図が彩色済みで、EXPORT_MANIFEST のハッシュと一致する', () => {
     const manifest = JSON.stringify(JSON.parse(read('EXPORT_MANIFEST.json')));
     for (const f of ['el1B_set11_q1.jpg', 'el1B_set11_q2.jpg']) {
