@@ -1,4 +1,8 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { AD_CONFIG } from '../src/ads/adConfig';
+import { AdBannerSlot } from '../src/ads/AdBannerSlot';
 import { AD_TOGGLES } from '../src/utils/adConfig';
 import { showNativeBottomBanner, hideNativeBottomBanner } from '../src/utils/adService';
 import { EL1_A_EXTRA_PROBLEMS } from '../src/data/englishListeningQ1ASets';
@@ -190,34 +194,75 @@ describe('利用者お問い合わせ16件の回帰テスト（2026-11-24）', (
   });
 });
 
-describe('AdMob 下部バナーの非同期競合防止（adService）', () => {
-  it('showBanner の完了前に hideNativeBottomBanner が呼ばれた場合、完了直後にバナーを確実に消去する', async () => {
-    let resolveShow!: () => void;
-    const showBannerPromise = new Promise<void>((res) => {
-      resolveShow = res;
-    });
-
-    admobMocks.isNativePlatform.mockReturnValue(true);
-    admobMocks.getPlatform.mockReturnValue('ios');
-    admobMocks.showBanner.mockImplementation(() => showBannerPromise);
+describe('AdMob 下部バナーのプラットフォーム制御', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_DISABLE_ADS', 'false');
+    vi.stubEnv('VITE_ADS_BANNER', '1');
+    admobMocks.showBanner.mockReset().mockResolvedValue(undefined);
     admobMocks.hideBanner.mockClear();
     admobMocks.removeBanner.mockClear();
-    const toggleSpy = vi.spyOn(AD_TOGGLES, 'enableBottomBanner', 'get').mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    admobMocks.isNativePlatform.mockReturnValue(false);
+    admobMocks.getPlatform.mockReturnValue('web');
+  });
+
+  it('Android はバナーを ON にしたビルドでも、ホーム・ガチャに枠を出さず、リワードの設定は維持する', () => {
+    admobMocks.isNativePlatform.mockReturnValue(true);
+    admobMocks.getPlatform.mockReturnValue('android');
+
+    expect(AD_CONFIG.banner.enabled).toBe(false);
+    expect(AD_TOGGLES.enableBottomBanner).toBe(false);
+    expect(AD_TOGGLES.enableRewarded).toBe(true);
+    // ガチャは App.tsx の growth 画面に含まれる。
+    for (const screen of ['home', 'growth', 'quiz', 'explanation', 'pdf']) {
+      expect(renderToStaticMarkup(createElement(AdBannerSlot, { screen }))).toBe('');
+    }
+  });
+
+  it('Android は表示 API を直接・連続で呼んでもバナーを作らず、既存バナーの非表示と削除を試みる', async () => {
+    admobMocks.isNativePlatform.mockReturnValue(true);
+    admobMocks.getPlatform.mockReturnValue('android');
+
+    await Promise.all([showNativeBottomBanner(72), hideNativeBottomBanner(), showNativeBottomBanner(76)]);
+
+    expect(admobMocks.showBanner).not.toHaveBeenCalled();
+    expect(admobMocks.hideBanner).toHaveBeenCalled();
+    expect(admobMocks.removeBanner).toHaveBeenCalled();
+  });
+
+  it('Web は従来どおり枠だけを出し、ネイティブ SDK を呼ばない', async () => {
+    expect(AD_CONFIG.banner.enabled).toBe(true);
+    expect(renderToStaticMarkup(createElement(AdBannerSlot, { screen: 'home' }))).toContain('data-ad-slot="bottom"');
+    await showNativeBottomBanner();
+    await hideNativeBottomBanner();
+    expect(admobMocks.showBanner).not.toHaveBeenCalled();
+    expect(admobMocks.hideBanner).not.toHaveBeenCalled();
+    expect(admobMocks.removeBanner).not.toHaveBeenCalled();
+  });
+
+  it('iOS は従来どおり表示でき、ロード中に非表示を要求すると、完了後にバナーを削除する', async () => {
+    let resolveShow!: () => void;
+    const pending = new Promise<void>((resolve) => { resolveShow = resolve; });
+    admobMocks.isNativePlatform.mockReturnValue(true);
+    admobMocks.getPlatform.mockReturnValue('ios');
+    admobMocks.showBanner.mockImplementation(() => pending);
+    const showing = showNativeBottomBanner(72);
 
     try {
-      // 単元選択画面で showBanner が始まり、完了前に quiz / explanation へ遷移して hide が呼ばれるケース
-      const pShow = showNativeBottomBanner(72);
-      const pHide = hideNativeBottomBanner();
-
+      await vi.waitFor(() => expect(admobMocks.showBanner).toHaveBeenCalledTimes(1));
+      const hiding = hideNativeBottomBanner();
       resolveShow();
-      await Promise.all([pShow, pHide]);
+      await Promise.all([showing, hiding]);
 
-      expect(admobMocks.showBanner).toHaveBeenCalledTimes(1);
       expect(admobMocks.hideBanner).toHaveBeenCalled();
       expect(admobMocks.removeBanner).toHaveBeenCalled();
     } finally {
-      toggleSpy.mockRestore();
-      admobMocks.isNativePlatform.mockReturnValue(false);
+      resolveShow();
+      await showing;
+      await hideNativeBottomBanner();
     }
   });
 });

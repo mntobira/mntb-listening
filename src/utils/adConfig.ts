@@ -10,6 +10,7 @@
  * - 環境変数 (VITE_DISABLE_ADS === 'true')
  * のいずれかが指定された場合、すべての広告・枠・余白が自動で完全無効化されます。
  */
+import { Capacitor } from '@capacitor/core';
 import { requireLocalStorage } from './safeLocalStorage';
 import { STORAGE_KEYS } from './storageKeysCatalog';
 
@@ -43,12 +44,17 @@ export const ENABLE_INTERSTITIAL_AD = false;
  */
 export const ENABLE_INLINE_AD = false;
 
+/** Android の AdMob バナーは WebView の前面に描画され、ダイアログを覆いうるため全画面で無効。 */
+export function supportsBannerPlacement(): boolean {
+  return Capacitor.getPlatform() !== 'android';
+}
+
 export const AD_TOGGLES = {
   /** 妙案1: インタースティシャル広告（演習終了・結果画面遷移時） */
   get enableInterstitial(): boolean { return ENABLE_INTERSTITIAL_AD && !isAdDisabled(); },
 
-  /** 妙案2: 画面下部バナー広告（CSS変数でフッター・ナビを自動押し上げ） */
-  get enableBottomBanner(): boolean { return !isAdDisabled(); },
+  /** 画面下部バナーの既定値。Android は広告も予約枠も使わない。 */
+  get enableBottomBanner(): boolean { return supportsBannerPlacement() && !isAdDisabled(); },
 
   /** 妙案3: 解説画面の末尾インライン広告枠（Phase2/3検討用。ENABLE_INLINE_ADで制御） */
   get enableInlineAd(): boolean { return ENABLE_INLINE_AD && !isAdDisabled(); },

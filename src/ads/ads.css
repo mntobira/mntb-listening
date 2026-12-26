@@ -6,7 +6,8 @@
   --ad-gap: 10px; /* 広告と操作ボタンの間の安全な隙間（誤タップ防止） */
 }
 
-/* 広告を出さない画面（quiz, explanation, battle_live等）では 0px に縮小 */
+/* Android は React の効果が実行される前から空けない。iOS / Web では非表示画面だけ縮める。 */
+:root[data-platform="android"],
 :root[data-ad-banner="false"] {
   --ad-bottom-h: 0px;
   --ad-gap: 0px;

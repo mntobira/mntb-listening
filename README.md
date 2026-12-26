@@ -127,6 +127,10 @@ npm run build
 `vercel.json` と `public/_headers` にセキュリティヘッダーがあります。独自認証ドメインを使う場合はCSPのframe-srcも調整してください。HTTPSで配信します。
 これはWebアプリのソースZIPであり、App Store／Google Play提出用のネイティブアプリではありません。
 
+### Android のバナー広告（AdMob）
+
+Android では、ネイティブバナーがガチャの提供割合などの前面に重ならないよう、全画面でバナー広告と予約枠を無効にしています。ガチャで自分から「動画で1回」を選ぶリワード広告と、iOS・Web の既存動作は変更していません。Android の修正版のビルド・実機確認・再審査は [Capacitor の手順](docs/APP_CAPACITOR_README.md#android-admob-banner-fix)を参照してください。
+
 ## 4. 公開前チェック
 
 - 2アカウント・別ブラウザでGoogleログイン
