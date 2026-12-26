@@ -9,26 +9,20 @@ import { ExtrasSection } from './explanation/ExtrasSection';
 import { ReasonBox } from './explanation/ReasonBox';
 import { MobileAnswerNav, ReviewBottomBar } from './explanation/BottomBars';
 
-
-import { ResultStage, ResultSummaryActions, WeakAreasPanel, ResultPager } from './explanation/ResultSummary';
+import { ResultStage, ResultSummaryActions, WeakAreasPanel } from './explanation/ResultSummary';
 import { ResultInsight } from './explanation/ResultInsight';
 import { renderExplanationAnswerItem } from './explanation/ExplanationAnswerItem';
 import { ExplanationHeader } from './explanation/ExplanationHeader';
 import { ProblemStatement } from './explanation/ProblemStatement';
 
-
 import { ReviewTopNav } from './explanation/ReviewTopNav';
 
-import { computeQuestionScore, computeWeakAreas, buildResultPages, scopeQuestionsToFocus } from './explanation/explanationLogic';
-// 画面に依存しない小さな関数（isAttempted / textTracksOf / formatResultTime / pictureCellOf）
-import { isAttempted, isEnglishProseChapter, isNoMathChapter, textTracksOf } from './explanation/helpers';
+import { buildResultPages, buildWrongReviewTargets, computeQuestionScore, computeWeakAreas, pickReviewQuestions, reviewAnswerState, scopeQuestionsToFocus } from './explanation/explanationLogic';
+import { isEnglishProseChapter, isNoMathChapter, textTracksOf } from './explanation/helpers';
 import { isToeicPageChapter } from './toeic/toeicPageModel';
 import './listening-explanation.css';
 import { buildFigureNumberMap } from '../utils/figureNumbering';
-import { isAnswerCorrect } from '../utils/answerJudge';
-import {
-} from '../utils/explanationFormat';
-
+import { useLatest } from '../hooks/useLatest';
 import { useIsMobile } from '../hooks/useMediaQuery';
 import { applyOverviewViewport } from '../utils/viewportControl';
 
@@ -103,7 +97,6 @@ import type { ReviewTargetItem } from '../utils/reviewFocus';
 import type { Chapter, Problem, SubQuestion } from '../types/curriculum';
 
 
-
 export function Explanation({ mode: initialMode, chapter, answers, onBack, onReturnToBattle, isGuest, singleQuestionIndex, onNextQuestion, isLastQuestion, isMobileView, totalScore, resultTotalScore, resultTotalCorrect, resultTotalJudgeable, resultTotalTimeSec, questionRange, onRetryWrong, onNextChapter, nextChapterTitle, focusSubQuestionId, onHome, reviewNav }: ExplanationProps) {
   const isPracticeMode = initialMode === 'practice';
 
@@ -123,18 +116,11 @@ export function Explanation({ mode: initialMode, chapter, answers, onBack, onRet
   /** スマホ：問題文ペインを見出しだけにたたむ（演習画面と同じ操作感） */
   const [mobileProblemCollapsed, setMobileProblemCollapsed] = useState(false);
 
-
   const allQuestions: Problem[] = initialMode === 'mini_test' ? chapter.miniTest : (chapter.practiceProblems || []);
-  /**
-   * 結果画面で並べる範囲の先頭（章内の通し番号）。
-   * 1回分だけを解いたときに、その回だけを振り返れるようにするためのもの。
-   * 範囲指定が無ければ 0（＝章の先頭から全部）で従来と同じ。
-   */
-  const rangeOffset = useMemo(() => {
-    if (!questionRange) return 0;
-    const last = Math.max(0, allQuestions.length - 1);
-    return Math.min(Math.max(0, questionRange.startIndex), last);
-  }, [questionRange, allQuestions.length]);
+  const { rangeOffset, baseQuestions } = useMemo(
+    () => pickReviewQuestions(allQuestions, singleQuestionIndex, questionRange),
+    [allQuestions, singleQuestionIndex, questionRange],
+  );
 
   // ★結果画面のページ送り（2026-10-04）★ 対戦の「詳しい結果」と同じく、解いた問題を矢印・番号で1問ずつ切り替える。
   //   スクロールで全問を縦に並べない。中身の描き方（一人で学ぶの解説）はそのまま使い、表示する1問を絞るだけ。
@@ -154,157 +140,31 @@ export function Explanation({ mode: initialMode, chapter, answers, onBack, onRet
     }).catch(logRejection('growth.subscribeStudySession'));
     return () => { alive = false; off(); };
   }, [singleQuestionIndex]);
-  const baseQuestions = useMemo(() => {
-    if (singleQuestionIndex !== undefined) return [allQuestions[singleQuestionIndex]];
-    if (!questionRange) return allQuestions;
-    const last = Math.max(0, allQuestions.length - 1);
-    const end = Math.min(Math.max(rangeOffset, questionRange.endIndex), last);
-    return allQuestions.slice(rangeOffset, end + 1);
-  }, [allQuestions, singleQuestionIndex, questionRange, rangeOffset]);
   /** ページ送りの1件＝小問1つ（音源1本に複数の小問がある第4問以降は、その音源の先頭の小問だけ） */
   const resultPages = useMemo(() => {
     return buildResultPages(baseQuestions, singleQuestionIndex);
   }, [baseQuestions, singleQuestionIndex]);
   const pagerOn = resultPages.length > 1;
-  const pageState = (pg: { sq: SubQuestion }) => { const v = answers[pg.sq?.id]; return !isAttempted(v) ? 'skip' : isAnswerCorrect(pg.sq, v) ? 'ok' : 'ng'; };
+  const pageState = ({ sq }: { sq: SubQuestion }) => reviewAnswerState(sq, answers);
   const firstWrongPage = resultPages.findIndex((pg) => pageState(pg) === 'ng');
   const wrongCount = resultPages.filter((pg) => pageState(pg) === 'ng').length;
   const safeResultPage = Math.min(resultPage, Math.max(0, resultPages.length - 1));
   const effectiveFocusId: string | null = focusSubQuestionId
     ?? (pagerOn ? String(resultPages[safeResultPage]?.sq?.id ?? '') || null : null);
 
-  const questions = useMemo(() => {
-    const focusSubQuestionId = effectiveFocusId;
-    const picked = (() => {
-      if (singleQuestionIndex !== undefined) return [allQuestions[singleQuestionIndex]];
-      if (!questionRange) return allQuestions;
-      const last = Math.max(0, allQuestions.length - 1);
-      const end = Math.min(Math.max(rangeOffset, questionRange.endIndex), last);
-      return allQuestions.slice(rangeOffset, end + 1);
-    })();
+  // 小問が指定されているときだけ、解説と音源をその小問（または共有音源のグループ）に絞る。
+  const questions = useMemo(() => scopeQuestionsToFocus(baseQuestions, effectiveFocusId), [baseQuestions, effectiveFocusId]);
 
-    /*
-      ご要望「問1で1つの進捗、問2で1つの進捗…だから解説も修正な」への対応。
-      ─────────────────────────────────────────────────────────
-      focusSubQuestionId が指定されているときは、
-      「いま解いた1問」だけを持つ大問オブジェクトに差し替える。
-      subQuestions を絞るだけなので、解説本文・音源・図など
-      他のフィールドは元のまま。解説の描画コードは全て
-      question.subQuestions を辿るので、ここ1か所で
-        ・設問一覧
-        ・採点結果（正解 n / 不正解 n）
-        ・小問アコーディオン
-        ・復習用の音源リスト
-      がすべて「その問だけ」に揃う。
-      該当IDが無い場合は絞り込まない（安全側に倒す）。
-    */
-    // 絞り込みの本体は explanation/explanationLogic.ts（元のコードのまま）
-    return scopeQuestionsToFocus(picked, focusSubQuestionId);
-  }, [allQuestions, singleQuestionIndex, questionRange, rangeOffset, effectiveFocusId]);
-
-
-  /**
-   * ★ご要望8「解説と問題のフォントが違うところがあるのでそれを直したい」★
-   *
-   * ■ 実測でわかった本当の原因（推測ではなく Playwright の computed style）
-   *   スマホ 390x664 / 数学 m1_1[0] の解説画面で
-   *     問題文 : font-size 16.95px  line-height 34.75px
-   *     解説   : font-size 18.08px  line-height 37.06px
-   *   と 1px 強ずれていた。数式（分数・√）は文字サイズで見た目が大きく変わるので、
-   *   同じ問題の問題文と解説で分数の高さが違って見えていた。
-   *
-   *   ずれの発生源は .math-content（src/index.css）である。
-   *     .math-content { font-size: 1.13em; line-height: 2.05; }
-   *   これは @layer に入っていない素の CSS なので、Tailwind の
-   *   `text-sm`（@layer utilities）より詳細度で勝ってしまう。
-   *   つまり解説側に書いてあった `text-sm md:text-base` は無効で、
-   *   実際のサイズは常に「親の font-size × 1.13」になる。
-   *     ・問題文  … 親ペインが text-[15px] → 15 × 1.13 = 16.95px
-   *     ・解説    … 親が既定の 16px        → 16 × 1.13 = 18.08px
-   *   同じクラスを書いていたのに親が違ったせいでずれていた、というのが真相。
-   *
-   * ■ 直し方
-   *   .math-content が「親の em」で決まる以上、同じ要素に text-[15px] を
-   *   足しても効かない（実測済み：足しても 18.08px のまま）。
-   *   なので *親* の基準サイズをそろえる。
-   *   問題文が 15px 基準なのは親ペインに text-[15px] があるからなので、
-   *   解説本文も「.math-content が付いた要素の親」を 15px 基準にする。
-   *   ＝ MOBILE_BODY_BASE を包む側に置き、
-   *     MOBILE_BODY_FONT（文字サイズ指定なし）を .math-content 側に置く。
-   *   これで数学（1.13em）でも非数学（そのまま継承）でも
-   *   問題文と解説がまったく同じ計算式になる。
-   *
-   * ■ PC は変えない（ご要望「パソコン版は何も変更しないでね」）
-   *   reorderMobile（スマホの1問ごと答え合わせ）のときだけ適用し、
-   *   PC・結果画面は従来の text-xs md:text-sm / text-sm md:text-base をそのまま使う。
-   */
-  // 親側に置く基準サイズ（問題文ペインの text-[15px] leading-[1.85] と同一）
+  // スマホでは問題ペインと同じ基準サイズを継承させる。PCの見た目はそのまま。
   const MOBILE_BODY_BASE = 'text-[15px] leading-[1.85]';
   const DESKTOP_BODY_FONT = 'text-xs md:text-sm leading-relaxed';
-  /**
-   * ★ご要望「化学基礎・化学含め様々な科目で解答解説と問題のフォントが
-   *   あっていないので問題のフォントに合わせて。」★
-   *
-   * ■ 実測（Playwright の getComputedStyle）
-   *   ・390x844 / 英語リスニング 第1問A（前回対応ぶん）
-   *       問題画面 … ゴシック（Inter）／解説画面 … 手書き（Yomogi）
-   *   ・390x844 / 化学基礎「物質の分離と精製(1. ろ過)」（今回の指摘）
-   *       問題画面 … Inter, "Hiragino Sans", "Yu Gothic", sans-serif  16px
-   *       解説画面 … Yomogi, "Klee One", …, cursive
-   *     ＝まったく同じ問題文が、画面をまたぐと別書体で出ていた。
-   *
-   * ■ 直し方は「問題画面に合わせる」（ご指示どおりの向き）
-   *   問題画面（Quiz.tsx）の本文は、科目に関係なく
-   *     questionNeedsMathPalette ? 'font-math math-content' : 'font-modern'
-   *   の2択しかない。つまり
-   *     数学 → 数式書体 / それ以外 → ゴシック
-   *   が「問題のフォント」。解説側もこれと同じ式にする。
-   *   以前は英語だけをゴシックへ寄せていたが、
-   *   化学・生物でも同じずれが起きていたので、条件そのものを撤去して
-   *   「非数学はすべてゴシック」に統一する。
-   *
-   * ■ 手書き体（Yomogi）は本文から外すが、消しはしない
-   *   ロジックツリー・フローチャート・スコア表示など
-   *   「図やバッジの装飾」では従来どおり使う。
-   *   本文＝問題文と読み比べる文字だけをゴシックにそろえる。
-   *
-   * ■ PC / スマホで分岐しない
-   *   書体のずれは画面幅と無関係（PC でも同じ問題文が別書体で出る）。
-   *   ここで reorderMobile を挟むと「PC だけ直らない」不具合が残るので、
-   *   端末に依らず同じ式にする。レイアウト（余白・段組み）は一切触っていない。
-   *
-   * ■ isEnglishChapter は書体判定以外（prose 判定など）で今も使うので残す。
-   *   英文の音源（audioTracks）を持つ問題があるかという
-   *   問題データそのものの事実で判定する（科目名で分岐しない）。
-   */
-  const isEnglishChapter = useMemo(() => {
-    return isEnglishProseChapter(chapter.id, allQuestions);
-  }, [chapter.id, allQuestions]);
+  const BODY_FONT_FAMILY = 'font-modern';
+  const CARD_FONT_FAMILY = 'font-modern';
+
+  const isEnglishChapter = useMemo(() => isEnglishProseChapter(chapter.id, allQuestions), [chapter.id, allQuestions]);
   const noMath = useMemo(() => isNoMathChapter(chapter.id), [chapter.id]);
   const isToeicChapter = useMemo(() => isToeicPageChapter(chapter.id), [chapter.id]);
 
-  const BODY_FONT_FAMILY = 'font-modern';
-
-  /**
-   * 解説カード全体の既定書体（下位はこれを継承する）。
-   *
-   * ここを変えると、プレーヤーのスクリプト欄のように
-   * 「自前で書体を持たない箇所」までまとめてそろう。
-   * 実測で分かったとおり、本文の書体は CSS の継承でカード最上位から
-   * 降りてくるので、BODY_FONT_FAMILY だけ直しても取りこぼしが出る。
-   *
-   * 数学は本文側（BODY_FONT_FAMILY）で font-math を当てるので、
-   * カード全体はゴシックにしておく
-   * （カードごと数式書体にすると見出しやボタンまで変わってしまう）。
-   */
-  const CARD_FONT_FAMILY = 'font-modern';
-
-  /**
-   * 要件①のアコーディオン本体。
-   * ・単元につき1回だけ描画する（呼び出し側で最初の大問にのみ差し込む）
-   * ・配置は「採点結果」の直後
-   * ・初期状態は閉じる（画面を圧迫させず、必要な人だけ開ける）
-   */
   /**
    * ★PC版のリスニング解答・解説（2026-10-12 PC大改訂）★
    *   「スクロールをできるだけ減らす」「スマホでは畳んでいたもの（本当は1画面に置きたかったもの）を
@@ -317,11 +177,9 @@ export function Explanation({ mode: initialMode, chapter, answers, onBack, onRet
    */
   const pcListening = !isMobile && singleQuestionIndex !== undefined && questions.length === 1 && textTracksOf(questions[0]).length > 0;
 
-
   // 章内の図版へ通し番号（図1・図2 …）を割り当てるマップ。
   // 単問表示でも通し番号が一貫するよう、章の全問題（allQuestions）を基準に採番する。
   const figureNumberMap = useMemo(() => buildFigureNumberMap(allQuestions), [allQuestions]);
-
 
   const baseDisplayScore = totalScore ?? resultTotalScore;
   const displayTotalScore = baseDisplayScore != null ? baseDisplayScore : null;
@@ -340,21 +198,15 @@ export function Explanation({ mode: initialMode, chapter, answers, onBack, onRet
     }
   }, [singleQuestionIndex, chapter.id, isMobile]);
 
-  // スマホの1問ごとの答え合わせ：問題が変わったら表示状態をリセットし、
-  // 「最初の不正解の問」を自動で開く（どこを間違えたかへ最短で辿り着く）。
-  // 全問正解なら何も開かず、緑一色の正誤一覧で達成感を出す。
+  // 大問が変わった時に、解答済みで最初に間違えた小問を選ぶ。
+  const firstIncorrectId = useLatest(
+    questions[0]?.subQuestions?.find((sq) => reviewAnswerState(sq, answers) === 'ng')?.id ?? null,
+  );
   useEffect(() => {
     if (!isMobile || isResultView) return;
-    const q: Problem | undefined = questions[0];
-    const subs: SubQuestion[] = (q?.subQuestions || []);
-    const firstIncorrect = subs.find(
-      (sq) => isAttempted(answers[sq.id]) && !isAnswerCorrect(sq, answers[sq.id]),
-    );
-    setSelectedSqId(firstIncorrect ? firstIncorrect.id : null);
+    setSelectedSqId(firstIncorrectId.current);
     setMobileProblemCollapsed(false);
-    // 問題が替わったときだけ開く問を選び直す（解答や表示状態の更新では選び直さない）
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [singleQuestionIndex, chapter.id, isMobile]);
+  }, [singleQuestionIndex, chapter.id, isMobile, isResultView, firstIncorrectId]);
 
   const handleSaveNote = async (question: Problem, index: number) => {
     // 範囲を切り出して表示しているときは、切り出しの先頭ぶんを足して
@@ -392,20 +244,12 @@ export function Explanation({ mode: initialMode, chapter, answers, onBack, onRet
     return computeWeakAreas(baseQuestions, answers);
   }, [baseQuestions, answers]);
 
-  /**
-   * 解き直す対象：間違えた（＝解答したが不正解の）小問を、大問ごとにまとめたもの。
-   * 未解答は「間違えた」に数えない（isAttempted と同じ考え方）。
-   * 1問ずつの解説（singleQuestionIndex あり）では出さない。
-   */
-  const wrongTargets = useMemo<ReviewTargetItem[]>(() => {
-    if (singleQuestionIndex !== undefined) return [];
-    return baseQuestions.flatMap((q) => {
-      const ids = (q.subQuestions || [])
-        .filter((sq) => isAttempted(answers[sq.id]) && !isAnswerCorrect(sq, answers[sq.id]))
-        .map((sq) => String(sq.id));
-      return ids.length > 0 ? [{ questionId: String(q.id), subQuestionIds: ids }] : [];
-    });
-  }, [baseQuestions, answers, singleQuestionIndex]);
+  const wrongTargets = useMemo(
+    () => singleQuestionIndex === undefined ? buildWrongReviewTargets(baseQuestions, answers) : [],
+    [baseQuestions, answers, singleQuestionIndex],
+  );
+
+  const calculateScore = useCallback((question: Problem) => computeQuestionScore(question, answers), [answers]);
 
   if (questions.length === 0) {
     return (
@@ -416,10 +260,6 @@ export function Explanation({ mode: initialMode, chapter, answers, onBack, onRet
       </div>
     );
   }
-
-  const calculateScore = useCallback((question: Problem) => {
-    return computeQuestionScore(question, answers);
-  }, [answers]);
 
   // スマホの1問ごとの答え合わせ（!isResultView）だけ、縦積みの上下2ペイン（問題文 → 採点結果）にする。
   const reorderMobile = isMobile && !isResultView;
@@ -443,7 +283,6 @@ export function Explanation({ mode: initialMode, chapter, answers, onBack, onRet
   // 復習推奨エリアを1行ずつの薄いバーで並べて同じ画面に収める。
   // 2026-10-04：PCもスマホと同じく「成績・弱点・解き直し」を1枚のカードにまとめる（結果を1画面で見渡す）
   const compactResult = isResultView;
-
 
   // ★詳しい結果（2026-10-04 ご指摘）★ 1問ずつの答え合わせと「同じ画面」を使う（問題・スクリプト・解説が1画面に揃う）。
   //   独自のレイアウトを作らず、解いた直後の解答・解説画面をそのまま再利用して UI を一貫させる。
@@ -594,15 +433,6 @@ export function Explanation({ mode: initialMode, chapter, answers, onBack, onRet
         )}
 
         {/* ★解いた問題のページ送り（2026-10-04）★ 対戦の「1問ずつのけっか」と同じ操作。番号の色で正誤が分かる */}
-        {isResultView && resultStep === 'detail' && resultPages.length > 0 && (
-          <ResultPager
-            resultPages={resultPages}
-            safeResultPage={safeResultPage}
-            pageState={pageState}
-            setResultPage={setResultPage}
-            onBackToSummary={() => setResultStep('summary')}
-          />
-        )}
 
         {/* Unified Explanation Area
             ★ 修正：結果表示（isResultView）では固定高さ＋overflow-hidden を付けず、

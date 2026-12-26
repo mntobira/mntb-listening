@@ -7,7 +7,10 @@
 > **音源：374 / 374 本が商用の新音源（ElevenLabs・運営者が有料契約中に直接生成、と申告）。** 状況は `COMMERCIAL_AUDIO_STATUS.json`、1本ずつの生成元と sha256 は `listening_audio_ledger.json`。旧音源が1本でも残っていると `npm run build` は止まります（`build:demo` は内部確認専用）。ElevenLabs の領収書3件を `license_evidence/` に同梱しています。公開前に運営者が契約条件（商用利用の可否）を最終確認してください。
 
 統合版から複製した、リスニング専用のWebアプリ（React / Vite / Firebase）です。
-元の統合版を削除・移動・上書きするZIPではありません。必ず別フォルダ・別リポジトリ・別の公開URLで使ってください。
+統合版とは別のフォルダ・リポジトリ・公開URLで運用してください。
+
+- 公開サイト：[マナトビ リスニング](https://mntb-listening.vercel.app/)（`/` がアプリ、`/message` が紹介ページ）。
+- ソース：[mntobira/mntb-listening](https://github.com/mntobira/mntb-listening)。Web クライアントのオンライン機能は専用 Firebase を使い、独自の Web API は追加していません。
 
 ## 同梱内容
 
@@ -20,7 +23,7 @@
 - Firestoreルール／インデックス、依存関係lockfile、ビルド設定、テスト
 
 公開科目・章カタログはリスニング＋英文法、対戦バンクはリスニング・英文法・英単語に限定しています（主役はリスニング）。
-共通コンポーネントの参照を壊さないため、統合版由来の補助コード・教材・画像も一部残しています。最小容量化より、編集・ビルド可能な完全なコピーであることを優先しました。英語3種以外の対戦バンクは含みません。
+共通コンポーネントの参照を壊さないため、統合版由来の補助コード・教材・画像も一部残しています。最小容量化より、編集・ビルド可能な独立コピーであることを優先しました。英語3種以外の対戦バンクは含みません。
 
 含めないもの：ユーザー個人情報、クラウド上の利用者データ、アカウント、学習履歴、秘密鍵、実際の.env、node_modules、Git履歴、クラッシュダンプ、ビルド成果物。
 
@@ -125,7 +128,7 @@ npm run build
 - その他：全distを配信しSPA fallbackを設定。音源・画像の実ファイルをHTMLに書き換えないでください。
 
 `vercel.json` と `public/_headers` にセキュリティヘッダーがあります。独自認証ドメインを使う場合はCSPのframe-srcも調整してください。HTTPSで配信します。
-これはWebアプリのソースZIPであり、App Store／Google Play提出用のネイティブアプリではありません。
+このリポジトリには Capacitor の設定も含まれますが、ソースから App Store／Google Play 用のビルドと署名が別途必要です。
 
 ## 4. 公開前チェック
 
@@ -144,6 +147,7 @@ npm run build
 ## 5. 開発・検証
 
 ```sh
+npm run lint
 npm test
 npm run gen:index
 npm run gen:battle-pool
@@ -152,7 +156,13 @@ npm run test:rules
 ```
 
 ブラウザテストには `npm install --no-save playwright` と `npx playwright install chromium` が必要です。preview起動後に `PRODUCTION_TEST_URL=http://localhost:4173 npm run test:browser` を実行します。
-本番2人対戦・Safari実機はZIPを置くだけでは確認済みになりません。
+本番2人対戦・Safari実機はローカルでの検証だけでは確認済みになりません。
 
-`EXPORT_MANIFEST.json` は複製元コミットと元ファイルSHA-256です。`VALIDATION.txt` は今回の梱包時の検証記録です。
-別の部屋へはZIP全体とこのREADMEを渡してください。統合版の部屋のファイルは置き換えないでください。
+### 演習・音声・解説の編集箇所
+
+- `src/components/Quiz.tsx` は画面の組み立てを担当します。演習の保存・復元は `src/hooks/useQuizDraft.ts`、矢印キー操作は `src/hooks/useQuizKeyboardNavigation.ts` にあります。従来の章IDとモード別の保存キー、解答・採点データの形式は変えていません。
+- `src/components/ListeningAudioPlayer.tsx` は対象音源を選びます。横帯・復習パネルは `src/components/quiz/ListeningPlayer*.tsx`、再生の制御は `src/components/useListeningPlayback.ts` にあります。演習でスクリプトを出さない挙動も維持しています。
+- 復習範囲と「間違えた問題だけ」の判定は `src/components/explanation/explanationLogic.ts`、TOEIC の根拠マーカーは `src/data/toeic/toeicExplanationCore.ts`、学習成果の同期形式は `src/utils/learningOutcomesSchema.ts` に置いています。
+- タイムラインを非公開にすると、この端末からの新規投稿を停止し、送信中の投稿が終わってから既存投稿をまとめて削除します。Firestore のルール・インデックスや本番接続先の変更は不要です。
+
+`EXPORT_MANIFEST.json` は複製元コミットと元ファイルSHA-256です。既存のリスニング版に変更を反映するときは、基準コミットと対象ファイルが確認できる差分だけを適用してください。統合版のファイルは置き換えないでください。

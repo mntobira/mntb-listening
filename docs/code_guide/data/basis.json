@@ -856,8 +856,8 @@
 "lines": 94
 },
 "src/components/Explanation.tsx": {
-"h": "db16222bb3e5",
-"lines": 1011
+"h": "b6b0b252c5a7",
+"lines": 608
 },
 "src/components/ExplanationBody.tsx": {
 "h": "b0ea1c72461d",
@@ -953,7 +953,7 @@
 },
 "src/components/ListeningAudioPlayer.tsx": {
 "h": "d0ccbe379765",
-"lines": 806
+"lines": 90
 },
 "src/components/ListeningBriefing.tsx": {
 "h": "92ca2e6d2d30",
@@ -1032,8 +1032,8 @@
 "lines": 374
 },
 "src/components/Quiz.tsx": {
-"h": "8c58c84b0b57",
-"lines": 1306
+"h": "24a6e512d106",
+"lines": 576
 },
 "src/components/QuizHeader.tsx": {
 "h": "816d46a8bb0e",
@@ -1144,8 +1144,8 @@
 "lines": 219
 },
 "src/components/explanation/explanationLogic.ts": {
-"h": "9d7b231b109b",
-"lines": 117
+"h": "b5151bda4caa",
+"lines": 158
 },
 "src/components/explanation/explanationSlices.ts": {
 "h": "d0bf4689a1ed",
@@ -1226,6 +1226,18 @@
 "src/components/quiz-compact.css": {
 "h": "2805ee86d02a",
 "lines": 18
+},
+"src/components/quiz/ListeningPlayerControls.tsx": {
+"h": "b0ee2e71bba5",
+"lines": 82
+},
+"src/components/quiz/ListeningPlayerInline.tsx": {
+"h": "632a76e92f54",
+"lines": 92
+},
+"src/components/quiz/ListeningPlayerPanel.tsx": {
+"h": "e6a8fc6ac347",
+"lines": 296
 },
 "src/components/ranking.css": {
 "h": "54a57d2b0092",
@@ -1447,6 +1459,10 @@
 "h": "2e5d90078290",
 "lines": 125
 },
+"src/data/toeic/toeicExplanationCore.ts": {
+"h": "7b5811f0fb19",
+"lines": 116
+},
 "src/data/unitSections.ts": {
 "h": "14f43e79bea0",
 "lines": 74
@@ -1578,6 +1594,14 @@
 "src/hooks/useQuestionDerived.ts": {
 "h": "4fb6b6cd36f9",
 "lines": 411
+},
+"src/hooks/useQuizDraft.ts": {
+"h": "553d802d5dae",
+"lines": 27
+},
+"src/hooks/useQuizKeyboardNavigation.ts": {
+"h": "dc98ec0e27fc",
+"lines": 25
 },
 "src/hooks/useStudyTimeTracker.ts": {
 "h": "8bf0dde3e77e",
@@ -1767,6 +1791,10 @@
 "h": "26965dfdc0a5",
 "lines": 359
 },
+"src/utils/learningOutcomesSchema.ts": {
+"h": "d4ff73d754e8",
+"lines": 52
+},
 "src/utils/listeningExplanation.ts": {
 "h": "683dd3dc0a4d",
 "lines": 927
@@ -1840,8 +1868,8 @@
 "lines": 72
 },
 "src/utils/quizRunState.ts": {
-"h": "b7520884103b",
-"lines": 116
+"h": "0820362f1644",
+"lines": 135
 },
 "src/utils/quizScoring.ts": {
 "h": "6d2453a0a544",
@@ -2131,6 +2159,10 @@
 "h": "0f7f168bd4f9",
 "lines": 11
 },
+"tests/helpers/listeningPlayerSource.ts": {
+"h": "435a21ae84bb",
+"lines": 16
+},
 "tests/helpers/sourceScan.ts": {
 "h": "a45843dd30a6",
 "lines": 92
@@ -2202,6 +2234,10 @@
 "tests/polyfills.test.ts": {
 "h": "3eb416223e9e",
 "lines": 39
+},
+"tests/practiceRefactor.test.ts": {
+"h": "3eb416223e9e",
+"lines": 107
 },
 "tests/publicTextFilter.test.ts": {
 "h": "3eb416223e9e",

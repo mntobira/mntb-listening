@@ -5,7 +5,7 @@ set -e
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(CDPATH= cd -- "$HERE/../.." && pwd)
 TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
 cd "$HERE"
-java Javac.java -d "$TMP" $(find stubs -name '*.java') "$ROOT/android/app/src/main/java/com/manatobi/listening/RangeAwareWebViewClient.java" "$ROOT/android/app/src/main/java/com/manatobi/listening/MainActivity.java" Check.java
+java Javac.java -encoding UTF-8 -d "$TMP" $(find stubs -name '*.java') "$ROOT/android/app/src/main/java/com/manatobi/listening/RangeAwareWebViewClient.java" "$ROOT/android/app/src/main/java/com/manatobi/listening/MainActivity.java" Check.java
 java -Droot="$ROOT" -cp "$TMP" Check
-rm -rf "$TMP"

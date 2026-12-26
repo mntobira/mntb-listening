@@ -42,6 +42,7 @@
  *   分割すると進捗台帳のキー（章ID::大問ID）が総入れ替えになり、
  *   これまでの学習記録が全部リセットされる。ここもテストで固定する。
  */
+import { horizontalAudioButtonHeights, listeningPlayerSource as PLAYER } from './helpers/listeningPlayerSource';
 import { fixture } from './helpers/fixture';
 import { describe, it, expect } from 'vitest';
 import type { Problem, SubQuestion } from '../src/types/curriculum';
@@ -89,9 +90,6 @@ const DERIVED = read('src/hooks/useQuestionDerived.ts');
 const EXPL = read('src/components/Explanation.tsx') + read('src/components/explanation/ProblemStatement.tsx')
   // C-03：右カラム（大問1つぶんの採点結果・音源）は explanation/ExplanationAnswerItem.tsx へ移した
   + read('src/components/explanation/ExplanationAnswerItem.tsx');
-const PLAYER = read('src/components/ListeningAudioPlayer.tsx')
-  // C-10：再生の中身（状態・再生・2回読み・読み上げ代替）は useListeningPlayback.ts へ移した
-  + '\n' + read('src/components/useListeningPlayback.ts');
 const FIGURE = read('src/components/QuestionFigure.tsx');
 // 選択肢ボタンの並べ方（①②③④ のグリッド／本文つき選択肢の縦積み）は
 // components/MultipleChoiceControl.tsx が持つ。
@@ -174,13 +172,16 @@ describe('D1: 1画面＝1問（問1で1つの進捗、問2で1つの進捗）', 
   });
 
   it('Quiz が step の位置を端末に保存し、再開しても続きから解ける', async () => {
-    expect(QUIZ).toContain('const [stepIndex, setStepIndex]');
+    expect(QUIZ).toContain('useQuizDraft(chapter.id, mode, questions.length)');
+    const draft = read('src/hooks/useQuizDraft.ts');
+    expect(draft).toContain('const [stepIndex, setStepIndex]');
 
     // 保存キー名は utils/quizStorageKeys.ts へ集約したため、
     // 「ソースに quiz_step_ と書いてあるか」では意図
     // （＝ステップ位置が章・モードごとに端末へ保存されること）を守れない。
     // 代わりに Quiz が使っているキー生成関数そのものを確認する。
-    expect(QUIZ).toContain('quizStepKey(chapter.id, mode)');
+    expect(draft).toContain('quizStepKey(chapterId, mode)');
+    expect(draft).toContain('safeSetItem(stepKey, stepIndex.toString())');
     const { quizStepKey } = await import('../src/utils/quizStorageKeys');
     expect(quizStepKey('q_el1_A', 'practice')).toBe('quiz_step_q_el1_A_practice');
     // 章・モードが違えば別レコードになる（他の回の続きが出てこない）
@@ -743,15 +744,13 @@ describe('D5: 音源は問題ブロックに横帯で置く（押しやすさ）
      * 条件名を見ずに min-h を拾うと、その無関係なチップまで巻き込んで
      * 誤って落ちる（実際に一度そうなった）。
      */
-    const rowMinHeights = [...PLAYER.matchAll(/isRow\s*\n?\s*\?\s*'min-h-\[([0-9.]+)rem\]/g)].map(
-      (m) => parseFloat(m[1]),
-    );
+    const rowMinHeights = horizontalAudioButtonHeights();
     // 再生／2回／速度 の3種はいずれも横帯分岐を持つ
     expect(rowMinHeights.length).toBeGreaterThanOrEqual(3);
-    for (const rem of rowMinHeights) {
+    for (const pixels of rowMinHeights) {
       // 指で押せる下限。これ未満に縮めるのは「小さめに」を通り越して
       // 「押せない」になるので、ここで止める。
-      expect(rem * 16).toBeGreaterThanOrEqual(36);
+      expect(pixels).toBeGreaterThanOrEqual(36);
     }
   });
 
@@ -765,12 +764,10 @@ describe('D5: 音源は問題ブロックに横帯で置く（押しやすさ）
     逆行する。
   */
   it('★退行防止★ 横帯のボタンを 44px まで戻さない（図に高さを譲る）', () => {
-    const rowMinHeights = [...PLAYER.matchAll(/isRow\s*\n?\s*\?\s*'min-h-\[([0-9.]+)rem\]/g)].map(
-      (m) => parseFloat(m[1]),
-    );
+    const rowMinHeights = horizontalAudioButtonHeights();
     expect(rowMinHeights.length).toBeGreaterThanOrEqual(3);
-    for (const rem of rowMinHeights) {
-      expect(rem * 16).toBeLessThanOrEqual(36);
+    for (const pixels of rowMinHeights) {
+      expect(pixels).toBeLessThanOrEqual(36);
     }
   });
 

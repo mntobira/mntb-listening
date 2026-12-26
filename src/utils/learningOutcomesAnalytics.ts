@@ -14,7 +14,7 @@ import {
   OUTCOME_FORMAT_ORDER,
   type OutcomeFormatId,
   type SyncedOutcomesSummary,
-} from './learningOutcomes';
+} from './learningOutcomesSchema';
 
 const DAY_MS = 86_400_000;
 

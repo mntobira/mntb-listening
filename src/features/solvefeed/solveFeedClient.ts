@@ -37,7 +37,7 @@ const friendly = (e: unknown, fallback: string) => toFriendlyFirestoreError(e, f
  * 公開の値は MyProfileCard が profileKey(uid) の JSON（profilePublic）に保存している。
  */
 export function isSharing(uid: string | null | undefined): boolean {
-  if (!uid) return false;
+  if (!uid || blockedUids.has(uid) || cleanups.has(uid)) return false;
   try {
     const raw = safeLocalStorage()?.getItem(profileKey(uid));
     return !!raw && (JSON.parse(raw) as { profilePublic?: unknown } | null)?.profilePublic === true;
@@ -45,6 +45,25 @@ export function isSharing(uid: string | null | undefined): boolean {
 }
 
 const lastWrite = new Map<string, number>();
+const blockedUids = new Set<string>();
+const pendingWrites = new Map<string, Set<Promise<void>>>();
+const cleanups = new Map<string, Promise<void>>();
+
+export function allowMyFeedWrites(uid: string): void {
+  blockedUids.delete(uid);
+}
+
+async function writeFeedEvent(uid: string, id: string, fields: Record<string, unknown>): Promise<void> {
+  const write = setDoc(doc(db, SOLVE_FEED, id), { uid, nickname: resolveNickname(), ...fields, at: serverTimestamp() });
+  const pending = pendingWrites.get(uid) ?? new Set<Promise<void>>();
+  pendingWrites.set(uid, pending);
+  pending.add(write);
+  try { await write; }
+  finally {
+    pending.delete(write);
+    if (!pending.size) pendingWrites.delete(uid);
+  }
+}
 
 export interface PublishInput { chapterId: string; roundKey: string; unit: string; round: string | null; correct: number; total: number }
 
@@ -59,7 +78,7 @@ export async function publishPerfect(i: PublishInput, now = Date.now()): Promise
   if (now - prev < WRITE_GAP_MS) return 'throttled';
   lastWrite.set(id, now);
   try {
-    await setDoc(doc(db, SOLVE_FEED, id), { uid: user.uid, nickname: resolveNickname(), ...ev, at: serverTimestamp() });
+    await writeFeedEvent(user.uid, id, ev);
     return 'posted';
   } catch {
     lastWrite.delete(id); // 失敗したら次回はすぐ試せる。ルール更新前の permission-denied でも学習は止めない
@@ -80,7 +99,7 @@ export async function publishTitle(badgeId: string, label: string): Promise<'pos
   if (lastWrite.has(id)) return 'failed';
   lastWrite.set(id, Date.now());
   try {
-    await setDoc(doc(db, SOLVE_FEED, id), { uid: user.uid, nickname: resolveNickname(), kind: 'title', ...ev, at: serverTimestamp() });
+    await writeFeedEvent(user.uid, id, { kind: 'title', ...ev });
     return 'posted';
   } catch {
     lastWrite.delete(id);
@@ -114,7 +133,7 @@ export async function publishStudyTime(todaySeconds: number, now = Date.now()): 
   const before = readPostedStudy(user.uid, day);
   writePostedStudy(user.uid, day, min);
   try {
-    await setDoc(doc(db, SOLVE_FEED, studyEventId(user.uid, day)), { uid: user.uid, nickname: resolveNickname(), kind: 'study', day, minutes: min, at: serverTimestamp() });
+    await writeFeedEvent(user.uid, studyEventId(user.uid, day), { kind: 'study', day, minutes: min });
     return 'posted';
   } catch {
     writePostedStudy(user.uid, day, before);
@@ -146,13 +165,28 @@ export function subscribeSolveFeed(uids: readonly string[], onChange: (events: S
   return () => unsubs.forEach((u) => u());
 }
 
-/** 自分が流した分をすべて消す（プロフィールを非公開にしたとき・アカウント削除のとき） */
+/** 自分が流した分を、1バッチの上限（500件）ずつすべて消す。 */
 export async function deleteMyFeed(uid: string): Promise<void> {
-  const snap = await getDocs(query(collection(db, SOLVE_FEED), where('uid', '==', uid), limit(500)));
-  if (snap.empty) return;
-  const batch = writeBatch(db);
-  snap.docs.forEach((d) => batch.delete(d.ref));
-  await batch.commit();
+  const ownEvents = query(collection(db, SOLVE_FEED), where('uid', '==', uid), limit(500));
+  for (;;) {
+    const snap = await getDocs(ownEvents);
+    if (snap.empty) return;
+    const batch = writeBatch(db);
+    for (const event of snap.docs) batch.delete(event.ref);
+    await batch.commit();
+  }
+}
+
+/** 同じ端末の投稿を停止し、進行中の送信が終わってから既存の投稿を削除する。 */
+export function disableMyFeedAndDelete(uid: string): Promise<void> {
+  blockedUids.add(uid);
+  const existing = cleanups.get(uid);
+  if (existing) return existing;
+  const cleanup = Promise.allSettled(pendingWrites.get(uid) ?? [])
+    .then(() => deleteMyFeed(uid))
+    .finally(() => cleanups.delete(uid));
+  cleanups.set(uid, cleanup);
+  return cleanup;
 }
 
 /** 1件だけ消す（使っていないが、将来「この投稿を消す」を付けるとき用に deleteDoc を通す口を残す） */

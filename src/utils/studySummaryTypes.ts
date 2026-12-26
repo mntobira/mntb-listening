@@ -43,7 +43,7 @@ export interface EngagementScore {
 // 生徒1人分のサマリー
 // ===================================================================
 
-import type { SyncedOutcomesSummary } from './learningOutcomes';
+import type { SyncedOutcomesSummary } from './learningOutcomesSchema';
 
 export interface StudentSummary {
   uid: string;

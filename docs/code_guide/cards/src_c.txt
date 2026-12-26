@@ -2,6 +2,7 @@ src/config/features.ts|設定|高|どの機能を公開し、どれを隠すか�
 src/contexts/ThemeContext.tsx|設定|高|明るい・暗い表示の好みを覚え、画面全体に反映する係|ThemeProvider と useTheme を公開する。light / dark / system の3通りの設定を storageGuard 経由で端末に保存し、端末側の配色の変化も見張って反映する。
 src/data/allChapters.ts|データ|高|教科ごとの単元の一覧を集め、単元を探せるようにする入口の係
 src/data/chapterCatalog.ts|データ|高|科目ごとに、どんな単元があるかの一覧表を作る係
+src/data/toeic/toeicExplanationCore.ts|データ|高|TOEIC の解説形式と根拠の印の位置をそろえる係
 src/data/egProblemsExpr1.ts|データ|高|英文法⑲「動詞を含む熟語・群動詞」の問題を持つ係
 src/data/egProblemsExpr2.ts|データ|高|英文法⑳「会話表現と多義語・語い」の問題を持つ係
 src/data/egProblemsUsage1.ts|データ|高|英文法⑮「動詞の語法（自他・語形・型）」の問題を持つ係
@@ -62,6 +63,8 @@ src/hooks/useMasonrySpans.ts|部品|高|高さがまちまちなカードを、�
 src/hooks/useMediaQuery.ts|部品|高|スマホかPCかの画面幅の判定を、1か所にまとめる係
 src/hooks/usePreventZoom.ts|部品|高|ダブルタップで画面が拡大されるのを防ぐ係
 src/hooks/useQuestionDerived.ts|データ|高|設問のデータから、画面表示に使う値を作り出す係
+src/hooks/useQuizDraft.ts|データ|高|演習途中の解答・表示位置を端末に保存して戻す係
+src/hooks/useQuizKeyboardNavigation.ts|部品|高|編集欄の外で矢印キーを使い演習画面を送る係
 src/hooks/useStudyTimeTracker.ts|データ|高|学習している時間を、一定の間隔で足していく係
 src/index.css|部品|高|アプリ全体の見た目の土台と、数式表示の見た目を決める係|3,238行のCSS。冒頭で KaTeX（数式組版）のスタイルとフォントを取り込み、以降にアプリ全体の基本の見た目を定義する。main.tsx から読み込まれる。
 src/main.tsx|設定|高|アプリの起動時に、古い端末向けの準備をしてから画面を出す係
@@ -100,6 +103,7 @@ src/utils/googleAuth.ts|通信|高|Googleアカウントでのログインと、
 src/utils/httpTimeout.ts|通信|高|外部への送信に、待ち時間の上限をつけて行う共通の係
 src/utils/kantenReport.ts|データ|高|先生が所見を書けるよう、観点別評価のレポートを作る係
 src/utils/leaderboard.ts|通信|高|ランキングの点数を、データ保存先と同期させる係
+src/utils/learningOutcomesSchema.ts|データ|高|学習成果の形式一覧と同期するデータの形を定める係
 src/utils/listeningExplanation.ts|データ|高|英語リスニング専用の解説を、スクリプトから組み立てる係
 src/utils/listeningOptions.ts|データ|高|リスニングの選択肢と解答欄を、同じ場所に並べるため切り出す係
 src/utils/listeningRounds.ts|データ|高|リスニングの大問から「第N回演習」を取り出して分ける係

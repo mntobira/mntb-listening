@@ -96,7 +96,7 @@ describe('満点タイムライン：つなぎ込み（ソース確認）', () =
     expect(panel).not.toContain('role="switch"');
     expect(read('src/features/solvefeed/solve-feed.css')).not.toContain('.sf-share');
     // 公開→非公開にしたら流した分を消す
-    expect(read('src/components/MyProfileCard.tsx')).toContain('deleteMyFeed(uid)');
+    expect(read('src/components/MyProfileCard.tsx')).toContain('disableMyFeedAndDelete(uid)');
   });
   it('解き終わりで満点のときだけ・解き直しは除いて書く。購読は画面を開いている間だけ・裏に回ったら止める', () => {
     const nav = read('src/utils/quizNavigationActions.ts');
@@ -109,7 +109,7 @@ describe('満点タイムライン：つなぎ込み（ソース確認）', () =
     expect(read('src/features/solvefeed/solveFeedClient.ts')).toContain('limit(FEED_LIMIT)');
   });
   it('アカウント削除で流した分も消す・運営の使用量メーターに名前が出る', () => {
-    expect(read('src/features/account/accountDeletion.ts')).toContain('deleteMyFeed(uid)');
+    expect(read('src/features/account/accountDeletion.ts')).toContain('disableMyFeedAndDelete(uid)');
     expect(read('src/components/UsageMeterPanel.tsx')).toContain("solve_feed: '満点タイムライン'");
   });
   it('ルールとインデックスがある（満点だけ・フレンドだけ・60秒）', () => {
@@ -117,7 +117,9 @@ describe('満点タイムライン：つなぎ込み（ソース確認）', () =
     expect(rules).toContain('match /solve_feed/{eventId}');
     expect(rules).toContain('d.correct == d.total');
     expect(rules).toContain("duration.value(60, 's')");
-    expect(rules).toMatch(/solve_feed\/\{eventId\} \{\s*allow get, list: if isAuthenticated\(\)\s*&& \(resource\.data\.uid == request\.auth\.uid \|\| isMyFriend\(resource\.data\.uid\)\)/);
+    // 自分または公開中の友人のみ。非公開に戻した後の投稿も拒否する。
+    expect(rules).toMatch(/solve_feed\/\{eventId\} \{\s*allow get, list: if isAuthenticated\(\)\s*&& \(resource\.data\.uid == request\.auth\.uid\s*\|\| \(hasPublicStudyProfile\(resource\.data\.uid\) && isMyFriend\(resource\.data\.uid\)\)\);/);
+    expect(rules).toMatch(/allow create: if isAuthenticated\(\) && hasPublicStudyProfile\(request\.auth\.uid\)\s*&& \(validSolveEvent/);
     const idx = JSON.parse(read('firestore.indexes.json')).indexes.find((i: { collectionGroup: string }) => i.collectionGroup === 'solve_feed');
     expect(idx.fields.map((f: { fieldPath: string }) => f.fieldPath)).toEqual(['uid', 'at']);
   });
