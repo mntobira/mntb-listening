@@ -48,25 +48,36 @@ Flutter 自体が悪いわけではありません。**Web 版が完成してい
 
 ---
 
-## 2-2. 広告（2026-10-06 決定：リワード ＋ インタースティシャル。バナーは後回し）
+## 2-2. 広告（AdMob）
 
 | 広告 | どこに出るか | 状態 |
 |---|---|---|
 | リワード | ガチャの「動画で1回」。最後まで見ると1回引ける（途中で閉じたら回数は減らない） | 実装済み（AdMob） |
-| インタースティシャル（全画面） | 対戦の「詳しい結果」→「ホーム／部屋に戻る」、演習の結果→次の行動 の**区切りだけ**。問題を解いている最中・解説・対戦中には出ない | 実装済み（AdMob） |
-| バナー | 画面の下（320×50）。ONにすると下のナビが自動で上がり、画面は1画面に収まる。ホームはとびら君の吹き出しが1行になり、とびら君が隠れない（`src/ads/ads.css`、`docs/reference_screens/12_banner_preview.png`） | 枠は用意済み・**初回は OFF** |
+| インタースティシャル（全画面） | 有効にした場合、対戦・演習の結果から次へ進むときの**区切りだけ** | 実装済み・現在は OFF（`ENABLE_INTERSTITIAL_AD`） |
+| バナー | iOS の対象画面では下部（320×50）。Web は画面確認用の予約枠のみ | **Android は広告も枠も全画面で無効**。`VITE_ADS_BANNER=1` でも復活しない |
 
 出しすぎないための決まり（`.env` で変えられる）：インストール直後の2回は出さない／3回の区切りに1回／前回から3分以上あける／読み込めていなければ待たずに進む。
 広告はアプリ版だけで、Web 版には出ません。利用規約・プライバシーポリシーの文面も、アプリ版のときだけ広告ありの文に切り替わります。
 
 追加・変更したファイル：`src/ads/interstitialAd.ts`（新）、`src/ads/breakpoint.ts`（新）、`src/native/admob.ts`（新）、`src/ads/adConfig.ts`、`src/App.tsx`（演習の結果の次の行動）、`src/battle/ui/BattleResult.tsx`（対戦の結果のボタン）、`src/features/legal/legalText.ts`、`Info.plist`／`AndroidManifest.xml`（AdMob アプリID・ATT の説明文）。
 
+<a id="android-admob-banner-fix"></a>
+
+### Android：バナー重なりの修正版を公開・再審査する
+
+AdMob の指摘対象は Android 版 `1.0.7`（通知の修正期限：2027-01-07）。バナーが WebView の前面に描画されるため、ガチャの「コレクション・提供割合」などの HTML ダイアログだけを調整しても重なりを防げません。この修正では Android のネイティブバナーを読み込まず、広告用の余白も空けません。ガチャで利用者が選ぶリワード広告は別の表示経路で、変更していません。
+
+1. Play Console の全トラックで使用済みの最大 `versionCode` を確認し、`android/app/build.gradle` でそれより大きい未使用の値を設定します。`versionName` も修正版（例：公開版が `1.0.7` で、それより新しい版がなければ `1.0.8`）にします。リポジトリの既定値は公開版の番号を示していません。アプリIDや署名鍵は変えません。
+2. リスニング専用 Firebase の本番設定、既存の Android 用 `google-services.json` と署名設定を使い、`npm ci` → `npm run build` → `npx cap sync android` を実行します。Android Studio または `cd android && ./gradlew bundleRelease` で署名済み AAB を作ります。古い `assets/public` や検証用 `build:demo` の出力は提出しません。
+3. Android 実機の内部テストで、ホーム → ガチャ →「提供割合」を開き、下までスクロールし、タブ変更・閉じる・再表示・バックグラウンドからの復帰を確認します。ホームや演習にもバナーや空の広告帯が出ないことを確認します。「動画で1回」を確認する場合はテスト広告を使います。
+4. 修正版を Google Play で公開し、ストアから更新できることを確認します。その後 [AdMob ポリシー センター](https://support.google.com/admob/answer/10448709?hl=ja) → 該当の Android アプリの「修正」→「審査プロセスを開始」で「修正を含むアプリの新しいバージョンをアップロードしました」を選びます。内部テストへのアップロードだけで再審査を申請しません。旧版 `1.0.7` はこの変更だけでは更新されません。
+
 ### 広告ID管理一覧（本番用）
 - **iOS App ID**: `ca-app-pub-9838177330528377~3742078035`
 - **iOS バナー広告ID**: `ca-app-pub-9838177330528377/8564913897`
 - **iOS インタースティシャル広告ID**: `ca-app-pub-9838177330528377/7060260538`
 - **iOS リワード広告ID**: `ca-app-pub-9838177330528377/1014650376`（Phase 2予定）
-- **Android**: ID共有待ち（現在はデモID）
+- **Android**：設定は `capacitor.config.ts` と `src/utils/adConfig.ts` を参照。既存バナーのユニットIDがあっても Android からはバナーをリクエストしません。
 
 **本番の前に必ず**：AdMob でアプリとユニットを作り、`Info.plist` の `GADApplicationIdentifier`・`AndroidManifest.xml` の `APPLICATION_ID`・`.env` の各 `UNIT_ID` を本番の値に、`VITE_ADS_TESTING=false` にする。
 

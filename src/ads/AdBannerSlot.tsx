@@ -1,21 +1,12 @@
 import { useEffect } from 'react';
-import { Capacitor } from '@capacitor/core';
 import { AD_CONFIG } from './adConfig';
 import { useAdFree } from './adFree';
 import { showNativeBottomBanner, hideNativeBottomBanner } from '../utils/adService';
 import './ads.css';
 
 /**
- * バナー広告の「場所」およびネイティブバナーの制御
- * =====================================================================
- * AD_TOGGLES.enableBottomBanner（または AD_CONFIG.banner.enabled）で管理。Web 版も場所だけ空ける（広告はアプリ版だけ）。
- * - 有効時:
- *     --ad-bottom-h に 50px がセットされ、HTMLに [data-ad-banner] 属性が付与される。
- *     CSS により、下部ナビや各画面のフッターが 50px 分自動で持ち上がり、
- *     ネイティブバナー（AdMob）を表示する。
- * - 無効時（または quiz, explanation 等の学習集中画面時）:
- *     --ad-bottom-h は 0px になり、ネイティブバナーは即座に非表示/削除され、
- *     一切の余白・枠が解除される。
+ * iOS のネイティブバナーと、その予約枠を管理する。Web は予約枠のみ。
+ * Android と非表示対象の画面では、バナーの非表示・削除を要求し、予約枠を空けない。
  */
 export function AdBannerSlot({ screen }: { screen: string }) {
   const { enabled, position, height, hiddenOn } = AD_CONFIG.banner;
@@ -28,18 +19,15 @@ export function AdBannerSlot({ screen }: { screen: string }) {
   useEffect(() => {
     const root = document.documentElement.style;
     if (show && bottom) {
-      const isAndroid = Capacitor.getPlatform() === 'android';
       root.setProperty('--ad-bottom-h', `${height}px`);
-      root.setProperty('--ad-gap', isAndroid ? '18px' : '10px');
+      root.setProperty('--ad-gap', '10px');
       document.documentElement.setAttribute('data-ad-banner', 'true');
       window.dispatchEvent(new Event('resize'));
 
       const navEl = document.querySelector('.app-bottom-nav');
       const safeBottom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-safe-bottom')) || 0;
       const navPureHeight = navEl ? Math.round(navEl.getBoundingClientRect().height - safeBottom) : 72;
-      // Android 専用：ナビバーの枠線との接触を防ぎつつ、上部ボタンとの余白を最大化するため4pxの適正マージンを設定（iOSは変更なし）
-      const extraMargin = isAndroid ? 4 : 0;
-      const margin = (navPureHeight >= 40 && navPureHeight <= 140 ? navPureHeight : 72) + extraMargin;
+      const margin = navPureHeight >= 40 && navPureHeight <= 140 ? navPureHeight : 72;
 
       // 広告SDKの失敗（未設定・在庫なし）でも予約枠は維持して学習を続ける
       showNativeBottomBanner(margin).catch(() => {});

@@ -23,11 +23,10 @@ function syncNativeBannerState(): Promise<void> {
   bannerOpChain = bannerOpChain
     .then(async () => {
       if (!Capacitor.isNativePlatform()) return;
-      if (shouldShow && AD_TOGGLES.enableBottomBanner) {
+      if (shouldShow && Capacitor.getPlatform() === 'ios' && AD_TOGGLES.enableBottomBanner) {
         if (isBannerShowing) return;
         try {
-          const platform = Capacitor.getPlatform() === 'ios' ? 'ios' : 'android';
-          const adId = getEffectiveBannerId(platform);
+          const adId = getEffectiveBannerId('ios');
           const isDemo = isDemoAdId(adId);
           const options: BannerAdOptions = {
             adId,
@@ -234,8 +233,8 @@ export async function showInterstitialAd(): Promise<void> {
 }
 
 /**
- * 妙案2: 画面下部バナー広告の表示（ナビバーのすぐ上に出す）
- * @param margin ナビバーの上端に合わせるためのボトムマージン（pt/dp、既定72）
+ * 画面下部バナーの表示は iOS のみ。Android では WebView 上のオーバーレイを作らず、既存のバナーを外す。
+ * @param margin ナビバーの上端に合わせるためのボトムマージン（pt、既定72）
  */
 export async function showNativeBottomBanner(margin = 72): Promise<void> {
   if (!Capacitor.isNativePlatform() || !AD_TOGGLES.enableBottomBanner) {

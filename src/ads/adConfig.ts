@@ -1,5 +1,5 @@
 import { Capacitor } from '@capacitor/core';
-import { AD_TOGGLES, getEffectiveBannerId, getEffectiveRewardedId } from '../utils/adConfig';
+import { AD_TOGGLES, getEffectiveBannerId, getEffectiveRewardedId, supportsBannerPlacement } from '../utils/adConfig';
 
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
 const on = (v: string | undefined, defaultVal: boolean) => (v != null ? v === '1' || v === 'true' : defaultVal);
@@ -19,12 +19,14 @@ export const AD_CONFIG = {
     /**
      * true にすると画面の上／下にバナーの場所を空ける。
      * ★2026-10-14：Web 版でもアプリ版と同じ場所を空ける（画面の見え方・余白をそろえる）★
-     *   実際の広告（AdMob）を出すのはアプリ版だけ（showNativeBottomBanner が Web では何もしない）。
+     *   実際の広告は iOS アプリ版だけ。Android は配置上の理由で、ビルド時の設定に関わらず枠も広告も無効。
      *   Web で枠を消したいときは ?no_ads=1 か VITE_ADS_BANNER=0。
      * ★2026-10-28：#114 で Web の枠を消していたのを元に戻した（ご要望：アプリに合わせるとき困る）。
      *   この枠はアプリと同じ見え方で画面を作るためのもの。ご指示なく消さないこと。★
      */
-    enabled: on(env.VITE_ADS_BANNER, AD_TOGGLES.enableBottomBanner),
+    get enabled(): boolean {
+      return supportsBannerPlacement() && on(env.VITE_ADS_BANNER, AD_TOGGLES.enableBottomBanner);
+    },
     position: ((env.VITE_ADS_BANNER_POSITION as BannerPosition) || 'bottom') as BannerPosition,
     unitId: getEffectiveBannerId(isIos ? 'ios' : 'android'),
     height: 50,
