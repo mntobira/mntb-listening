@@ -33,6 +33,7 @@ import { notify } from '../../utils/dialog';
 import { FloatingScoreAnimation } from '../FloatingScoreAnimation';
 import { CorrectBurst } from '../fx/CorrectBurst';
 import { createScoreCurrentQuestion } from '../../utils/quizScoring';
+import { useQuizSolveTracking } from '../../hooks/useQuizSolveTracking';
 import { createQuizStepActions } from '../../utils/quizNavigationActions';
 import { loadRun, type ChapterRunState } from '../../utils/quizRunState';
 import { resolveQuizRange } from '../../utils/quizRange';
@@ -204,6 +205,9 @@ export function GrammarPageQuiz({
   };
 
   const pageScored = isQuestionScored(currentQuestion);
+  // 解き方の記録（匿名）。「戻る」は途中でやめた数に入れてから戻る
+  const tracking = useQuizSolveTracking(chapter.id, mode, pageScored);
+  const exit = () => { tracking.quit(); onBack(); };
   const hasPrevRound = currentQuestionIndex > rangeStart;
   const hasNextRound = currentQuestionIndex < rangeEnd;
   const totalRoundsInScope = Math.max(1, rangeEnd - rangeStart + 1);
@@ -362,6 +366,7 @@ export function GrammarPageQuiz({
 
   const selectChoice = (sq: SubQuestion, mark: string) => {
     if (pageScored) return;
+    tracking.answerChanged(answers[sq.id], mark);
     setEliminated((prev) => {
       const cur = prev[sq.id] || [];
       if (!cur.includes(mark)) return prev;
@@ -513,7 +518,7 @@ export function GrammarPageQuiz({
     return (
       <div className="gp-root" data-grammar-page-quiz>
         <p className="gp-empty">この回の問題は準備中です。</p>
-        <button type="button" className="gp-btn gp-btn-sub" onClick={onBack}>
+        <button type="button" className="gp-btn gp-btn-sub" onClick={exit}>
           戻る
         </button>
       </div>
@@ -555,7 +560,7 @@ export function GrammarPageQuiz({
         <button
           type="button"
           className="gp-back"
-          onClick={onBack}
+          onClick={exit}
           aria-label="単元選択に戻る"
           title="単元選択に戻る"
         >
@@ -909,7 +914,7 @@ export function GrammarPageQuiz({
             <span>前の回</span>
           </button>
         ) : (
-          <button type="button" className="gp-btn gp-btn-sub" onClick={onBack}>
+          <button type="button" className="gp-btn gp-btn-sub" onClick={exit}>
             <ArrowLeft size={16} aria-hidden="true" />
             <span>一覧</span>
           </button>

@@ -20,8 +20,8 @@ describe('解き方の記録（solveStats）', () => {
     expect(s.m['a:listening_short']).toBe(8);
     expect(s.m['c:listening_short']).toBe(4);
     expect(s.m['t:listening_short']).toBe(120);
-    expect(s.m['p:listening_short']).toBe(2);
-    expect(s.m['to:listening_short']).toBe(1);
+    expect(s.m['p:listening_short']).toBe(8); // 秒数は小問の数で割る
+    expect(s.m['to:listening_short']).toBe(4);
     expect(s.m['qo:listening_short']).toBe(1);
     expect(s.m['qd:listening_short']).toBe(1);
     expect(s.m.lp).toBe(1); expect(s.m.lr).toBe(1); expect(s.m.lsv).toBe(1);

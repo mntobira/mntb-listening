@@ -1,5 +1,6 @@
 import type { ListeningAudioTrack } from '../../data/englishListeningQ1AProblems';
 import { hasRealAudio } from '../../utils/listeningSpeech';
+import { reportAudioFailure } from '../../utils/reportError';
 import type { useListeningPlayback } from '../useListeningPlayback';
 
 export type ListeningPlayback = ReturnType<typeof useListeningPlayback>;
@@ -72,6 +73,7 @@ export function ListeningAudioElement({ track, isReview, playback }: Pick<Listen
       onTimeUpdate={(e) => updateProgress(subId, e.currentTarget)}
       onPlay={() => setPlayingId(subId)}
       onEnded={() => handleEnded(subId)}
+      onError={(e) => reportAudioFailure('listening.audio', e.currentTarget.error)}
       onPause={(e) => {
         updateProgress(subId, e.currentTarget);
         if (playingId === subId) setPlayingId(null);

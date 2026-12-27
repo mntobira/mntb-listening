@@ -141,7 +141,7 @@ export function OutcomesTab({ students, loading, activeClass, onRefresh, onExpor
             学習成果・定着指標{activeClass ? `（${activeClass.className}）` : ''}
           </h2>
           <p className="text-xs text-[#6E604C]">
-            継続率・週あたり解答数・対戦からの復習転換・未見問題の正答率推移を実データで集計します
+            継続率・解答数・対戦からの復習転換は全科目の合計、未見問題の正答率はこのクラスの科目（単語4択・読解を含む）です
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

@@ -13,7 +13,7 @@ import { checkNickname, checkPublicText, NICKNAME_MAX } from '../features/safety
 import { readStudyTime } from '../utils/studyTime';
 import { GOAL_OPTIONS, TARGET_SCHOOL_MAX, normalizeTargetSchool, readGoal, writeGoal, type GoalId } from '../utils/vocabGoal';
 import { requireLocalStorage, setItemOrThrow } from '../utils/safeLocalStorage';
-import { logRejection } from '../utils/reportError';
+import { logRejection, reportError } from '../utils/reportError';
 import './profile-settings.css';
 
 /**
@@ -80,15 +80,22 @@ export function MyProfileCard() {
     try {
       // 公開設定の保存に失敗しても、名前・学年などは保存する
       let publishFailed: string | null = null;
+      let feedCleanupFailed = false;
       if (auth.currentUser && (profilePublic || wasPublic)) {
         try {
           await savePublicStudyProfile(profilePublic, { targetSchool, motto, nickname: name.trim(), grade: publicGrade, bio });
           // 公開→非公開にしたら、タイムラインに流した分も消す（公開オンのあいだだけ自動で流れる仕様）
           if (wasPublic && !profilePublic) {
-            void import('../features/solvefeed/solveFeedClient')
-              .then((m) => m.disableMyFeedAndDelete(uid)).catch(logRejection('solvefeed.deleteOnPrivate'));
+            try {
+              const { disableMyFeedAndDelete } = await import('../features/solvefeed/solveFeedClient');
+              await disableMyFeedAndDelete(uid);
+            } catch (error) {
+              reportError('solvefeed.deleteOnPrivate', error);
+              feedCleanupFailed = true;
+            }
           }
-          setWasPublic(profilePublic);
+          // 削除に失敗したら「公開していた」を残し、もう一度保存したときに消し直す
+          if (!feedCleanupFailed) setWasPublic(profilePublic);
         }
         catch (e) {
           const code = (e as { code?: string })?.code || '';
@@ -114,6 +121,11 @@ export function MyProfileCard() {
       if (auth.currentUser && profilePublic) {
         void import('../features/solvefeed/solveFeedClient')
           .then((m) => m.allowMyFeedWrites(uid)).catch(logRejection('solvefeed.allowOnPublic'));
+      }
+      if (feedCleanupFailed) {
+        setDirty(true);
+        setMessage({ text: '非公開にしましたが、タイムラインの投稿を消しきれませんでした。通信を確認して、この画面のままもう一度保存してください。', error: true });
+        return;
       }
       setDirty(false);
       setMessage({ text: '保存しました' });

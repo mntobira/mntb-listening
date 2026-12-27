@@ -13,6 +13,8 @@
  *   中の処理が Quiz の値・setter を 30 個近く参照している。依存をまとめて受け取り、
  *   元と同じ名前のクロージャを返すので、移した本体は1行も書き換えていない。
  */
+import { recordQuizLifecycle } from './solveStats';
+import { classifyOutcomeFormat } from './learningOutcomes';
 import type React from 'react';
 import { auth } from '../firebase';
 import { submitChapterScore } from './leaderboard';
@@ -263,6 +265,8 @@ export function createQuizStepActions({
           }
         }
         finalizeChapterRun(latest);
+        // 解き方の記録：最後まで解いた（英文法・TOEIC のページもここを通る）
+        recordQuizLifecycle('done', classifyOutcomeFormat(chapter.id));
         // 新たな挑戦のためにラン状態リセット
         clearRun(chapter.id, mode);
         onFinish(answers, latest);

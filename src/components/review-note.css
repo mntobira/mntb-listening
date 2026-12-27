@@ -155,3 +155,11 @@
 .rn-group-detail > li { border-top: 1px dashed var(--mt-line); padding-top: 10px; }
 .rn-group-label { margin: 0 0 6px; font-size: 13px; color: var(--mt-ink-2); display: flex; gap: 6px; }
 .rn-group-label b { color: var(--mt-danger); }
+
+/* 単元ごとの苦手まとめ */
+.rn-units > summary { padding-block: var(--mt-s2); line-height: 1.4; }
+.rn-units > summary span { min-width: 0; }
+.rn-units > summary svg { flex-shrink: 0; }
+/* 下の余白は padding で持つ（margin だと枠の外へ抜けて、最後の行が枠に接する） */
+.rn-units ul { display: grid; gap: var(--mt-s2); margin-bottom: 0; padding: 0 0 var(--mt-s3); list-style: none; }
+.rn-units li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--mt-s1) var(--mt-s3); font: 500 var(--mt-fs-sm)/1.5 var(--mt-font-body); color: var(--mt-ink-2); }

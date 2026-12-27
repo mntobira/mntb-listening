@@ -13,6 +13,7 @@ import { db } from '../firebase';
 import { USAGE_COLLECTION } from '../utils/analytics';
 import { SOLVE_COLLECTION } from '../utils/solveStats';
 import type { SolveRow } from '../utils/solveStatsAnalytics';
+import { isCurrentMeasure, sanitizeSolveRow, sanitizeUsageRow } from '../utils/measureRev';
 import { buildAdminAnalysis, DEFAULT_FILTER, FETCH_LIMIT, type AdminFilter, type AdminPlatform, type UsageInput } from '../utils/adminAnalytics';
 import { DISPLAY_FONT, Mascot, Segmented } from './AdminCharts';
 import { TendencyTab } from './AdminTendencyTab';
@@ -46,11 +47,11 @@ export function LearningDataAdminPanel() {
         const x = d.data() || {};
         return { at: atOf(x), appVersion: String(x.appVersion || ''), day: String(x.day || ''), install: String(x.install || ''), platform: String(x.platform || ''), signedIn: Boolean(x.signedIn),
           durationSec: Number(x.durationSec) || 0, screens: x.screens || {}, screenSec: x.screenSec || {}, errors: x.errors || {}, events: x.events || {} } as UsageInput;
-      }));
+      }).map(sanitizeUsageRow));
       setSolve(s.docs.map((d) => {
         const x = d.data() || {};
         return { at: atOf(x), appVersion: String(x.appVersion || ''), day: String(x.day || ''), install: String(x.install || ''), platform: String(x.platform || ''), m: x.m || {}, qn: x.qn || {}, qok: x.qok || {}, qt: x.qt || {}, qw: x.qw || {} };
-      }));
+      }).map(sanitizeSolveRow));
       setLoadedAt(Date.now());
     } catch (e) {
       setError(e instanceof Error ? e.message : '取得に失敗しました（運営アカウントか・firestore.rules を反映したか確認）');
@@ -59,6 +60,7 @@ export function LearningDataAdminPanel() {
 
   const a = useMemo(() => (usage && solve ? buildAdminAnalysis(usage, solve, filter) : null), [usage, solve, filter]);
   const tend = useMemo(() => (usage && solve ? buildLearningTendency(usage, solve, filter) : null), [usage, solve, filter]);
+  const oldRows = [...(usage || []), ...(solve || [])].filter((r) => !isCurrentMeasure(r.appVersion)).length;
   const time = loadedAt ? new Date(loadedAt).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) : '';
 
   return (
@@ -79,6 +81,7 @@ export function LearningDataAdminPanel() {
 
       {a && (
         <>
+          {oldRows > 0 && <p className="rounded-2xl bg-[#FDEEDB] px-3 py-2 text-xs leading-relaxed text-[#7A4100]">読み込んだうち {oldRows}件は、数え方を直す前の記録です。利用時間と完走率には入れていません。1問の秒数と時間切れは、正しいと分かる分だけ使っています（回数と正答数はすべて使っています）。エラーは、直す前の記録ではログインの失敗だけです。</p>}
           <div className="space-y-2 rounded-3xl bg-white/70 p-2.5">
             <p className="text-xs font-bold text-[#3E4C5B]">期間</p>
             <Segmented<number> label="期間" value={filter.range} onChange={(v) => setFilter({ ...filter, range: v as AdminFilter['range'] })}

@@ -9,8 +9,9 @@ import { resolveRosterName, parseSchoolBrand, SCHOOL_BRAND_KEY, type ClassroomDo
 import { STUDY_PROGRESS_COLLECTION } from './studySync';
 import { fromSyncedReviewItems, type SolvedMap } from './studySyncCore';
 import { type ReviewItem } from './reviewList';
-import { buildStudentSummary, type StudentSummary } from './studySummary';
+import { buildStudentSummary, scopeOutcomesToSubject, scopeProgressToSubject, type StudentSummary } from './studySummary';
 import { fromSyncedOutcomesSummary } from './learningOutcomes';
+import { collectStumbles } from './weakPoints';
 import { CLASSROOMS_COLLECTION, MASTERED_BOX, fetchMyMemberships, fetchClassMembers } from './classroomShared';
 import { requireLocalStorage, setItemOrThrow } from './safeLocalStorage';
 
@@ -25,7 +26,7 @@ import { requireLocalStorage, setItemOrThrow } from './safeLocalStorage';
  *
  * 1人分の取得が失敗しても全体を止めない（欠けた生徒は「未同期」扱い）。
  */
-export async function fetchClassSummaries(classId: string): Promise<StudentSummary[]> {
+export async function fetchClassSummaries(classId: string, subject?: string): Promise<StudentSummary[]> {
   const members = await fetchClassMembers(classId);
   if (members.length === 0) return [];
 
@@ -35,16 +36,23 @@ export async function fetchClassSummaries(classId: string): Promise<StudentSumma
       try {
         const snapshot = await getDoc(doc(db, STUDY_PROGRESS_COLLECTION, member.uid));
         const data = snapshot.exists() ? snapshot.data() || {} : {};
-        const solved = (data.solved && typeof data.solved === 'object' ? data.solved : {}) as SolvedMap;
-        const reviewItems: ReviewItem[] = fromSyncedReviewItems(data.reviewItems);
+        const outcomes = fromSyncedOutcomesSummary(data.outcomes);
+        const { solved, reviewItems, answerDays } = scopeProgressToSubject(
+          (data.solved && typeof data.solved === 'object' ? data.solved : {}) as SolvedMap,
+          fromSyncedReviewItems(data.reviewItems),
+          Object.keys(outcomes?.daily ?? {}),
+          subject,
+        );
         const summary = buildStudentSummary({
           uid: member.uid,
           displayName,
           solved,
           reviewItems,
           masteredBox: MASTERED_BOX,
+          answerDays,
         });
-        summary.outcomes = fromSyncedOutcomesSummary(data.outcomes);
+        summary.outcomes = scopeOutcomesToSubject(outcomes, subject);
+        summary.stumbles = collectStumbles(reviewItems);
         return summary;
       } catch {
         // 読めなかった生徒は「データなし」として並べる（画面を落とさない）
@@ -84,13 +92,15 @@ export interface StudentRawProgress {
   displayName: string;
   solved: SolvedMap;
   reviewItems: ReviewItem[];
+  /** 解答した日（YYYY-MM-DD）。学習日の数え方を一覧とそろえる */
+  answerDays?: string[];
 }
 
 /**
  * クラス全員分の生データを取る（観点別評価タブが使う）。
  * 1人分の取得が失敗しても全体を止めない方針は fetchClassSummaries と同じ。
  */
-export async function fetchClassRawProgress(classId: string): Promise<StudentRawProgress[]> {
+export async function fetchClassRawProgress(classId: string, subject?: string): Promise<StudentRawProgress[]> {
   const members = await fetchClassMembers(classId);
   if (members.length === 0) return [];
 
@@ -100,8 +110,13 @@ export async function fetchClassRawProgress(classId: string): Promise<StudentRaw
       try {
         const snapshot = await getDoc(doc(db, STUDY_PROGRESS_COLLECTION, member.uid));
         const data = snapshot.exists() ? snapshot.data() || {} : {};
-        const solved = (data.solved && typeof data.solved === 'object' ? data.solved : {}) as SolvedMap;
-        return { uid: member.uid, displayName, solved, reviewItems: fromSyncedReviewItems(data.reviewItems) };
+        const scoped = scopeProgressToSubject(
+          (data.solved && typeof data.solved === 'object' ? data.solved : {}) as SolvedMap,
+          fromSyncedReviewItems(data.reviewItems),
+          Object.keys(fromSyncedOutcomesSummary(data.outcomes)?.daily ?? {}),
+          subject,
+        );
+        return { uid: member.uid, displayName, ...scoped };
       } catch {
         return { uid: member.uid, displayName, solved: {}, reviewItems: [] };
       }

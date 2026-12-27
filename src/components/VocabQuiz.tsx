@@ -92,6 +92,7 @@ export function VocabQuiz({ uid, known, onMark, onWordbook }: { uid: string; kno
   };
   const begin = (items: QuizItem[], scope: Scope) => {
     if (!items.length) return;
+    recordQuizLifecycle('open', 'vocab_quiz');
     setPhase({ kind: 'play', items: items.map(x => ({ ...x, no: x.no ?? numbers.get(x.wordId) })), i: 0, picks: items.map(() => null), scope });
   };
   /** 設定どおりに出題する */
@@ -99,7 +100,6 @@ export function VocabQuiz({ uid, known, onMark, onWordbook }: { uid: string; kno
     primeAudio();
     const { items } = buildRangeQuiz(list, prefs, { mastered, missed: rec.missed, dir, seed: Date.now(), numbers });
     trackEvent('vocab_quiz_start');
-    recordQuizLifecycle('open', 'vocab_quiz');
     begin(items, { kind: 'range', level, from, to });
   };
   /** 範囲の語を全部（✓ 済みの語も含めて）出す。順番と向きは設定どおり */
@@ -107,7 +107,6 @@ export function VocabQuiz({ uid, known, onMark, onWordbook }: { uid: string; kno
     primeAudio();
     const { items } = buildRangeQuiz(list, { count: 'all', order: prefs.order, only: 'all' }, { mastered, missed: rec.missed, dir, seed: Date.now(), numbers });
     trackEvent('vocab_quiz_start');
-    recordQuizLifecycle('open', 'vocab_quiz');
     begin(items, { kind: 'range', level, from, to });
   };
   /** ★2026-12-15★ 単語帳で ✓ をつけた語だけを出す（範囲の中。問題数・順番・向きは設定どおり） */
@@ -127,6 +126,7 @@ export function VocabQuiz({ uid, known, onMark, onWordbook }: { uid: string; kno
     const quit = () => {
       stopSpeech();
       const results = phase.items.flatMap((x, j) => phase.picks[j] === null ? [] : [{ wordId: x.wordId, correct: phase.picks[j] === x.q.answerIndex }]);
+      recordQuizLifecycle('quit', 'vocab_quiz');
       if (results.length) save(results, phase.scope);
       setPhase({ kind: 'pick' });
     };
@@ -146,6 +146,7 @@ export function VocabQuiz({ uid, known, onMark, onWordbook }: { uid: string; kno
       const picks = phase.picks as number[];
       const results = phase.items.map((x, j) => ({ wordId: x.wordId, correct: picks[j] === x.q.answerIndex }));
       save(results, phase.scope);
+      recordQuizLifecycle('done', 'vocab_quiz');
       const score = results.filter(r => r.correct).length;
       void recordVocabActivity('vocab_quiz');
       if (score === phase.items.length && phase.items.length >= QUIZ_SIZE) void recordVocabActivity('vocab_perfect');

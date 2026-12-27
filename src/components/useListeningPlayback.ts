@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ListeningAudioTrack } from '../data/englishListeningQ1AProblems';
 import { pauseAllAudio } from '../utils/audioElements';
 import { recordListen } from '../utils/solveStats';
+import { reportAudioFailure } from '../utils/reportError';
 import {
   hasRealAudio,
   isSpeechSupported,
@@ -132,7 +133,7 @@ export function useListeningPlayback(list: ListeningAudioTrack[], { playOnce, is
       el.playbackRate = rate;
       const p = el.play();
       if (p !== undefined) {
-        p.then(() => setPlayingId(subId)).catch(() => setPlayingId(null));
+        p.then(() => setPlayingId(subId)).catch((e) => { reportAudioFailure('listening.play', e); setPlayingId(null); });
       } else {
         setPlayingId(subId);
       }
@@ -205,7 +206,7 @@ export function useListeningPlayback(list: ListeningAudioTrack[], { playOnce, is
       if (el) {
         el.currentTime = 0;
         const p = el.play();
-        if (p !== undefined) p.catch(() => setPlayingId(null));
+        if (p !== undefined) p.catch((e) => { reportAudioFailure('listening.play', e); setPlayingId(null); });
         return;
       }
     }

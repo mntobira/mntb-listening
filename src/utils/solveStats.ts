@@ -22,6 +22,7 @@ import { addDoc, collection, serverTimestamp } from './firestoreMetered';
 import { auth, db, FIREBASE_CONFIGURED, USE_EMULATORS } from '../firebase';
 import { analyticsEnabled, getInstallId, onUsageFlush } from './analytics';
 import { getAppPlatform } from '../native/platform';
+import { measuredVersion } from './measureRev';
 
 export const SOLVE_COLLECTION = 'solve_sessions';
 /** 1件に持てる種類の上限（firestore.rules と同じ） */
@@ -51,7 +52,21 @@ function bump(map: Record<string, number>, key: string, by: number, max: number)
   if (!(key in map) && Object.keys(map).length >= max) return;
   map[key] = Math.min(1_000_000, Math.round((map[key] || 0) + by));
 }
-const bm = (key: string, by = 1) => bump(sess.m, key, by, SOLVE_M_MAX);
+const bm = (key: string, by = 1) => {
+  // 日付は「最初に数えた時」。前回送った時刻のままにすると、翌日に解いた分が前日になる
+  if (Object.keys(sess.m).length === 0) sess.startedAt = Date.now();
+  bump(sess.m, key, by, SOLVE_M_MAX);
+};
+
+/** 選んだ選択肢を短い記号にする（①→1、(B)→B）。自由記述は null（絶対に数えない） */
+export function choiceCode(raw: unknown): string | null {
+  const s = String(raw ?? '').trim();
+  const circled = s.length === 1 ? '①②③④⑤⑥⑦⑧⑨⑩'.indexOf(s) : -1;
+  if (circled >= 0) return String(circled + 1);
+  const mark = /^\(([A-Za-z])\)$/.exec(s);
+  if (mark) return mark[1]!;
+  return /^[A-Za-z0-9]{1,3}$/.test(s) ? s : null;
+}
 
 /** 問題のキー（大問ID など。使えない文字は _ に置き換える） */
 export function solveKey(...parts: Array<string | number>): string {
@@ -84,15 +99,16 @@ export function recordSolve(p: SolveInput): void {
     bm(`ma:${p.mode}`, p.answered);
     bm(`mc:${p.mode}`, p.correct);
     const t = typeof p.timeSec === 'number' && Number.isFinite(p.timeSec) ? Math.min(600, Math.max(0, Math.round(p.timeSec))) : null;
-    if (t !== null) { bm(`t:${f}`, t); bm(`p:${f}`, 1); }
-    if (p.timedOut) bm(`to:${f}`, 1);
+    // p・to は小問の数で数える（1ページに何問あっても「1問あたり」になる）
+    if (t !== null) { bm(`t:${f}`, t); bm(`p:${f}`, p.answered); }
+    if (p.timedOut) bm(`to:${f}`, p.answered);
     if (p.qkey) {
       bump(sess.qn, p.qkey, p.answered, SOLVE_Q_MAX);
       bump(sess.qok, p.qkey, p.correct, SOLVE_Q_MAX);
       if (t !== null) bump(sess.qt, p.qkey, t, SOLVE_Q_MAX);
       for (const w of p.wrong || []) {
-        const ans = String(w.ans ?? '').trim();
-        if (!/^[A-Za-z0-9]{1,3}$/.test(ans)) continue;
+        const ans = choiceCode(w.ans);
+        if (ans === null) continue;
         bump(sess.qw, `${p.qkey}__${solveKey(w.sub)}__${ans}`, 1, SOLVE_Q_MAX);
       }
     }
@@ -141,7 +157,7 @@ export function buildSolveSummary(): SolveSummary | null {
   return {
     day: dayKey(sess.startedAt),
     platform: getAppPlatform(),
-    appVersion: String(import.meta.env?.VITE_APP_VERSION || 'dev').slice(0, 40),
+    appVersion: measuredVersion(import.meta.env?.VITE_APP_VERSION),
     install: getInstallId(),
     signedIn: Boolean(auth.currentUser),
     m: { ...sess.m }, qn: { ...sess.qn }, qok: { ...sess.qok }, qt: { ...sess.qt }, qw: { ...sess.qw },

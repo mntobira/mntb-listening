@@ -232,6 +232,7 @@ export function ClassPanel({ defaultDisplayName = '', onStartChapter }: ClassPan
             <li>・解いた大問の数と、学習した日</li>
             <li>・復習リストの件数と、期限が来ているのに残っている数</li>
             <li>・間違えた回数と、解き直した回数</li>
+            <li>・クラスの科目で、まちがえた単元と大問</li>
             {memberships.some((m) => m.plan === 'juku') && (
               <li>・解説画面で「先生に送る」を押した「選んだ理由」（送ったものだけ）</li>
             )}
@@ -299,7 +300,7 @@ export function ClassPanel({ defaultDisplayName = '', onStartChapter }: ClassPan
           <ShieldCheck size={13} className="shrink-0 mt-[1px]" />
           <span>
             <strong>16歳未満の人は、参加する前に保護者の方の同意をもらってください。</strong>
-            参加すると、解いた問題の数や学習した日などの記録が先生に見えるようになります。
+            参加すると、解いた問題の数、学習した日、このクラスの科目でまちがえた単元などが先生に見えるようになります。
           </span>
         </p>
       </section>
