@@ -5,7 +5,9 @@
  * ・Part 3・Part 4 のページでは対話／説明文の再生ボタン＋速度切替（0.85x / 1.0x / 1.15x）を出す
  * ・採点後はこのバーの下から全文スクリプト＆日本語訳を開閉して確認できる
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { recordListen } from '../../utils/solveStats';
+import { reportError } from '../../utils/reportError';
 import { ChevronDown, FileText, Headphones, Square, Volume2 } from 'lucide-react';
 import { formatText } from '../../utils/textFormatter';
 import type { ToeicListeningAudioCardItem, ToeicListeningPageAudioInfo } from '../../data/toeic/toeicListeningPage';
@@ -53,6 +55,14 @@ export function ToeicListeningAudioBar({ info, scored, pageKey }: ToeicListening
     if (scored && typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1024px)').matches) setScriptOpen(true);
   }, [scored, pageKey]);
 
+  /** この画面で一度でも鳴らした音源（2回目以降は「聞き返し」として数える） */
+  const playedRef = useRef(new Set<string>());
+
+  const showFailure = () => {
+    setFailed(true);
+    reportError('toeic.audio', { name: 'PlayFailed' });
+  };
+
   const toggleTrack = (track: ToeicListeningAudioCardItem) => {
     if (playingId === track.trackId) {
       stopToeicListeningAudio();
@@ -68,11 +78,15 @@ export function ToeicListeningAudioBar({ info, scored, pageKey }: ToeicListening
       onEnd: () => setPlayingId((cur) => (cur === track.trackId ? null : cur)),
       onFail: () => {
         setPlayingId((cur) => (cur === track.trackId ? null : cur));
-        setFailed(true);
+        showFailure();
       },
     });
     setPlayingId(mode ? track.trackId : null);
-    if (!mode) setFailed(true);
+    if (mode) {
+      recordListen(playedRef.current.has(track.trackId) ? 'replay' : 'play', Boolean(scored));
+      playedRef.current.add(track.trackId);
+    }
+    if (!mode) showFailure();
   };
 
   return (
@@ -133,7 +147,7 @@ export function ToeicListeningAudioBar({ info, scored, pageKey }: ToeicListening
           onToggle={(e) => setScriptOpen((e.currentTarget as HTMLDetailsElement).open)}
           data-toeic-listening-script
         >
-          <summary>
+          <summary onClick={() => { if (!scriptOpen) recordListen('script', Boolean(scored)); }}>
             <FileText size={15} aria-hidden="true" />
             <span>{scriptOpen ? '音声スクリプト・全訳を閉じる' : '音声スクリプト・全訳を見る'}</span>
             <ChevronDown size={17} className="tpl-script-chev" aria-hidden="true" />

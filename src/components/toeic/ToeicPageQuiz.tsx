@@ -24,6 +24,7 @@ import { auth } from '../../firebase';
 import { notify } from '../../utils/dialog';
 import { FloatingScoreAnimation } from '../FloatingScoreAnimation';
 import { createScoreCurrentQuestion } from '../../utils/quizScoring';
+import { useQuizSolveTracking } from '../../hooks/useQuizSolveTracking';
 import { createQuizStepActions } from '../../utils/quizNavigationActions';
 import { loadRun, type ChapterRunState } from '../../utils/quizRunState';
 import { resolveQuizRange } from '../../utils/quizRange';
@@ -143,6 +144,9 @@ export function ToeicPageQuiz({
   const pageBudget = pageBudgets[safePage] || budgetBuilder([page], timeGuide.preset)[0];
   const isScored = (i: number) => !!(currentQuestion && pages[i] && run.perStep?.[pageScoreKey(currentQuestion, pages[i])]);
   const pageScored = isScored(safePage);
+  // 解き方の記録（匿名）。「戻る」は途中でやめた数に入れてから戻る
+  const tracking = useQuizSolveTracking(chapter.id, mode, pageScored);
+  const exit = () => { tracking.quit(); onBack(); };
   const allScored = pages.length > 0 && pages.every((_, i) => isScored(i));
   const isLastPage = safePage >= pages.length - 1;
   const hasNextRound = currentQuestionIndex < rangeEnd;
@@ -331,6 +335,7 @@ export function ToeicPageQuiz({
 
   const select = (sq: SubQuestion, mark: string) => {
     if (pageScored) return; // 採点後は変えられない
+    tracking.answerChanged(answers[sq.id], mark);
     setAnswers((prev) => {
       const next = { ...prev };
       if (next[sq.id] === mark) delete next[sq.id]; // 選んだ答えをもう一度押すと外す
@@ -403,7 +408,7 @@ export function ToeicPageQuiz({
     return (
       <div className="tp-root" data-toeic-page-quiz>
         <p className="tp-empty">この回の問題は準備中です。</p>
-        <button type="button" className="tp-btn tp-btn-sub" onClick={onBack}>戻る</button>
+        <button type="button" className="tp-btn tp-btn-sub" onClick={exit}>戻る</button>
       </div>
     );
   }
@@ -568,7 +573,7 @@ export function ToeicPageQuiz({
     <div className="tp-root" data-toeic-page-quiz>
       {onReturnToBattle && <button type="button" onClick={onReturnToBattle} className="tp-battle-return">バトル結果・解説に戻る</button>}
       <header className="tp-head" data-quiz-header>
-        <button type="button" className="tp-back" onClick={onBack} aria-label="単元選択に戻る" title="単元選択に戻る">
+        <button type="button" className="tp-back" onClick={exit} aria-label="単元選択に戻る" title="単元選択に戻る">
           <ArrowLeft size={18} aria-hidden="true" />
         </button>
         <span className="tp-mode">{mode === 'mini_test' ? '小テスト' : '演習'}</span>

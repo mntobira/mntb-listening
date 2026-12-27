@@ -25,7 +25,7 @@
  *   どれにも合わなければ「その他」として扱う（旧版の化学などのデータも捨てない）。
  */
 
-import { REVIEW_INTERVALS_DAYS, type ReviewItem } from './reviewList';
+import { REVIEW_INTERVALS_DAYS, isDueForReview, type ReviewItem } from './reviewList';
 import { stripHtmlToText } from './sanitizeHtml';
 
 import { SUBJECT_REGISTRY, subjectOfChapterId as registrySubjectOf, type SubjectKey } from '../data/subjects';
@@ -81,7 +81,7 @@ export function reviewSubjectStyle(subject: ReviewSubjectKey): ReviewSubjectStyl
 export { subjectOfChapterId } from '../data/subjects';
 
 /** 復習アイテムの科目キー（判定できないものは 'other'） */
-export function subjectOfReviewItem(item: ReviewItem): ReviewSubjectKey {
+export function subjectOfReviewItem(item: Pick<ReviewItem, 'chapterId'>): ReviewSubjectKey {
   return registrySubjectOf(item.chapterId) ?? UNKNOWN_SUBJECT;
 }
 
@@ -114,7 +114,7 @@ export interface SubjectSummary {
   items: ReviewItem[];
   /** 総数 */
   total: number;
-  /** いま復習すべき件数（dueAt <= now） */
+  /** いま復習すべき件数（dueAt <= now・未習得） */
   dueCount: number;
   /** 平均定着度（%） */
   avgRetention: number;
@@ -144,7 +144,7 @@ export function summarizeBySubject(items: ReviewItem[], now: number = Date.now()
       shortLabel: REVIEW_SUBJECT_SHORT_LABELS[key],
       items: list,
       total: list.length,
-      dueCount: list.reduce((n, it) => (it.dueAt <= now ? n + 1 : n), 0),
+      dueCount: list.reduce((n, it) => (isDueForReview(it, now) ? n + 1 : n), 0),
       avgRetention: averageRetentionPercent(list),
     };
   });
@@ -208,7 +208,7 @@ export function formatDue(dueAt: number, now: number): string {
   return `${days}日後`;
 }
 
-export function formatScope(item: ReviewItem): string {
+export function formatScope(item: Pick<ReviewItem, 'chapterId' | 'chapterTitle' | 'questionIndex'>): string {
   const subject = subjectOfReviewItem(item);
   const title = (item.chapterTitle || '').trim();
   const index = item.questionIndex;

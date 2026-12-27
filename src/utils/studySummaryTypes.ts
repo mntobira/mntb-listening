@@ -44,6 +44,7 @@ export interface EngagementScore {
 // ===================================================================
 
 import type { SyncedOutcomesSummary } from './learningOutcomesSchema';
+import type { Stumble } from './weakPoints';
 
 export interface StudentSummary {
   uid: string;
@@ -58,6 +59,8 @@ export interface StudentSummary {
   studyDays?: string[];
   /** 同期された学習成果サマリー（週あたり解答数・対戦後転換・未見正答率推移） */
   outcomes?: SyncedOutcomesSummary | null;
+  /** 大問ごとのつまずき（復習ノートの記録から。選んだ答え・問題文は含まない） */
+  stumbles?: Stumble[];
   review: ReviewDiscipline;
   engagement: EngagementScore;
 }

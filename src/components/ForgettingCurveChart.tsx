@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { TrendingUp, Calendar } from 'lucide-react';
-import { REVIEW_INTERVALS_DAYS, type ReviewItem } from '../utils/reviewList';
+import { REVIEW_INTERVALS_DAYS, isDueForReview, type ReviewItem } from '../utils/reviewList';
 import { retentionOf, averageRetentionPercent } from '../utils/reviewSubject';
 import { pickAxisTicks } from '../utils/forgettingCurveAxis';
 import { useIsMobile } from '../hooks/useMediaQuery';
@@ -69,7 +69,7 @@ export const ForgettingCurveChart: React.FC<ForgettingCurveChartProps> = ({
       const elapsedDays = Math.max(0, (now - (it.createdAt ?? now)) / DAY_MS);
       // box が進むほど定着度が上がる（0〜1）。復習によって忘却曲線を押し上げるイメージ。
       const retention = retentionOf(it);
-      const due = it.dueAt <= now;
+      const due = isDueForReview(it, now);
       return { elapsedDays, retention, due, item: it };
     });
   }, [items, now]);

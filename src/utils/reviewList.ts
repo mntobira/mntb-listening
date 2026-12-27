@@ -299,13 +299,18 @@ export function removeReviewItem(uid: string | null | undefined, key: string): R
 // 参照系（表示・スケジュール判定）
 // ============================================================
 
-/** 今復習すべき（dueAt <= now）アイテムのみを、緊急度順（古い予定日→間違い回数）で返す */
+/** いま復習の対象か。習得済みは復習ノートの「今日」に出さないので、件数にも数えない */
+export function isDueForReview(item: Pick<ReviewItem, 'dueAt' | 'box'>, now: number = Date.now()): boolean {
+  return item.dueAt <= now && !(item.box >= REVIEW_INTERVALS_DAYS.length - 1);
+}
+
+/** 今復習すべき（dueAt <= now・未習得）アイテムのみを、緊急度順（古い予定日→間違い回数）で返す */
 export function getDueReviewItems(
   uid: string | null | undefined,
   now: number = Date.now()
 ): ReviewItem[] {
   return loadReviewList(uid)
-    .filter((it) => it.dueAt <= now)
+    .filter((it) => isDueForReview(it, now))
     .sort((a, b) => a.dueAt - b.dueAt || b.wrongCount - a.wrongCount);
 }
 
@@ -316,12 +321,12 @@ export function getAllReviewItems(uid: string | null | undefined): ReviewItem[] 
 
 /** 復習対象件数（バッジ表示用） */
 export function getDueCount(uid: string | null | undefined, now: number = Date.now()): number {
-  return loadReviewList(uid).reduce((n, it) => (it.dueAt <= now ? n + 1 : n), 0);
+  return loadReviewList(uid).reduce((n, it) => (isDueForReview(it, now) ? n + 1 : n), 0);
 }
 
 
 /** アイテムが「習得済み」とみなせるか（最終ボックス到達） */
-export function isMastered(item: ReviewItem): boolean {
+export function isMastered(item: Pick<ReviewItem, 'box'>): boolean {
   return item.box >= REVIEW_INTERVALS_DAYS.length - 1;
 }
 

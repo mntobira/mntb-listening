@@ -22,6 +22,7 @@ import { addDoc, collection, serverTimestamp } from './firestoreMetered';
 import { auth, db, FIREBASE_CONFIGURED, USE_EMULATORS } from '../firebase';
 import { safeLocalStorage } from './safeLocalStorage';
 import { getAppPlatform } from '../native/platform';
+import { measuredVersion } from './measureRev';
 
 export const USAGE_COLLECTION = 'usage_sessions';
 const OPT_KEY = 'usage_analytics_opt_out_v1';
@@ -115,7 +116,7 @@ export function buildSummary(now = Date.now()): UsageSummary | null {
   return {
     day: today(new Date(session.startedAt)),
     platform: getAppPlatform(),
-    appVersion: String(import.meta.env?.VITE_APP_VERSION || 'dev').slice(0, 40),
+    appVersion: measuredVersion(import.meta.env?.VITE_APP_VERSION),
     install: installId(),
     signedIn: Boolean(auth.currentUser),
     durationSec: Math.min(24 * 3600, Math.max(0, Math.round((now - session.startedAt) / 1000))),
@@ -127,11 +128,12 @@ function resetSession() { session = fresh(); currentScreen = null; }
 /** 今の利用ぶんを送って、数え直す */
 export async function flushUsage(): Promise<boolean> {
   for (const h of flushHooks) { try { void Promise.resolve(h()).catch(() => {}); } catch { /* 他の記録の失敗で止めない */ } }
-  if (!analyticsEnabled() || (!FIREBASE_CONFIGURED && !USE_EMULATORS)) { resetSession(); return false; }
+  if (!analyticsEnabled()) { resetSession(); return false; }
   const resume = currentScreen?.name;
   const summary = buildSummary();
   resetSession();
   if (resume) { currentScreen = { name: resume, since: Date.now() }; }
+  if (!FIREBASE_CONFIGURED && !USE_EMULATORS) return false;
   if (!summary || summary.durationSec < 3) return false;
   try {
     await addDoc(collection(db, USAGE_COLLECTION), { ...summary, createdAt: serverTimestamp() });
@@ -139,10 +141,17 @@ export async function flushUsage(): Promise<boolean> {
   } catch { return false; } // 送れなくても利用は止めない（記録は捨てる）
 }
 
+/** 画面に戻ってきた：裏にいた時間は利用に入れず、ここから数え直す */
+function resumeUsage(now = Date.now()): void {
+  if (!analyticsEnabled()) return;
+  session.startedAt = now; // 裏にいる間の出来事（失敗など）が数えられていても、時間はここから
+  if (currentScreen) { currentScreen.since = now; session.touched = true; }
+}
+
 /** 裏に回す・閉じるときに送る */
 export function installUsageFlush(): () => void {
   if (typeof window === 'undefined') return () => {};
-  const onVis = () => { if (document.visibilityState === 'hidden') void flushUsage(); };
+  const onVis = () => { if (document.visibilityState === 'hidden') void flushUsage(); else resumeUsage(); };
   const onHide = () => { void flushUsage(); };
   document.addEventListener('visibilitychange', onVis);
   window.addEventListener('pagehide', onHide);

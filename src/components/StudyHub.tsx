@@ -20,6 +20,7 @@ import {
   CalendarDays,
 } from 'lucide-react';
 import { auth } from '../firebase';
+import { WeakUnitsPanel } from './WeakUnitsPanel';
 import { getAllReviewItems, getDueReviewItems, createReviewActions, isMastered, groupReviewItems, type ReviewGroup, type ReviewItem, isAnsweredCorrectly } from '../utils/reviewList';
 import { ForgettingCurveChart } from './ForgettingCurveChart';
 import { StudyRecord, type StudyRetry } from './StudyRecord';
@@ -487,6 +488,7 @@ export function StudyHub({ onBack, isGuest, onSelectNote, onReview, onPractice, 
               ? <EmptyState icon={<CheckCircle2 size={28} aria-hidden="true" />} tone="done" title={scopedSubjectLabel ? `${scopedSubjectLabel}の今日の復習は完了` : '今日の復習は完了'} desc={summary.today > 0 ? `今日は${summary.today}問なおしました。よくがんばったね。` : '問題を解いて間違えると、ここに自動で追加されます。'} action={onPractice ? { label: '演習へ進む', onClick: onPractice, primary: true } : undefined} />
               : <CollapsibleReviewList items={scopedDueItems} now={now} onCorrect={handleCorrect} onWrong={handleWrong} onRemove={handleRemove} onReview={onReview} showSubject={subjectTab === ALL_SUBJECTS} />)}
 
+            {tab === 'all' && <WeakUnitsPanel items={scopedItems} />}
             {tab === 'all' && (weakItems.length === 0
               ? <EmptyState icon={<Sparkles size={28} aria-hidden="true" />} tone="done" title="苦手はありません" desc="間違えた問題は、忘却曲線にそって自動で並びます。" action={onPractice ? { label: '新しい問題を解く', onClick: onPractice } : undefined} />
               : <CollapsibleReviewList items={weakItems} now={now} onCorrect={handleCorrect} onWrong={handleWrong} onRemove={handleRemove} onReview={onReview} showSubject={subjectTab === ALL_SUBJECTS} />)}

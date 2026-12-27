@@ -5,7 +5,7 @@
 import { auth } from '../firebase';
 import { cachedGrowth } from '../battle/data/growthStore';
 import { isNativeApp } from '../native/platform';
-import { loadReviewList } from './reviewList';
+import { isMastered, loadReviewList } from './reviewList';
 import { lastActiveKey, streakKey } from './userStorageKeys';
 import { planReminders, readReminderPrefs, type PlannedReminder } from './studyReminders';
 import { requireLocalStorage } from './safeLocalStorage';
@@ -21,7 +21,7 @@ function currentInput(now = Date.now()) {
     lastActive = ls.getItem(lastActiveKey(uid));
   } catch { /* 読めなければ連続日数の通知は出さない */ }
   const growth = cachedGrowth();
-  return { now, reviewDueAts: loadReviewList(uid).map(i => i.dueAt).filter(Number.isFinite), streak: growth?.loginStreak ?? streak, lastActive, loginLastClaimed: growth?.lastLoginDate ?? null };
+  return { now, reviewDueAts: loadReviewList(uid).filter(i => !isMastered(i)).map(i => i.dueAt).filter(Number.isFinite), streak: growth?.loginStreak ?? streak, lastActive, loginLastClaimed: growth?.lastLoginDate ?? null };
 }
 
 async function plugin() {

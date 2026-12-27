@@ -52,15 +52,32 @@ function isDev(): boolean {
   }
 }
 
+type ErrorListener = (scope: string, error: unknown) => void;
+const listeners = new Set<ErrorListener>();
+
+/** 失敗が記録されたら知らせる（utils/errorTracking.ts が使う。このファイルは何も import しない） */
+export function onReportedError(fn: ErrorListener): () => void {
+  listeners.add(fn);
+  return () => { listeners.delete(fn); };
+}
+
 /** 失敗を記録する。例外は投げない（記録処理そのものが画面を止めないように）。 */
 export function reportError(scope: string, error: unknown, now: number = Date.now()): void {
   try {
     recent.push({ scope, message: summarize(error), at: now });
     if (recent.length > MAX_RECENT) recent.splice(0, recent.length - MAX_RECENT);
     if (isDev()) console.warn(`[${scope}]`, error);
+    listeners.forEach((fn) => fn(scope, error));
   } catch {
     // 記録に失敗しても、呼び出し元の処理は続ける
   }
+}
+
+/** 音が出なかった失敗。止めただけ（AbortError）は数えない。<audio> の MediaError は番号を種類名にする。 */
+export function reportAudioFailure(scope: string, error: unknown): void {
+  const e = error as { name?: unknown; code?: unknown } | null | undefined;
+  if (!e || e.name === 'AbortError' || (!e.name && e.code === 1)) return; // 1 = MEDIA_ERR_ABORTED
+  reportError(scope, typeof e.code === 'number' && !e.name ? { code: `media${e.code}` } : error);
 }
 
 /** Promise の `.catch` にそのまま渡せる形。解決値は undefined（従来の `.catch(() => {})` と同じ）。 */

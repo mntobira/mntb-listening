@@ -105,6 +105,7 @@ export function TeacherDashboard({ onBack }: TeacherDashboardProps) {
     [classrooms, activeClassId],
   );
   const theme = subjectTheme(activeClass?.subject);
+  const activeSubject = activeClass?.subject;
 
   // ---------------------------------------------------------------
   // クラス一覧の読み込み
@@ -139,7 +140,7 @@ export function TeacherDashboard({ onBack }: TeacherDashboardProps) {
   // ---------------------------------------------------------------
   // 選択中クラスの生徒サマリー
   // ---------------------------------------------------------------
-  const loadStudents = useCallback(async (classId: string) => {
+  const loadStudents = useCallback(async (classId: string, subject?: string) => {
     if (!classId) {
       setStudents([]);
       return;
@@ -147,7 +148,7 @@ export function TeacherDashboard({ onBack }: TeacherDashboardProps) {
     setLoadingStudents(true);
     setError('');
     try {
-      const summaries = await fetchClassSummaries(classId);
+      const summaries = await fetchClassSummaries(classId, subject);
       setStudents(summaries);
     } catch (loadError) {
       setStudents([]);
@@ -158,8 +159,8 @@ export function TeacherDashboard({ onBack }: TeacherDashboardProps) {
   }, []);
 
   useEffect(() => {
-    void loadStudents(activeClassId);
-  }, [activeClassId, loadStudents]);
+    void loadStudents(activeClassId, activeSubject);
+  }, [activeClassId, activeSubject, loadStudents]);
 
   const aggregate = useMemo(() => aggregateClass(students), [students]);
 
@@ -181,7 +182,7 @@ export function TeacherDashboard({ onBack }: TeacherDashboardProps) {
       try {
         const chapters = getChapterCatalog(subject);
         const subjectLabel = SUBJECT_LABELS[subject] || subject;
-        const rows = await fetchClassRawProgress(classId);
+        const rows = await fetchClassRawProgress(classId, subject);
         setKantenReports(
           rows.map((row) =>
             buildKantenReport({
@@ -192,6 +193,7 @@ export function TeacherDashboard({ onBack }: TeacherDashboardProps) {
               solved: row.solved,
               reviewItems: row.reviewItems,
               masteredBox: KANTEN_MASTERED_BOX,
+              answerDays: row.answerDays,
             }),
           ),
         );
@@ -434,7 +436,7 @@ export function TeacherDashboard({ onBack }: TeacherDashboardProps) {
             editingUid={editingUid}
             editingName={editingName}
             onCopyCode={handleCopyCode}
-            onRefresh={() => void loadStudents(activeClassId)}
+            onRefresh={() => void loadStudents(activeClassId, activeSubject)}
             onExportCsv={handleExportCsv}
             onStartEdit={(student) => {
               setEditingUid(student.uid);
@@ -450,7 +452,7 @@ export function TeacherDashboard({ onBack }: TeacherDashboardProps) {
             loading={loadingStudents}
             theme={theme}
             activeClass={activeClass}
-            onRefresh={() => void loadStudents(activeClassId)}
+            onRefresh={() => void loadStudents(activeClassId, activeSubject)}
             onExportCsv={handleExportOutcomesCsv}
           />
         ) : tab === 'kanten' ? (

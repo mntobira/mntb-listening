@@ -34,13 +34,54 @@
  * 避けなければならない。
  */
 
-import type { ReviewItem } from './reviewList';
+import { REVIEW_INTERVALS_DAYS, type ReviewItem } from './reviewList';
 import type { SolvedMap } from './studySyncCore';
 import { collectStudyDays, countActiveDaysWithin } from './studyPeriods';
+import { isSubjectKey, subjectOfChapterId } from '../data/subjects';
+import type { OutcomeFormatId, SyncedOutcomesSummary } from './learningOutcomesSchema';
 import type { ReviewDiscipline, EngagementScore, StudentSummary } from './studySummaryTypes';
 export type { ReviewDiscipline, EngagementScore, StudentSummary } from './studySummaryTypes';
 export { escapeCsvCell, buildCsvText, STUDENT_CSV_HEADERS, buildStudentCsv, CHAPTER_CSV_HEADERS } from './studySummaryCsv';
 export { startOfDay, toDateKey, collectStudyDays, countActiveDaysWithin } from './studyPeriods';
+
+/**
+ * クラスの科目の記録だけにする（先生に出す件数へ他の科目を混ぜない）。
+ * 「学習した日」は科目を問わず数えるので、絞る前の日付を answerDays に残す。
+ */
+export function scopeProgressToSubject(
+  solved: SolvedMap,
+  reviewItems: ReviewItem[],
+  answerDays: readonly string[],
+  subject: string | null | undefined,
+): { solved: SolvedMap; reviewItems: ReviewItem[]; answerDays: string[] } {
+  const days = [...new Set([...collectStudyDays(solved, reviewItems), ...answerDays])].sort();
+  if (!isSubjectKey(subject)) return { solved, reviewItems, answerDays: days };
+  const inSubject = (chapterId: string | undefined) => subjectOfChapterId(chapterId) === subject;
+  return {
+    solved: Object.fromEntries(Object.entries(solved).filter(([key]) => inSubject(key.split('::')[0]))),
+    reviewItems: reviewItems.filter((item) => inSubject(item.chapterId)),
+    answerDays: days,
+  };
+}
+
+/** 形式がどの教科のものか。単語4択と読解は教科を決めつけずに残す（'' はどのクラスにも出さない） */
+const FORMAT_SUBJECT: Partial<Record<OutcomeFormatId, string>> = {
+  listening_short: 'english_listening', listening_long: 'english_listening', grammar: 'english_grammar',
+  toeic_listening: 'toeic_part5', toeic_p5: 'toeic_part5', toeic_reading: 'toeic_part5', other_subject: '',
+};
+
+/** 形式別の正答率から、ほかの教科の分を除く（解答数・対戦の数は教科で分けられないのでそのまま） */
+export function scopeOutcomesToSubject(
+  outcomes: SyncedOutcomesSummary | null,
+  subject: string | null | undefined,
+): SyncedOutcomesSummary | null {
+  if (!outcomes || !isSubjectKey(subject)) return outcomes;
+  const formats = Object.fromEntries(Object.entries(outcomes.formats).filter(([format]) => {
+    const owner = FORMAT_SUBJECT[format as OutcomeFormatId];
+    return owner === undefined || owner === subject;
+  }));
+  return { ...outcomes, formats };
+}
 
 export function summarizeReviewDiscipline(
   items: ReviewItem[] | null | undefined,
@@ -55,8 +96,10 @@ export function summarizeReviewDiscipline(
 
   list.forEach((item) => {
     const due = Number(item?.dueAt);
-    if (Number.isFinite(due) && due <= now) overdue += 1;
-    if (Number(item?.box) >= masteredBox) mastered += 1;
+    const done = Number(item?.box) >= masteredBox;
+    // 習得済みは生徒の「今日の復習」に出ないので、期限超過にも数えない
+    if (!done && Number.isFinite(due) && due <= now) overdue += 1;
+    if (done) mastered += 1;
     retryCount += Number.isFinite(Number(item?.correctCount)) ? Number(item.correctCount) : 0;
     wrongCount += Number.isFinite(Number(item?.wrongCount)) ? Number(item.wrongCount) : 0;
   });
@@ -118,7 +161,7 @@ export function buildChapterProgressRows(
   if (Array.isArray(reviewItems)) {
     reviewItems.forEach((item) => {
       const due = Number(item?.dueAt);
-      if (!item?.chapterId) return;
+      if (!item?.chapterId || Number(item.box) >= REVIEW_INTERVALS_DAYS.length - 1) return;
       if (Number.isFinite(due) && due <= now) {
         pendingByChapter.set(item.chapterId, (pendingByChapter.get(item.chapterId) || 0) + 1);
       }
@@ -242,8 +285,10 @@ export function buildStudyBaseMetrics(
   reviewItems: ReviewItem[] | null | undefined,
   masteredBox: number,
   now: number = Date.now(),
+  answerDays: readonly string[] = [],
 ): StudyBaseMetrics {
-  const studyDays = collectStudyDays(solved, reviewItems);
+  // solved は「初めて解いた日」、復習リストは間違えた問題だけなので、解き直しだけの日が抜ける。解答した日も足す
+  const studyDays = [...new Set([...collectStudyDays(solved, reviewItems), ...answerDays])].sort();
   const review = summarizeReviewDiscipline(reviewItems, masteredBox, now);
   const activeDaysIn14 = countActiveDaysWithin(studyDays, 14, now);
 
@@ -268,11 +313,12 @@ export function buildStudentSummary(params: {
   reviewItems: ReviewItem[] | null | undefined;
   masteredBox: number;
   now?: number;
+  answerDays?: readonly string[];
 }): StudentSummary {
   const now = params.now ?? Date.now();
   // 土台の5指標は buildStudyBaseMetrics に1つだけ置いている
   // （観点別評価レポートと必ず同じ数値になるようにするため）。
-  const base = buildStudyBaseMetrics(params.solved, params.reviewItems, params.masteredBox, now);
+  const base = buildStudyBaseMetrics(params.solved, params.reviewItems, params.masteredBox, now, params.answerDays);
 
   return {
     uid: params.uid,

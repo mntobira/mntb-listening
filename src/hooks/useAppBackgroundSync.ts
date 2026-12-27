@@ -14,6 +14,7 @@
  *
  *   どれも失敗してもアプリは止めない（logRejection で記録だけする）。
  */
+import { installErrorTracking } from '../utils/errorTracking';
 import { useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../firebase';
@@ -116,6 +117,7 @@ export function useAppBackgroundSync(appState: string): { pendingFriendRequests:
   useEffect(() => installStudySyncFlush(), []);
   useEffect(() => installUserDataSyncFlush(), []);
   useEffect(() => installUsageFlush(), []);
+  useEffect(() => installErrorTracking(), []);
   // 7. 学習のお知らせ（通知）：開いたとき・裏から戻ったときに予約し直す（復習日・連続日数が変わるため）
   useEffect(() => {
     const again = () => { if (document.visibilityState !== 'hidden') void rescheduleReminders(); };

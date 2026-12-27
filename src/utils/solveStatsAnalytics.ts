@@ -60,9 +60,12 @@ export function aggregateSolveSessions(rows: readonly SolveRow[]): SolveReport {
   const qn: Record<string, number> = {}; const qok: Record<string, number> = {}; const qt: Record<string, number> = {};
   const qw: Record<string, number> = {};
   const installs = new Set<string>();
+  /** 秒数がある記録だけの解答数（平均秒の分母。秒数の無い記録で薄まらないように） */
+  const qtn: Record<string, number> = {};
   for (const r of rows) {
     if (!r || typeof r.install !== 'string') continue;
     installs.add(r.install);
+    for (const k of Object.keys(r.qt || {})) qtn[k] = (qtn[k] || 0) + n(r.qn?.[k]);
     for (const [k, v] of Object.entries(r.m || {})) m[k] = (m[k] || 0) + n(v);
     for (const [k, v] of Object.entries(r.qn || {})) qn[k] = (qn[k] || 0) + n(v);
     for (const [k, v] of Object.entries(r.qok || {})) qok[k] = (qok[k] || 0) + n(v);
@@ -106,7 +109,7 @@ export function aggregateSolveSessions(rows: readonly SolveRow[]): SolveReport {
     const wr = wrongByQ.get(key) || [];
     return {
       key, answered, correct, accPct: pct(correct, answered),
-      avgSec: answered > 0 && key in qt ? round1((qt[key] || 0) / Math.max(1, answered)) : null,
+      avgSec: (qtn[key] || 0) > 0 ? round1((qt[key] || 0) / qtn[key]!) : null,
       wrongTotal: wr.reduce((t, w) => t + w.count, 0),
       topWrong: [...wr].sort((a, b) => b.count - a.count).slice(0, 3),
     };
@@ -147,7 +150,7 @@ export function aggregateEngagement(rows: readonly UsageRow[], now = Date.now(),
   const daySets = new Map<string, Set<string>>();
   const dayAgg = new Map<string, { inst: Set<string>; sessions: number }>();
   const plat = new Map<string, Set<string>>();
-  const screens = new Map<string, { v: number; s: number }>();
+  const screens = new Map<string, { v: number; s: number; tv: number }>();
   const errors = new Map<string, number>();
   let signed = 0; let dur = 0; let durN = 0;
   const weekday = new Array<number>(7).fill(0); const hours = new Array<number>(24).fill(0); let timedSessions = 0;
@@ -163,8 +166,9 @@ export function aggregateEngagement(rows: readonly UsageRow[], now = Date.now(),
     const pk = r.platform || 'web'; let ps = plat.get(pk); if (!ps) { ps = new Set(); plat.set(pk, ps); } ps.add(r.install);
     if (r.signedIn) signed += 1;
     if (typeof r.durationSec === 'number') { dur += r.durationSec; durN += 1; }
-    for (const [k, v] of Object.entries(r.screens || {})) { const s = screens.get(k) || { v: 0, s: 0 }; s.v += n(v); screens.set(k, s); }
-    for (const [k, v] of Object.entries(r.screenSec || {})) { const s = screens.get(k) || { v: 0, s: 0 }; s.s += n(v); screens.set(k, s); }
+    const timed = Object.keys(r.screenSec || {}).length > 0;
+    for (const [k, v] of Object.entries(r.screens || {})) { const s = screens.get(k) || { v: 0, s: 0, tv: 0 }; s.v += n(v); if (timed) s.tv += n(v); screens.set(k, s); }
+    for (const [k, v] of Object.entries(r.screenSec || {})) { const s = screens.get(k) || { v: 0, s: 0, tv: 0 }; s.s += n(v); screens.set(k, s); }
     for (const [k, v] of Object.entries(r.errors || {})) errors.set(k, (errors.get(k) || 0) + n(v));
   }
   const dau: EngagementReport['dau'] = [];
@@ -194,7 +198,7 @@ export function aggregateEngagement(rows: readonly UsageRow[], now = Date.now(),
     sessionsPerInstallPerDay: totalDays > 0 ? round1(total / totalDays) : null,
     dau,
     platforms: [...plat.entries()].map(([platform, s]) => ({ platform, installs: s.size })).sort((a, b) => b.installs - a.installs),
-    topScreens: [...screens.entries()].map(([name, s]) => ({ name, visits: s.v, avgSec: s.v > 0 ? round1(s.s / s.v) : null })).sort((a, b) => b.visits - a.visits).slice(0, 12),
+    topScreens: [...screens.entries()].map(([name, s]) => ({ name, visits: s.v, avgSec: s.tv > 0 ? round1(s.s / s.tv) : null })).sort((a, b) => b.visits - a.visits).slice(0, 12),
     topErrors: [...errors.entries()].map(([code, count]) => ({ code, count })).sort((a, b) => b.count - a.count).slice(0, 8),
     activeDaysBuckets: buckets,
     weekday, hours, timedSessions, streakBuckets, longestStreak: runs.length ? Math.max(...runs) : 0,

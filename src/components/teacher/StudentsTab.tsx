@@ -3,6 +3,8 @@ import { Users, Copy, Check, RefreshCw, Download, AlertTriangle, PenLine, Info }
 import { aggregateClass, type ClassroomDoc } from '../../utils/classroomCore';
 import { type StudentSummary } from '../../utils/studySummary';
 import type { ThemeShape } from './teacherTheme';
+import { ClassStumblesCard } from './ClassStumblesCard';
+import { rankWeakUnits, stumblesOfSubject } from '../../utils/weakPoints';
 
 // ===================================================================
 // 生徒の様子タブ
@@ -121,6 +123,8 @@ export function StudentsTab(props: StudentsTabProps) {
         </div>
       )}
 
+      {!loading && activeClass && <ClassStumblesCard students={students} subject={activeClass.subject} />}
+
       {/* 操作ボタン */}
       <div className="flex flex-wrap gap-2">
         <button
@@ -157,6 +161,8 @@ export function StudentsTab(props: StudentsTabProps) {
           継続は「直近14日のうち何日やったか（7日で満点）」、立て直しは
           「間違えたあと解き直した割合」、未処理は「期限切れの復習を放置していないか」です。
           間違えた回数そのものは減点していません（挑戦を罰しないため）。
+          <br />
+          大問や復習の件数はこのクラスの科目だけ、学習した日は全科目を数えています。
         </span>
       </div>
 
@@ -169,6 +175,7 @@ export function StudentsTab(props: StudentsTabProps) {
             <StudentRow
               key={student.uid}
               student={student}
+              subject={activeClass?.subject ?? ''}
               theme={theme}
               isEditing={props.editingUid === student.uid}
               editingName={props.editingName}
@@ -245,6 +252,7 @@ function StatCard({ label, value, accent }: { label: string; value: string; acce
 
 interface StudentRowProps {
   student: StudentSummary;
+  subject: string;
   theme: ThemeShape;
   isEditing: boolean;
   editingName: string;
@@ -257,6 +265,7 @@ interface StudentRowProps {
 // React.FC を使うのは、一覧で key を渡すため（既存の ReviewCard などと同じ書き方）。
 const StudentRow: React.FC<StudentRowProps> = ({
   student,
+  subject,
   theme,
   isEditing,
   editingName,
@@ -267,6 +276,10 @@ const StudentRow: React.FC<StudentRowProps> = ({
 }) => {
   const { engagement, review } = student;
   const hasOverdue = review.overdue > 0;
+  const stuckUnits = rankWeakUnits(stumblesOfSubject(student.stumbles, subject))
+    .filter((u) => u.open > 0)
+    .sort((a, b) => b.open - a.open)
+    .slice(0, 2);
 
   return (
     <div className="bg-[#FFFDF8] rounded-2xl border border-[#E5DCCC] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_2px_0_#E6DCCB]">
@@ -379,6 +392,12 @@ const StudentRow: React.FC<StudentRowProps> = ({
           解き直し <strong className="text-[#1B2631]">{review.retryCount}</strong> 回
         </span>
       </div>
+
+      {stuckUnits.length > 0 && (
+        <p className="mt-2 text-xs text-[#6B5410] leading-relaxed">
+          直せていない単元：{stuckUnits.map((u) => `${u.chapterTitle}（${u.open}問）`).join('、')}
+        </p>
+      )}
     </div>
   );
 };

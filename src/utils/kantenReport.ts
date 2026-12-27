@@ -130,10 +130,12 @@ export function buildAttitudeEvidence(
   reviewItems: ReviewItem[] | null | undefined,
   masteredBox: number,
   now: number = Date.now(),
+  /** 解答した日（YYYY-MM-DD）。解き直しだけの日も学習日に数えるために渡す */
+  answerDays: readonly string[] = [],
 ): AttitudeEvidence {
   // 土台の5指標は studySummary.ts の buildStudyBaseMetrics に1つだけ置いている
   // （先生ダッシュボードと必ず同じ数値になるようにするため）。
-  const base = buildStudyBaseMetrics(solved, reviewItems, masteredBox, now);
+  const base = buildStudyBaseMetrics(solved, reviewItems, masteredBox, now, answerDays);
 
   const recoveredToMastery = (Array.isArray(reviewItems) ? reviewItems : []).filter(
     (item) => Number(item?.box) >= masteredBox && (Number(item?.wrongCount) || 0) > 0,
@@ -221,7 +223,7 @@ export function buildCommentDraft(params: {
 
   // 4文目：継続（直近の学習習慣）
   if (attitude.activeDaysIn14 > 0) {
-    sentences.push(`直近2週間では${attitude.activeDaysIn14}日学習している。`);
+    sentences.push(`直近2週間では、アプリで${attitude.activeDaysIn14}日学習している。`);
   } else if (attitude.lastStudiedAt) {
     sentences.push(`最後の学習は${attitude.lastStudiedAt}で、直近2週間の記録はない。`);
   }
@@ -245,6 +247,7 @@ export function buildKantenReport(params: {
   reviewItems: ReviewItem[] | null | undefined;
   masteredBox: number;
   now?: number;
+  answerDays?: readonly string[];
 }): KantenReport {
   const now = params.now ?? Date.now();
   const knowledge = buildKnowledgeEvidence(
@@ -254,7 +257,13 @@ export function buildKantenReport(params: {
     params.masteredBox,
     now,
   );
-  const attitude = buildAttitudeEvidence(params.solved, params.reviewItems, params.masteredBox, now);
+  const attitude = buildAttitudeEvidence(
+    params.solved,
+    params.reviewItems,
+    params.masteredBox,
+    now,
+    params.answerDays,
+  );
 
   return {
     uid: params.uid,
